@@ -40,20 +40,27 @@ def fail(msg: str) -> None:
 
 
 def check_hygiene() -> None:
+    # Only files git would actually track/ship matter; .gitignore-excluded
+    # artefacts (e.g. __pycache__) are runner-local and out of scope.
+    listed = subprocess.run(
+        ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
+        cwd=ROOT, capture_output=True, text=True, check=True,
+    ).stdout.splitlines()
     bad = []
-    for p in ROOT.rglob("*"):
-        if not p.is_file() or ".git" in p.parts:
+    for rel in listed:
+        p = ROOT / rel
+        if not p.is_file():
             continue
-        rel = p.relative_to(ROOT)
+        parts = Path(rel).parts
         if p.suffix in FORBIDDEN_SUFFIXES and p.name != "gradle-wrapper.jar":
-            bad.append(str(rel))
+            bad.append(rel)
         if p.name in FORBIDDEN_NAMES or p.name.startswith(".tok"):
-            bad.append(str(rel))
-        if FORBIDDEN_PARTS.intersection(rel.parts[:-1]):
-            bad.append(str(rel))
+            bad.append(rel)
+        if FORBIDDEN_PARTS.intersection(parts[:-1]):
+            bad.append(rel)
     if bad:
-        fail("sensitive/generated files present: " + ", ".join(sorted(set(bad))))
-    print("hygiene: clean")
+        fail("sensitive/generated files would enter the repo: " + ", ".join(sorted(set(bad))))
+    print(f"hygiene: clean ({len(listed)} tracked/staged files)")
 
 
 def check_pins() -> dict:
