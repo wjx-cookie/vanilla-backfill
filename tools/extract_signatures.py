@@ -89,6 +89,13 @@ def main() -> None:
         if missing:
             print(f"::error::signature bundle misses {len(missing)} ledger units: {missing[:10]}")
             sys.exit(1)
+        if d.get("truncated"):
+            print("::error::signature bundle is truncated; re-run extraction")
+            sys.exit(1)
+        total = sum(len(v["classes"]) for v in d["units"].values())
+        if total != d["class_count"]:
+            print(f"::error::class_count {d['class_count']} disagrees with sum {total}")
+            sys.exit(1)
         print(f"signatures: {len(d['units'])} units, {d['class_count']} classes verified")
         return
     if not token:
@@ -104,18 +111,17 @@ def main() -> None:
         "note": "derived metadata only; contains no game source text",
         "units": {},
         "class_count": 0,
+        "truncated": False,
     }
     ledger = yaml.safe_load((ROOT / "content-defs" / "units.yaml").read_text())
     entries = [(u["id"], u["keywords"]) for u in ledger["units"]]
-    per_unit_cap, max_classes = 24, 400
+    per_unit_cap = 24
     for unit, kws in entries:
         matched = [p for p in paths if any(k.lower() in Path(p).stem.lower() for k in kws)]
         # De-duplicate arbitration: a content name maps to one canonical class set.
         matched = sorted(set(matched))[:8]
         classes = []
         for p in matched:
-            if result["class_count"] >= max_classes:
-                break
             try:
                 text = source(token, p)
             except urllib.error.HTTPError as exc:

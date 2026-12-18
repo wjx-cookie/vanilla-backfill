@@ -1,0 +1,43 @@
+name: probe-toolchain
+
+# Diagnostic only: never part of the release gate. Run manually on a GitHub
+# runner (whose network reaches the Maven repos) to resolve real toolchain
+# coordinates before writing them into versions/*/gradle.properties.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Resolve plugin and loader coordinates
+        run: |
+          set -o pipefail
+          probe() {
+            name="$1"; url="$2"
+            code=$(curl -sS -o /tmp/meta.xml -w "%{http_code}" "$url" || true)
+            if [ "$code" = "200" ]; then
+              ver=$(grep -oE '<(latest|release)>[^<]+' /tmp/meta.xml | head -1 | sed -E 's/<[^>]+>//')
+              echo "::notice::$name => ${ver:-unknown}"
+              grep -oE '<version>[^<]+' /tmp/meta.xml | tail -8 | sed -E 's/<version>//'
+            else
+              echo "::warning::$name => HTTP $code ($url)"
+            fi
+          }
+          probe stonecutter "https://maven.kikugie.dev/releases/dev/kikugie/stonecutter/maven-metadata.xml"
+          probe stonecutter-portal "https://plugins.gradle.org/m2/dev/kikugie/stonecutter/maven-metadata.xml"
+          probe fabric-loom "https://maven.fabricmc.net/net/fabricmc/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml"
+          probe moddevgradle "https://maven.neoforged.net/net/neoforged/moddev/gradle/plugin/maven-metadata.xml"
+          probe fabric-loader "https://maven.fabricmc.net/net/fabricmc/fabric-loader/maven-metadata.xml"
+          probe fabric-api "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml"
+          probe neoforge "https://maven.neoforged.net/net/neoforged/neoforge/maven-metadata.xml"
+      - name: Confirm wrapper-free Gradle is available
+        run: gradle --version | head -12
