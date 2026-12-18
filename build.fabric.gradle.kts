@@ -30,6 +30,10 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:$fabricApi")
 }
 
+sourceSets.main {
+    java.exclude("**/BackfillNeoForge.java")
+}
+
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release = 21
