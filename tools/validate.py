@@ -20,8 +20,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PINS = ROOT / "sources" / "pins.yaml"
 UNITS = ROOT / "content-defs" / "units.yaml"
 
-FORBIDDEN_SUFFIXES = (".jar", ".zip", ".class", ".dump", ".nbt", ".mca", ".log")
-FORBIDDEN_PARTS = {"decompiled", "mappings", "cache", ".gradle", "build", "run"}
+FORBIDDEN_SUFFIXES = (".jar", ".zip", ".class", ".dump", ".nbt", ".mca", ".log", ".pyc")
+FORBIDDEN_PARTS = {"decompiled", "mappings", "cache", ".gradle", "build", "run", "__pycache__"}
 FORBIDDEN_NAMES = (".env",)
 COMMIT_RE = re.compile(
     r"^(feat|fix|refactor|perf|test|build|ci|docs|chore|revert)"
