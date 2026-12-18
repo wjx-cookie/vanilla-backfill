@@ -1,74 +1,249 @@
-# Full feature ledger. Content name is the primary key; the source drop is an
-# attribute, never a product dimension. No entry is ever deleted: unimplemented
-# units are listed explicitly in the Feature Status table.
 schema: 1
 policy: full-ledger
 target: 1.21.1
-source: "26.4"
-
+source: '26.4'
+note: drop is an attribute, never a product dimension; no entry is deleted
 units:
-  - id: bundle
-    drop: "1.21.2"
-    kind: item
-    toggle: feature.bundle
-    status: pending
-  - id: pale_garden
-    drop: "1.21.4"
-    kind: biome
-    toggle: world.pale_garden
-    status: pending
-  - id: creaking
-    drop: "1.21.4"
-    kind: entity
-    toggle: feature.creaking
-    status: pending
-  - id: spring_to_life
-    drop: "1.21.5"
-    kind: variant
-    toggle: feature.spring_to_life
-    status: pending
-  - id: happy_ghast
-    drop: "1.21.6"
-    kind: entity
-    toggle: feature.happy_ghast
-    status: pending
-  - id: shelf
-    drop: "1.21.9"
-    kind: block
-    toggle: feature.shelf
-    status: pending
-  - id: copper_golem
-    drop: "1.21.9"
-    kind: entity
-    toggle: feature.copper_golem
-    status: pending
-  - id: copper_age_blocks
-    drop: "1.21.9"
-    kind: block
-    toggle: feature.copper_age_blocks
-    status: pending
-  - id: mounts_of_mayhem
-    drop: "1.21.11"
-    kind: entity
-    toggle: feature.mounts_of_mayhem
-    status: pending
-  - id: tiny_takeover
-    drop: "26.1"
-    kind: mixed
-    toggle: feature.tiny_takeover
-    status: pending
-  - id: sulphur_caves
-    drop: "26.2"
-    kind: biome
-    toggle: world.sulphur_caves
-    status: pending
-  - id: dappled_forest
-    drop: "26.3"
-    kind: biome
-    toggle: world.dappled_forest
-    status: pending
-  - id: frozen_caves
-    drop: "26.4"
-    kind: biome
-    toggle: world.frozen_caves
-    status: pending
+- id: bundle
+  drop: 1.21.2
+  kind: item
+  toggle: feature.bundle
+  keywords:
+  - BundleItem
+  - BundleContents
+  status: pending
+- id: pale_garden
+  drop: 1.21.4
+  kind: biome
+  toggle: world.pale_garden
+  keywords:
+  - PaleMoss
+  - PaleOak
+  status: pending
+- id: creaking
+  drop: 1.21.4
+  kind: entity
+  toggle: feature.creaking
+  keywords:
+  - Creaking
+  status: pending
+- id: creaking_heart
+  drop: 1.21.4
+  kind: block
+  toggle: feature.creaking_heart
+  keywords:
+  - CreakingHeart
+  status: pending
+- id: leaf_litter
+  drop: 1.21.5
+  kind: block
+  toggle: feature.leaf_litter
+  keywords:
+  - LeafLitter
+  status: pending
+- id: firefly_bush
+  drop: 1.21.5
+  kind: block
+  toggle: feature.firefly_bush
+  keywords:
+  - FireflyBush
+  - FireflyParticle
+  status: pending
+- id: cactus_flower
+  drop: 1.21.5
+  kind: block
+  toggle: feature.cactus_flower
+  keywords:
+  - CactusFlower
+  status: pending
+- id: wildflowers
+  drop: 1.21.5
+  kind: block
+  toggle: feature.wildflowers
+  keywords:
+  - Wildflower
+  status: pending
+- id: mob_variants
+  drop: 1.21.5
+  kind: variant
+  toggle: feature.mob_variants
+  keywords:
+  - Variant
+  status: pending
+- id: happy_ghast
+  drop: 1.21.6
+  kind: entity
+  toggle: feature.happy_ghast
+  keywords:
+  - HappyGhast
+  status: pending
+- id: dried_ghast
+  drop: 1.21.6
+  kind: block
+  toggle: feature.dried_ghast
+  keywords:
+  - DriedGhast
+  status: pending
+- id: ghast_harness
+  drop: 1.21.6
+  kind: item
+  toggle: feature.ghast_harness
+  keywords:
+  - HappyGhastHarness
+  status: pending
+- id: shelf
+  drop: 1.21.9
+  kind: block
+  toggle: feature.shelf
+  keywords:
+  - ShelfBlock
+  status: pending
+- id: shelf_mushroom
+  drop: 1.21.9
+  kind: block
+  toggle: feature.shelf_mushroom
+  keywords:
+  - ShelfMushroom
+  status: pending
+- id: copper_golem
+  drop: 1.21.9
+  kind: entity
+  toggle: feature.copper_golem
+  keywords:
+  - CopperGolem
+  status: pending
+- id: copper_golem_statue
+  drop: 1.21.9
+  kind: block
+  toggle: feature.copper_golem_statue
+  keywords:
+  - CopperGolemStatue
+  status: pending
+- id: copper_chest
+  drop: 1.21.9
+  kind: block
+  toggle: feature.copper_chest
+  keywords:
+  - CopperChest
+  status: pending
+- id: weathering_copper_blocks
+  drop: 1.21.9
+  kind: block
+  toggle: feature.weathering_copper_blocks
+  keywords:
+  - WeatheringCopper
+  status: pending
+- id: spear
+  drop: 1.21.11
+  kind: item
+  toggle: feature.spear
+  keywords:
+  - Spear
+  status: pending
+- id: nautilus
+  drop: 1.21.11
+  kind: entity
+  toggle: feature.nautilus
+  keywords:
+  - Nautilus
+  status: pending
+- id: zombie_nautilus
+  drop: 1.21.11
+  kind: entity
+  toggle: feature.zombie_nautilus
+  keywords:
+  - ZombieNautilus
+  status: pending
+- id: nautilus_armor
+  drop: 1.21.11
+  kind: item
+  toggle: feature.nautilus_armor
+  keywords:
+  - NautilusArmor
+  status: pending
+- id: baby_variants
+  drop: '26.1'
+  kind: variant
+  toggle: feature.baby_variants
+  keywords:
+  - Baby
+  status: pending
+- id: speleothem
+  drop: '26.2'
+  kind: feature
+  toggle: world.speleothem
+  keywords:
+  - Speleothem
+  status: pending
+- id: sulphur_caves
+  drop: '26.2'
+  kind: biome
+  toggle: world.sulphur_caves
+  keywords:
+  - Sulphur
+  status: pending
+- id: dappled_forest
+  drop: '26.3'
+  kind: biome
+  toggle: world.dappled_forest
+  keywords:
+  - Dappled
+  status: pending
+- id: abandoned_camp
+  drop: '26.3'
+  kind: structure
+  toggle: world.abandoned_camp
+  keywords:
+  - AbandonedCamp
+  status: pending
+- id: brittle_ice
+  drop: '26.4'
+  kind: block
+  toggle: feature.brittle_ice
+  keywords:
+  - BrittleIce
+  status: pending
+- id: cracking_ice
+  drop: '26.4'
+  kind: block
+  toggle: feature.cracking_ice
+  keywords:
+  - CrackingIce
+  status: pending
+- id: ice_crystal
+  drop: '26.4'
+  kind: block
+  toggle: feature.ice_crystal
+  keywords:
+  - IceCrystal
+  status: pending
+- id: frostbite
+  drop: '26.4'
+  kind: entity
+  toggle: feature.frostbite
+  keywords:
+  - Frostbite
+  status: pending
+- id: ice_ball
+  drop: '26.4'
+  kind: item
+  toggle: feature.ice_ball
+  keywords:
+  - IceBall
+  status: pending
+- id: frozen_caves
+  drop: '26.4'
+  kind: biome
+  toggle: world.frozen_caves
+  keywords:
+  - Frozen
+  - AmbientIce
+  status: pending
+- id: data_format_26_4
+  drop: '26.4'
+  kind: format
+  toggle: internal.data_format_26_4
+  keywords:
+  - Speleothem
+  - Cuboid
+  status: pending

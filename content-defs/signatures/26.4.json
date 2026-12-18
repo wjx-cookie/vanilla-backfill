@@ -1,0 +1,2714 @@
+{
+  "source": "26.4",
+  "jar_sha1": "4c2bf9e253762186ec9d85a4583ace96caa2a82e",
+  "ref_branch": "mc/26.4",
+  "note": "derived metadata only; contains no game source text",
+  "units": {
+    "bundle": {
+      "keywords": [
+        "BundleItem",
+        "BundleContents"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/network/protocol/game/ServerboundSelectBundleItemPacket.java",
+          "name": "ServerboundSelectBundleItemPacket",
+          "body_sha256": "0d6b1073c96320b0626c09c407e956e5e5ab7d7a6ce3e9f5593b35755c81cbb6",
+          "methods": [
+            "record ServerboundSelectBundleItemPacket(int slotId, int selectedItemIndex)",
+            "void write(final FriendlyByteBuf output)",
+            "PacketType<ServerboundSelectBundleItemPacket> type()",
+            "void handle(final ServerGamePacketListener listener)"
+          ],
+          "method_count": 4,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/item/BundleItem.java",
+          "name": "BundleItem",
+          "body_sha256": "c419e20414737a5bd4a6ed9cbc5a182c50e5c32b0bd89b284fbd72990735f95d",
+          "methods": [
+            "Fraction getWeightSafe(final BundleContents contents)",
+            "float getFullnessDisplay(final ItemStack itemStack)",
+            "boolean overrideStackedOnOther(final ItemStack self, final Slot slot, final ClickAction clickAction, final Player player)",
+            "boolean overrideOtherStackedOnMe(       final ItemStack self, final ItemStack other, final Slot slot, final ClickAction clickAction, final Player player, final SlotAccess carriedItem    )",
+            "InteractionResult use(final Level level, final Player player, final InteractionHand hand)",
+            "void dropContent(final Level level, final Player player, final ItemStack itemStack)",
+            "boolean isBarVisible(final ItemStack stack)",
+            "int getBarWidth(final ItemStack stack)",
+            "int getBarColor(final ItemStack stack)",
+            "void toggleSelectedItem(final ItemStack stack, final int selectedItem)",
+            "int getSelectedItemIndex(final ItemStack stack)",
+            "int getNumberOfItemsToShow(final ItemStack stack)",
+            "boolean dropContent(final ItemStack bundle, final Player player)",
+            "Optional<ItemStack> removeOneItemFromBundle(final ItemStack self, final Player player, final BundleContents initialContents)",
+            "void onUseTick(final Level level, final LivingEntity livingEntity, final ItemStack itemStack, final int ticksRemaining)",
+            "int getUseDuration(final ItemStack itemStack, final LivingEntity entity)",
+            "ItemUseAnimation getUseAnimation(final ItemStack itemStack)",
+            "Optional<TooltipComponent> getTooltipImage(final ItemStack bundle)",
+            "void onDestroyed(final ItemEntity entity)",
+            "void playRemoveOneSound(final Entity entity)",
+            "void playInsertSound(final Entity entity)",
+            "void playInsertFailSound(final Entity entity)",
+            "void playDropContentsSound(final Level level, final Entity entity)",
+            "void broadcastChangesOnContainerMenu(final Player player)"
+          ],
+          "method_count": 24,
+          "fields": [
+            "int MAX_SHOWN_GRID_ITEMS_X",
+            "int MAX_SHOWN_GRID_ITEMS_Y",
+            "int MAX_SHOWN_GRID_ITEMS",
+            "int OVERFLOWING_MAX_SHOWN_GRID_ITEMS",
+            "int FULL_BAR_COLOR",
+            "int BAR_COLOR",
+            "int TICKS_AFTER_FIRST_THROW",
+            "int TICKS_BETWEEN_THROWS",
+            "int TICKS_MAX_THROW_DURATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/item/component/BundleContents.java",
+          "name": "BundleContents",
+          "body_sha256": "37dd75c5b2677e121203e93d3db5ae5943407c1b67cc9cf1e01cb4829bdd76e4",
+          "methods": [
+            "DataResult<Fraction> computeContentWeight(final List<? extends ItemInstance> items)",
+            "DataResult<Fraction> getWeight(final ItemInstance item)",
+            "boolean canItemBeInBundle(final ItemStack itemToAdd)",
+            "int getNumberOfItemsToShow()",
+            "Stream<ItemStack> itemCopies()",
+            "List<ItemStackTemplate> items()",
+            "int size()",
+            "DataResult<Fraction> weight()",
+            "boolean isEmpty()",
+            "int getSelectedItemIndex()",
+            "BundleContents copyWithContents(final Stream<ItemStack> newContents)",
+            "BundleContents.Mutable asMutable()",
+            "boolean equals(final Object obj)",
+            "int hashCode()",
+            "String toString()",
+            "BundleContents.Mutable clearItems()",
+            "int findStackIndexWithinRange(final ItemStack itemsToAdd, final int minInclusive, final int maxExclusive)",
+            "int findStackIndex(final ItemStack itemsToAdd)",
+            "int getMaxAmountToAdd(final Fraction itemWeight)",
+            "int tryInsert(final ItemStack itemsToAdd)",
+            "int tryTransfer(final Slot slot, final Player player)",
+            "void toggleSelectedItem(final int selectedItem)",
+            "boolean indexIsOutsideAllowedBounds(final int selectedItem)",
+            "Fraction getStackedWeight(final Fraction weight, final int count)"
+          ],
+          "method_count": 33,
+          "fields": [
+            "BundleContents EMPTY",
+            "Codec<BundleContents> CODEC",
+            "Fraction BUNDLE_IN_BUNDLE_WEIGHT",
+            "int NO_STACK_INDEX",
+            "int NO_SELECTED_ITEM_INDEX",
+            "DataResult<Fraction> BEEHIVE_WEIGHT",
+            "List<ItemStackTemplate> items",
+            "int selectedItem",
+            "Supplier<DataResult<Fraction>> weight",
+            "Fraction weight",
+            "int selectedItem",
+            "boolean needsFlattening"
+          ]
+        }
+      ]
+    },
+    "pale_garden": {
+      "keywords": [
+        "PaleMoss",
+        "PaleOak"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/treedecorators/PaleMossDecorator.java",
+          "name": "PaleMossDecorator",
+          "body_sha256": "d3dfaf12862a2b5d7ccab47146aaf4193309608f617b150490e61ccc9ded3438",
+          "methods": [
+            "TreeDecoratorType<?> type()",
+            "void place(final TreeDecorator.Context context)",
+            "void addMossHanger(BlockPos pos, final TreeDecorator.Context context)"
+          ],
+          "method_count": 3,
+          "fields": [
+            "MapCodec<PaleMossDecorator> CODEC",
+            "float leavesProbability",
+            "float trunkProbability",
+            "float groundProbability"
+          ]
+        }
+      ]
+    },
+    "creaking": {
+      "keywords": [
+        "Creaking"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/animation/definitions/CreakingAnimation.java",
+          "name": "CreakingAnimation",
+          "body_sha256": "7d37bc1ced375b4fad137b598ea202b0991b00c053617004b182a69fa18c0967",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition CREAKING_WALK",
+            "AnimationDefinition CREAKING_ATTACK",
+            "AnimationDefinition CREAKING_INVULNERABLE",
+            "AnimationDefinition CREAKING_DEATH"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/monster/creaking/CreakingModel.java",
+          "name": "CreakingModel",
+          "body_sha256": "1b88756ab828ff5c8afad4590b36c0f80b55c3f72a8b43292306613376e3b7ae",
+          "methods": [
+            "MeshDefinition createMesh()",
+            "LayerDefinition createBodyLayer()",
+            "LayerDefinition createEyesLayer()",
+            "void setupAnim(final CreakingRenderState state)"
+          ],
+          "method_count": 4,
+          "fields": [
+            "ModelPart head",
+            "KeyframeAnimation walkAnimation",
+            "KeyframeAnimation attackAnimation",
+            "KeyframeAnimation invulnerableAnimation",
+            "KeyframeAnimation deathAnimation"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/CreakingRenderer.java",
+          "name": "CreakingRenderer",
+          "body_sha256": "fb810e97c80a416428d8118bd05157d8551e83a3331a00bdcd60ab6e968bbf36",
+          "methods": [
+            "Identifier getTextureLocation(final CreakingRenderState state)",
+            "CreakingRenderState createRenderState()",
+            "void extractRenderState(final T entity, final CreakingRenderState state, final float partialTicks)"
+          ],
+          "method_count": 3,
+          "fields": [
+            "Identifier TEXTURE_LOCATION",
+            "Identifier EYES_TEXTURE_LOCATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/state/CreakingRenderState.java",
+          "name": "CreakingRenderState",
+          "body_sha256": "52725bc770c991183d3f0da1b65be9f3a61255d1f07ac5b52190bff9b4b5412b",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationState invulnerabilityAnimationState",
+            "AnimationState attackAnimationState",
+            "AnimationState deathAnimationState",
+            "boolean eyesGlowing",
+            "boolean canMove"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/monster/creaking/Creaking.java",
+          "name": "Creaking",
+          "body_sha256": "62587a32448cf4240f74d7f01ace26f52223ef96f2fc523c2891cc7b9391e5d5",
+          "methods": [
+            "void setTransient(final BlockPos pos)",
+            "boolean isHeartBound()",
+            "BodyRotationControl createBodyControl()",
+            "Brain<Creaking> makeBrain(final Brain.Packed packedBrain)",
+            "void defineSynchedData(final SynchedEntityData.Builder entityData)",
+            "AttributeSupplier.Builder createAttributes()",
+            "boolean canMove()",
+            "boolean doHurtTarget(final ServerLevel level, final Entity target)",
+            "boolean hurtServer(final ServerLevel level, final DamageSource source, final float damage)",
+            "Player blameSourceForDamage(final DamageSource source)",
+            "boolean isPushable()",
+            "void push(final double xa, final double ya, final double za)",
+            "Brain<Creaking> getBrain()",
+            "void customServerAiStep(final ServerLevel level)",
+            "void aiStep()",
+            "void tick()",
+            "void tickDeath()",
+            "void updateWalkAnimation(final float distance)",
+            "void setupAnimationStates()",
+            "void tearDown()",
+            "void creakingDeathEffects(final DamageSource source)",
+            "void handleEntityEvent(final @EntityEvent.Value byte id)",
+            "boolean fireImmune()",
+            "boolean canUsePortal(final boolean ignorePassenger)"
+          ],
+          "method_count": 52,
+          "fields": [
+            "EntityDataAccessor<Boolean> CAN_MOVE",
+            "EntityDataAccessor<Boolean> IS_ACTIVE",
+            "EntityDataAccessor<Boolean> IS_TEARING_DOWN",
+            "EntityDataAccessor<Optional<BlockPos>> HOME_POS",
+            "Brain.Provider<Creaking> BRAIN_PROVIDER",
+            "int ATTACK_ANIMATION_DURATION",
+            "int MAX_HEALTH",
+            "float ATTACK_DAMAGE",
+            "float FOLLOW_RANGE",
+            "float ACTIVATION_RANGE_SQ",
+            "int ATTACK_INTERVAL",
+            "float MOVEMENT_SPEED_WHEN_FIGHTING",
+            "float SPEED_MULTIPLIER_WHEN_IDLING",
+            "int CREAKING_ORANGE",
+            "int CREAKING_GRAY",
+            "int INVULNERABILITY_ANIMATION_DURATION",
+            "int TWITCH_DEATH_DURATION",
+            "int MAX_PLAYER_STUCK_COUNTER",
+            "int attackAnimationRemainingTicks",
+            "AnimationState attackAnimationState",
+            "AnimationState invulnerabilityAnimationState",
+            "AnimationState deathAnimationState",
+            "int invulnerabilityAnimationRemainingTicks",
+            "boolean eyesGlowing"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/monster/creaking/CreakingAi.java",
+          "name": "CreakingAi",
+          "body_sha256": "6e11f5c838bc34be364d2670996e2daf2c14edb7d74d3b93db9daa94adf36776",
+          "methods": [
+            "ActivityData<Creaking> initCoreActivity()",
+            "boolean checkExtraStartConditions(final ServerLevel level, final Creaking body)",
+            "ActivityData<Creaking> initIdleActivity()",
+            "ActivityData<Creaking> initFightActivity(final Creaking body)",
+            "boolean isAttackTargetStillValid(final Creaking creaking, final LivingEntity target)",
+            "List<ActivityData<Creaking>> getActivities(final Creaking creaking)",
+            "void updateActivity(final Creaking creaking)"
+          ],
+          "method_count": 7,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/CreakingHeartBlock.java",
+          "name": "CreakingHeartBlock",
+          "body_sha256": "455e81274d457b97422e05837cff473c3305bc35d4a6cd6c5933401dab728474",
+          "methods": [
+            "BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState)",
+            "void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "BlockState updateState(final BlockState state, final Level level, final BlockPos pos)",
+            "boolean hasRequiredLogs(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "boolean isSurroundedByLogs(final LevelAccessor level, final BlockPos pos)",
+            "BlockState rotate(final BlockState state, final Rotation rotation)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston)",
+            "void onExplosionHit(       final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit    )",
+            "BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player)",
+            "void tryAwardExperience(final Player player, final BlockState state, final Level level, final BlockPos pos)",
+            "boolean hasAnalogOutputSignal(final BlockState state)",
+            "int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction)"
+          ],
+          "method_count": 15,
+          "fields": [
+            "EnumProperty<Direction.Axis> AXIS",
+            "EnumProperty<CreakingHeartState> STATE",
+            "BooleanProperty NATURAL"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/entity/CreakingHeartBlockEntity.java",
+          "name": "CreakingHeartBlockEntity",
+          "body_sha256": "00366053958b233d78764ab9f95c458c7c5dcbdb56690f33ec0b45b2210a2e4d",
+          "methods": [
+            "void serverTick(final Level level, final BlockPos pos, final BlockState state, final CreakingHeartBlockEntity entity)",
+            "BlockState updateCreakingState(final Level level, final BlockState state, final BlockPos pos, final CreakingHeartBlockEntity entity)",
+            "double distanceToCreaking()",
+            "void clearCreakingInfo()",
+            "void setCreakingInfo(final Creaking creaking)",
+            "void setCreakingInfo(final UUID uuid)",
+            "Optional<Creaking> getCreakingProtector()",
+            "ClientboundBlockEntityDataPacket getUpdatePacket()",
+            "CompoundTag getUpdateTag(final HolderGetter.Provider registries)",
+            "void creakingHurt()",
+            "Optional<BlockPos> spreadResin(final ServerLevel level)",
+            "void emitParticles(final ServerLevel serverLevel, final int count, final boolean towardsCreaking)",
+            "void preRemoveSideEffects(final BlockPos pos, final BlockState state)",
+            "void removeProtector(final @Nullable DamageSource damageSource)",
+            "boolean isProtector(final Creaking creaking)",
+            "int getAnalogOutputSignal()",
+            "int computeAnalogOutputSignal()",
+            "void loadAdditional(final ValueInput input)",
+            "void saveAdditional(final ValueOutput output)"
+          ],
+          "method_count": 19,
+          "fields": [
+            "int PLAYER_DETECTION_RANGE",
+            "int CREAKING_ROAMING_RADIUS",
+            "int DISTANCE_CREAKING_TOO_FAR",
+            "int SPAWN_RANGE_XZ",
+            "int SPAWN_RANGE_Y",
+            "int ATTEMPTS_PER_SPAWN",
+            "int UPDATE_TICKS",
+            "int UPDATE_TICKS_VARIANCE",
+            "int HURT_CALL_TOTAL_TICKS",
+            "int NUMBER_OF_HURT_CALLS",
+            "int HURT_CALL_INTERVAL",
+            "int HURT_CALL_PARTICLE_TICKS",
+            "int MAX_DEPTH",
+            "int MAX_COUNT",
+            "int TICKS_GRACE_PERIOD",
+            "Optional<Creaking> NO_CREAKING",
+            "long ticksExisted",
+            "int ticker",
+            "int emitter",
+            "int outputSignal"
+          ]
+        }
+      ]
+    },
+    "creaking_heart": {
+      "keywords": [
+        "CreakingHeart"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/CreakingHeartBlock.java",
+          "name": "CreakingHeartBlock",
+          "body_sha256": "455e81274d457b97422e05837cff473c3305bc35d4a6cd6c5933401dab728474",
+          "methods": [
+            "BlockEntity newBlockEntity(final BlockPos worldPosition, final BlockState blockState)",
+            "void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "BlockState updateState(final BlockState state, final Level level, final BlockPos pos)",
+            "boolean hasRequiredLogs(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "boolean isSurroundedByLogs(final LevelAccessor level, final BlockPos pos)",
+            "BlockState rotate(final BlockState state, final Rotation rotation)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston)",
+            "void onExplosionHit(       final BlockState state, final ServerLevel level, final BlockPos pos, final Explosion explosion, final BiConsumer<ItemStack, BlockPos> onHit    )",
+            "BlockState playerWillDestroy(final Level level, final BlockPos pos, final BlockState state, final Player player)",
+            "void tryAwardExperience(final Player player, final BlockState state, final Level level, final BlockPos pos)",
+            "boolean hasAnalogOutputSignal(final BlockState state)",
+            "int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction)"
+          ],
+          "method_count": 15,
+          "fields": [
+            "EnumProperty<Direction.Axis> AXIS",
+            "EnumProperty<CreakingHeartState> STATE",
+            "BooleanProperty NATURAL"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/entity/CreakingHeartBlockEntity.java",
+          "name": "CreakingHeartBlockEntity",
+          "body_sha256": "00366053958b233d78764ab9f95c458c7c5dcbdb56690f33ec0b45b2210a2e4d",
+          "methods": [
+            "void serverTick(final Level level, final BlockPos pos, final BlockState state, final CreakingHeartBlockEntity entity)",
+            "BlockState updateCreakingState(final Level level, final BlockState state, final BlockPos pos, final CreakingHeartBlockEntity entity)",
+            "double distanceToCreaking()",
+            "void clearCreakingInfo()",
+            "void setCreakingInfo(final Creaking creaking)",
+            "void setCreakingInfo(final UUID uuid)",
+            "Optional<Creaking> getCreakingProtector()",
+            "ClientboundBlockEntityDataPacket getUpdatePacket()",
+            "CompoundTag getUpdateTag(final HolderGetter.Provider registries)",
+            "void creakingHurt()",
+            "Optional<BlockPos> spreadResin(final ServerLevel level)",
+            "void emitParticles(final ServerLevel serverLevel, final int count, final boolean towardsCreaking)",
+            "void preRemoveSideEffects(final BlockPos pos, final BlockState state)",
+            "void removeProtector(final @Nullable DamageSource damageSource)",
+            "boolean isProtector(final Creaking creaking)",
+            "int getAnalogOutputSignal()",
+            "int computeAnalogOutputSignal()",
+            "void loadAdditional(final ValueInput input)",
+            "void saveAdditional(final ValueOutput output)"
+          ],
+          "method_count": 19,
+          "fields": [
+            "int PLAYER_DETECTION_RANGE",
+            "int CREAKING_ROAMING_RADIUS",
+            "int DISTANCE_CREAKING_TOO_FAR",
+            "int SPAWN_RANGE_XZ",
+            "int SPAWN_RANGE_Y",
+            "int ATTEMPTS_PER_SPAWN",
+            "int UPDATE_TICKS",
+            "int UPDATE_TICKS_VARIANCE",
+            "int HURT_CALL_TOTAL_TICKS",
+            "int NUMBER_OF_HURT_CALLS",
+            "int HURT_CALL_INTERVAL",
+            "int HURT_CALL_PARTICLE_TICKS",
+            "int MAX_DEPTH",
+            "int MAX_COUNT",
+            "int TICKS_GRACE_PERIOD",
+            "Optional<Creaking> NO_CREAKING",
+            "long ticksExisted",
+            "int ticker",
+            "int emitter",
+            "int outputSignal"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/state/properties/CreakingHeartState.java",
+          "name": "CreakingHeartState",
+          "body_sha256": "f947ab677b69f97e14c4c277a832bc2a73c56039b3e531ce6dbd436ed8f31a36",
+          "methods": [
+            "String toString()",
+            "String getSerializedName()"
+          ],
+          "method_count": 2,
+          "fields": [
+            "String name"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/treedecorators/CreakingHeartDecorator.java",
+          "name": "CreakingHeartDecorator",
+          "body_sha256": "cf345f02808c1f5914552b9f1127b137e3f1633f3fc6f9b135ac95ddad0d67d8",
+          "methods": [
+            "TreeDecoratorType<?> type()",
+            "void place(final TreeDecorator.Context context)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "MapCodec<CreakingHeartDecorator> CODEC",
+            "float probability"
+          ]
+        }
+      ]
+    },
+    "leaf_litter": {
+      "keywords": [
+        "LeafLitter"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/LeafLitterBlock.java",
+          "name": "LeafLitterBlock",
+          "body_sha256": "331819b8aace0a1cc84ca5ba1798fbbc508c2056d9921e84387709a56db5de08",
+          "methods": [
+            "BlockState rotate(final BlockState state, final Rotation rotation)",
+            "BlockState mirror(final BlockState state, final Mirror mirror)",
+            "boolean canBeReplaced(final BlockState state, final BlockPlaceContext context)",
+            "boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "BlockState getStateForPlacement(final BlockPlaceContext context)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)"
+          ],
+          "method_count": 7,
+          "fields": [
+            "EnumProperty<Direction> FACING"
+          ]
+        }
+      ]
+    },
+    "firefly_bush": {
+      "keywords": [
+        "FireflyBush",
+        "FireflyParticle"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/particle/FireflyParticle.java",
+          "name": "FireflyParticle",
+          "body_sha256": "bb77f34880bb7f68d55f4156d41cc8602d528c8de6fe856e435f64eb328ab010",
+          "methods": [
+            "SingleQuadParticle.Layer getLayer()",
+            "int getLightCoords(final float a)",
+            "void tick()",
+            "float getLifetimeProgress(final float currentAge)",
+            "float getFadeAmount(final float lifetimeProgress, final float fadeInTime, final float fadeOutTime)",
+            "Particle createParticle(          final SimpleParticleType options,          final ClientLevel level,          final double x,          final double y,          final double z,          final double xAux,          final double yAux,          final double zAux,          final RandomSource random       )"
+          ],
+          "method_count": 6,
+          "fields": [
+            "float PARTICLE_FADE_OUT_LIGHT_TIME",
+            "float PARTICLE_FADE_IN_LIGHT_TIME",
+            "float PARTICLE_FADE_OUT_ALPHA_TIME",
+            "float PARTICLE_FADE_IN_ALPHA_TIME",
+            "int PARTICLE_MIN_LIFETIME",
+            "int PARTICLE_MAX_LIFETIME",
+            "SpriteSet sprite"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/FireflyBushBlock.java",
+          "name": "FireflyBushBlock",
+          "body_sha256": "4003f64152560937efd62636fd372f4fe006a9b4009a21a5f606ab798057966b",
+          "methods": [
+            "void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random)",
+            "boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state, final BonemealSource source)",
+            "boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state, final BonemealSource source)",
+            "void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state, final BonemealSource source)"
+          ],
+          "method_count": 4,
+          "fields": [
+            "double FIREFLY_CHANCE_PER_TICK",
+            "double FIREFLY_HORIZONTAL_RANGE",
+            "double FIREFLY_VERTICAL_RANGE",
+            "int FIREFLY_SPAWN_MAX_BRIGHTNESS_LEVEL",
+            "int FIREFLY_AMBIENT_SOUND_CHANCE_ONE_IN"
+          ]
+        }
+      ]
+    },
+    "cactus_flower": {
+      "keywords": [
+        "CactusFlower"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/CactusFlowerBlock.java",
+          "name": "CactusFlowerBlock",
+          "body_sha256": "61acf399620c1511268a9e950fb123122555d287f80bc5c07367312bf85ae8a7",
+          "methods": [
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "boolean mayPlaceOn(final BlockState state, final BlockGetter level, final BlockPos pos)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "VoxelShape SHAPE"
+          ]
+        }
+      ]
+    },
+    "wildflowers": {
+      "keywords": [
+        "Wildflower"
+      ],
+      "classes": []
+    },
+    "mob_variants": {
+      "keywords": [
+        "Variant"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/data/models/MultiVariant.java",
+          "name": "MultiVariant",
+          "body_sha256": "8f7e77ff510a215743970f086d305185d4c34464be3292b8ca69729c3c22d127",
+          "methods": [
+            "record MultiVariant(WeightedList<Variant> variants)",
+            "MultiVariant with(final VariantMutator mutator)",
+            "BlockStateModel.Unbaked toUnbaked()"
+          ],
+          "method_count": 3,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/data/models/blockstates/MultiVariantGenerator.java",
+          "name": "MultiVariantGenerator",
+          "body_sha256": "e13023a9ce19a30608adb5445fd46a59af059dd42e3de7b9f4381661f0cf5dfb",
+          "methods": [
+            "Set<Property<?>> validateAndExpandProperties(final Set<Property<?>> seenProperties, final Block block, final PropertyDispatch<?> generator)",
+            "MultiVariantGenerator with(final PropertyDispatch<VariantMutator> newStage)",
+            "MultiVariantGenerator with(final VariantMutator singleMutator)",
+            "BlockStateModelDispatcher create()",
+            "Block block()",
+            "MultiVariantGenerator.Empty dispatch(final Block block)",
+            "MultiVariantGenerator dispatch(final Block block, final MultiVariant initialModel)",
+            "MultiVariantGenerator with(final PropertyDispatch<MultiVariant> newStage)",
+            "record Entry(PropertyValueList properties, MultiVariant variant)",
+            "Stream<MultiVariantGenerator.Entry> apply(final PropertyDispatch<VariantMutator> stage)",
+            "Stream<MultiVariantGenerator.Entry> apply(final VariantMutator mutator)"
+          ],
+          "method_count": 11,
+          "fields": [
+            "Block block",
+            "List<MultiVariantGenerator.Entry> entries",
+            "Set<Property<?>> seenProperties",
+            "Block block"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/block/dispatch/SingleVariant.java",
+          "name": "SingleVariant",
+          "body_sha256": "b0e981de583ff8c71b215f4cccf746c39af1b0f48ef512401466931b9a00a76d",
+          "methods": [
+            "void collectParts(final RandomSource random, final List<BlockStateModelPart> output)",
+            "Material.Baked particleMaterial()",
+            "record Unbaked(Variant variant)",
+            "BlockStateModel bake(final ModelBaker modelBakery)",
+            "void resolveDependencies(final ResolvableModel.Resolver resolver)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "BlockStateModelPart model",
+            "Codec<SingleVariant.Unbaked> CODEC"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/block/dispatch/Variant.java",
+          "name": "Variant",
+          "body_sha256": "55a34c8b579cd2ed21fae2e3a49cd47b3218527a2753d2511b9ed6f45574c075",
+          "methods": [
+            "record Variant(Identifier modelLocation, Variant.SimpleModelState modelState)",
+            "Variant withXRot(final Quadrant x)",
+            "Variant withYRot(final Quadrant y)",
+            "Variant withZRot(final Quadrant z)",
+            "Variant withUvLock(final boolean uvLock)",
+            "Variant withModel(final Identifier modelLocation)",
+            "Variant withState(final Variant.SimpleModelState modelState)",
+            "Variant with(final VariantMutator mutator)",
+            "BlockStateModelPart bake(final ModelBaker modelBakery)",
+            "void resolveDependencies(final ResolvableModel.Resolver resolver)",
+            "record SimpleModelState(Quadrant x, Quadrant y, Quadrant z, boolean uvLock)",
+            "ModelState asModelState()",
+            "Variant.SimpleModelState withX(final Quadrant x)",
+            "Variant.SimpleModelState withY(final Quadrant y)",
+            "Variant.SimpleModelState withZ(final Quadrant z)",
+            "Variant.SimpleModelState withUvLock(final boolean uvLock)"
+          ],
+          "method_count": 16,
+          "fields": [
+            "MapCodec<Variant> MAP_CODEC",
+            "Codec<Variant> CODEC",
+            "MapCodec<Variant.SimpleModelState> MAP_CODEC",
+            "Variant.SimpleModelState DEFAULT"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/block/dispatch/VariantMutator.java",
+          "name": "VariantMutator",
+          "body_sha256": "ecf64d898f70a3c5b98b400da3e6a32d423cc1b227593607446ab708a582c37b",
+          "methods": [],
+          "method_count": 0,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/block/dispatch/VariantSelector.java",
+          "name": "VariantSelector",
+          "body_sha256": "5b2044864004b39b196f22d9f08e474a143bbdefd0fbd8ce1c3abf06f0ab62b2",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "Splitter COMMA_SPLITTER",
+            "Splitter EQUAL_SPLITTER"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/block/dispatch/WeightedVariants.java",
+          "name": "WeightedVariants",
+          "body_sha256": "a335867cb8844cb8f5c6a85903b8161c18510fdab5f293fa780d1303b7265df3",
+          "methods": [
+            "Material.Baked particleMaterial()",
+            "void collectParts(final RandomSource random, final List<BlockStateModelPart> output)",
+            "record Unbaked(WeightedList<BlockStateModel.Unbaked> entries)",
+            "BlockStateModel bake(final ModelBaker modelBakery)",
+            "void resolveDependencies(final ResolvableModel.Resolver resolver)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "WeightedList<BlockStateModel> list",
+            "Material.Baked particleMaterial"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/pipeline/variant/BlockRenderPipelineVariant.java",
+          "name": "BlockRenderPipelineVariant",
+          "body_sha256": "fbdfd4eb2fbd705ebd7d4a91b6c79333dd1fab61c86faec6f2cb542a37960962",
+          "methods": [
+            "record BlockRenderPipelineVariant(    String name, ColorTargetState nonOitColorTargetState, boolean supportsOit, boolean hasAlphaCutout, float alphaCutoutThreshold )",
+            "List<BlockRenderPipelineVariant> values()"
+          ],
+          "method_count": 2,
+          "fields": [
+            "VariantValuesList<BlockRenderPipelineVariant> VALUES",
+            "BlockRenderPipelineVariant SOLID",
+            "BlockRenderPipelineVariant CUTOUT",
+            "BlockRenderPipelineVariant TRANSLUCENT"
+          ]
+        }
+      ]
+    },
+    "happy_ghast": {
+      "keywords": [
+        "HappyGhast"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/model/animal/ghast/HappyGhastHarnessModel.java",
+          "name": "HappyGhastHarnessModel",
+          "body_sha256": "dde221214428f99dfb6370af3bd92adfa71415c760ba43e9b85f60aad82afc9e",
+          "methods": [
+            "LayerDefinition createHarnessLayer(final boolean baby)",
+            "void setupAnim(final HappyGhastRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "float GOGGLES_Y_OFFSET",
+            "ModelPart goggles"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/ghast/HappyGhastModel.java",
+          "name": "HappyGhastModel",
+          "body_sha256": "5e299ef8adb7d96e059052d8897108ffe7ac0732f269a43aaf19c2c5af3e1438",
+          "methods": [
+            "LayerDefinition createBodyLayer(final boolean isBaby, final CubeDeformation deformation)",
+            "void setupAnim(final HappyGhastRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "MeshTransformer BABY_TRANSFORMER",
+            "float BODY_SQUEEZE",
+            "ModelPart[] tentacles",
+            "ModelPart body"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/HappyGhastRenderer.java",
+          "name": "HappyGhastRenderer",
+          "body_sha256": "8120ff3fb0c3f16971af53873ebe591741a19e6551fe4f9fc124af831ca9178a",
+          "methods": [
+            "Identifier getTextureLocation(final HappyGhastRenderState state)",
+            "HappyGhastRenderState createRenderState()",
+            "AABB getBoundingBoxForCulling(final HappyGhast entity, final float partialTicks)",
+            "void extractRenderState(final HappyGhast entity, final HappyGhastRenderState state, final float partialTicks)"
+          ],
+          "method_count": 4,
+          "fields": [
+            "Identifier GHAST_LOCATION",
+            "Identifier GHAST_BABY_LOCATION",
+            "Identifier GHAST_ROPES"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/state/HappyGhastRenderState.java",
+          "name": "HappyGhastRenderState",
+          "body_sha256": "e9deb16a0b5704d6aced6b60fec0f653966c2226a417cdefea350f773c4baff8",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "ItemStack bodyItem",
+            "boolean isRidden",
+            "boolean isLeashHolder"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/animal/happyghast/HappyGhast.java",
+          "name": "HappyGhast",
+          "body_sha256": "72a19c7c426afd15955568c62aba80d7e47ba9933477eb5e48551012b2500b20",
+          "methods": [
+            "void setServerStillTimeout(final int serverStillTimeout)",
+            "PathNavigation createBabyNavigation(final Level level)",
+            "void registerGoals()",
+            "void adultGhastSetup()",
+            "void babyGhastSetup()",
+            "void ageBoundaryReached()",
+            "AttributeSupplier.Builder createAttributes()",
+            "float sanitizeScale(final float scale)",
+            "void checkFallDamage(final boolean onGround, final BlockState onState, final BlockPos pos)",
+            "boolean onClimbable()",
+            "void travel(final Vec3 input)",
+            "float getWalkTargetValue(final BlockPos pos, final LevelReader level)",
+            "boolean canBreatheUnderwater()",
+            "boolean shouldStayCloseToLeashHolder()",
+            "void playStepSound(final BlockPos pos, final BlockState blockState)",
+            "float getVoicePitch()",
+            "SoundSource getSoundSource()",
+            "int getAmbientSoundInterval()",
+            "SoundEvent getAmbientSound()",
+            "SoundEvent getHurtSound(final DamageSource source)",
+            "SoundEvent getDeathSound()",
+            "float getSoundVolume()",
+            "int getMaxSpawnClusterSize()",
+            "EntityDimensions getDefaultDimensions(final Pose pose)"
+          ],
+          "method_count": 69,
+          "fields": [
+            "float BABY_SCALE",
+            "int WANDER_GROUND_DISTANCE",
+            "int SMALL_RESTRICTION_RADIUS",
+            "int LARGE_RESTRICTION_RADIUS",
+            "int RESTRICTION_RADIUS_BUFFER",
+            "int FAST_HEALING_TICKS",
+            "int SLOW_HEALING_TICKS",
+            "int MAX_PASSANGERS",
+            "int STILL_TIMEOUT_ON_LOAD_GRACE_PERIOD",
+            "int MAX_STILL_TIMEOUT",
+            "Brain.Provider<HappyGhast> BRAIN_PROVIDER",
+            "float SPEED_MULTIPLIER_WHEN_PANICKING",
+            "int leashHolderTime",
+            "int serverStillTimeout",
+            "EntityDataAccessor<Boolean> IS_LEASH_HOLDER",
+            "EntityDataAccessor<Boolean> STAYS_STILL",
+            "float MAX_SCALE",
+            "EntityDimensions BABY_DIMENSIONS"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/animal/happyghast/HappyGhastAi.java",
+          "name": "HappyGhastAi",
+          "body_sha256": "64327ec57a84b7587b0b269311ad926c33b35accc62bb7f4dce7c73c3bd4073b",
+          "methods": [
+            "List<ActivityData<HappyGhast>> getActivities()",
+            "ActivityData<HappyGhast> initCoreActivity()",
+            "ActivityData<HappyGhast> initIdleActivity()",
+            "ActivityData<HappyGhast> initPanicActivity()",
+            "void updateActivity(final HappyGhast body)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "float SPEED_MULTIPLIER_WHEN_IDLING",
+            "float SPEED_MULTIPLIER_WHEN_TEMPTED",
+            "float SPEED_MULTIPLIER_WHEN_FOLLOWING_ADULT",
+            "double BABY_GHAST_CLOSE_ENOUGH_DIST",
+            "UniformInt ADULT_FOLLOW_RANGE"
+          ]
+        }
+      ]
+    },
+    "dried_ghast": {
+      "keywords": [
+        "DriedGhast"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/DriedGhastBlock.java",
+          "name": "DriedGhastBlock",
+          "body_sha256": "4e851621aaba183c1478f263aad745dc6e862cab99fe2abef0e821e774e0d674",
+          "methods": [
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "int getHydrationLevel(final BlockState state)",
+            "boolean isReadyToSpawn(final BlockState state)",
+            "void tick(final BlockState state, final ServerLevel level, final BlockPos position, final RandomSource random)",
+            "void tickWaterlogged(final BlockState state, final ServerLevel level, final BlockPos position, final RandomSource random)",
+            "void spawnGhastling(final ServerLevel level, final BlockPos position, final BlockState state)",
+            "void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random)",
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "BlockState getStateForPlacement(final BlockPlaceContext context)",
+            "FluidState getFluidState(final BlockState state)",
+            "boolean placeLiquid(final LevelAccessor level, final BlockPos pos, final BlockState state, final FluidState fluidState)",
+            "void setPlacedBy(final Level level, final BlockPos pos, final BlockState state, final @Nullable LivingEntity by, final ItemStack itemStack)",
+            "boolean isPathfindable(final BlockState state, final PathComputationType type)"
+          ],
+          "method_count": 15,
+          "fields": [
+            "int MAX_HYDRATION_LEVEL",
+            "IntegerProperty HYDRATION_LEVEL",
+            "BooleanProperty WATERLOGGED",
+            "int HYDRATION_TICK_DELAY",
+            "VoxelShape SHAPE"
+          ]
+        }
+      ]
+    },
+    "ghast_harness": {
+      "keywords": [
+        "HappyGhastHarness"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/model/animal/ghast/HappyGhastHarnessModel.java",
+          "name": "HappyGhastHarnessModel",
+          "body_sha256": "dde221214428f99dfb6370af3bd92adfa71415c760ba43e9b85f60aad82afc9e",
+          "methods": [
+            "LayerDefinition createHarnessLayer(final boolean baby)",
+            "void setupAnim(final HappyGhastRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "float GOGGLES_Y_OFFSET",
+            "ModelPart goggles"
+          ]
+        }
+      ]
+    },
+    "shelf": {
+      "keywords": [
+        "ShelfBlock"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/ChiseledBookShelfBlock.java",
+          "name": "ChiseledBookShelfBlock",
+          "body_sha256": "0811e781fd0ee8ce3509e4891a9084bebe2bbfd4eb5498ff6131446cb48cedb7",
+          "methods": [
+            "int getRows()",
+            "int getColumns()",
+            "InteractionResult useItemOn(       final ItemStack itemStack,       final BlockState state,       final Level level,       final BlockPos pos,       final Player player,       final InteractionHand hand,       final BlockHitResult hitResult    )",
+            "InteractionResult useWithoutItem(       final BlockState state, final Level level, final BlockPos pos, final Player player, final BlockHitResult hitResult    )",
+            "void addBook(       final Level level, final BlockPos pos, final Player player, final ChiseledBookShelfBlockEntity bookshelfBlock, final ItemStack itemStack, final int slot    )",
+            "void removeBook(final Level level, final BlockPos pos, final Player player, final ChiseledBookShelfBlockEntity bookshelfBlock, final int slot)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston)",
+            "BlockState getStateForPlacement(final BlockPlaceContext context)",
+            "BlockState rotate(final BlockState state, final Rotation rotation)",
+            "BlockState mirror(final BlockState state, final Mirror mirror)",
+            "boolean hasAnalogOutputSignal(final BlockState state)",
+            "int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction)"
+          ],
+          "method_count": 13,
+          "fields": [
+            "EnumProperty<Direction> FACING",
+            "BooleanProperty SLOT_0_OCCUPIED",
+            "BooleanProperty SLOT_1_OCCUPIED",
+            "BooleanProperty SLOT_2_OCCUPIED",
+            "BooleanProperty SLOT_3_OCCUPIED",
+            "BooleanProperty SLOT_4_OCCUPIED",
+            "BooleanProperty SLOT_5_OCCUPIED",
+            "int MAX_BOOKS_IN_STORAGE",
+            "int BOOKS_PER_ROW",
+            "List<BooleanProperty> SLOT_OCCUPIED_PROPERTIES"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/ShelfBlock.java",
+          "name": "ShelfBlock",
+          "body_sha256": "14c9ee6a72198ca96f107d3ea17331c2e1e9f01947084269e824eaa2ceb6665d",
+          "methods": [
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "boolean useShapeForLightOcclusion(final BlockState state)",
+            "boolean isPathfindable(final BlockState state, final PathComputationType type)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston)",
+            "void neighborChanged(       final BlockState state, final Level level, final BlockPos pos, final Block block, final @Nullable Orientation orientation, final boolean movedByPiston    )",
+            "BlockState getStateForPlacement(final BlockPlaceContext context)",
+            "BlockState rotate(final BlockState state, final Rotation rotation)",
+            "BlockState mirror(final BlockState state, final Mirror mirror)",
+            "int getRows()",
+            "int getColumns()",
+            "InteractionResult useItemOn(       final ItemStack itemStack,       final BlockState state,       final Level level,       final BlockPos pos,       final Player player,       final InteractionHand hand,       final BlockHitResult hitResult    )",
+            "boolean swapSingleItem(       final ItemStack itemStack, final Player player, final ShelfBlockEntity shelfBlockEntity, final int hitSlot, final Inventory inventory    )",
+            "boolean swapHotbar(final Level level, final BlockPos pos, final Inventory inventory)",
+            "SideChainPart getSideChainPart(final BlockState state)",
+            "BlockState setSideChainPart(final BlockState state, final SideChainPart newPart)",
+            "Direction getFacing(final BlockState state)",
+            "boolean isConnectable(final BlockState state)",
+            "int getMaxChainLength()",
+            "void onPlace(final BlockState state, final Level level, final BlockPos pos, final BlockState oldState, final boolean movedByPiston)",
+            "void playSound(final LevelAccessor level, final BlockPos pos, final SoundEvent sound)",
+            "FluidState getFluidState(final BlockState state)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "boolean hasAnalogOutputSignal(final BlockState state)"
+          ],
+          "method_count": 25,
+          "fields": [
+            "BooleanProperty POWERED",
+            "EnumProperty<Direction> FACING",
+            "EnumProperty<SideChainPart> SIDE_CHAIN_PART",
+            "BooleanProperty WATERLOGGED"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/entity/ChiseledBookShelfBlockEntity.java",
+          "name": "ChiseledBookShelfBlockEntity",
+          "body_sha256": "1964ccf46dfe7ec7d87d412780fc42ce56f7cdfb8ac3c66ef7e9b98661fa13db",
+          "methods": [
+            "void updateState(final int interactedSlot)",
+            "void loadAdditional(final ValueInput input)",
+            "void saveAdditional(final ValueOutput output)",
+            "int getMaxStackSize()",
+            "boolean acceptsItemType(final ItemStack itemStack)",
+            "ItemStack removeItem(final int slot, final int count)",
+            "void setItem(final int slot, final ItemStack itemStack)",
+            "boolean canTakeItem(final Container into, final int slot, final ItemStack itemStack)",
+            "NonNullList<ItemStack> getItems()",
+            "boolean stillValid(final Player player)",
+            "int getLastInteractedSlot()",
+            "void applyImplicitComponents(final DataComponentGetter components)",
+            "void collectImplicitComponents(final DataComponentMap.Builder components)",
+            "void removeComponentsFromTag(final ValueOutput output)"
+          ],
+          "method_count": 14,
+          "fields": [
+            "int MAX_BOOKS_IN_STORAGE",
+            "Logger LOGGER",
+            "int DEFAULT_LAST_INTERACTED_SLOT",
+            "NonNullList<ItemStack> items",
+            "int lastInteractedSlot"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/entity/ShelfBlockEntity.java",
+          "name": "ShelfBlockEntity",
+          "body_sha256": "108ad0bae36348786c5e0a4cc247db94b5f2af8daa41ef09836423911590bb03",
+          "methods": [
+            "void loadAdditional(final ValueInput input)",
+            "void saveAdditional(final ValueOutput output)",
+            "ClientboundBlockEntityDataPacket getUpdatePacket()",
+            "CompoundTag getUpdateTag(final HolderGetter.Provider registries)",
+            "NonNullList<ItemStack> getItems()",
+            "boolean stillValid(final Player player)",
+            "ItemStack swapItemNoUpdate(final int slot, final ItemStack heldItemStack)",
+            "void setChanged(final Holder.@Nullable Reference<GameEvent> event)",
+            "void setChanged()",
+            "void applyImplicitComponents(final DataComponentGetter components)",
+            "void collectImplicitComponents(final DataComponentMap.Builder components)",
+            "void removeComponentsFromTag(final ValueOutput output)",
+            "Level level()",
+            "Vec3 position()",
+            "float getVisualRotationYInDegrees()",
+            "boolean getAlignItemsToBottom()"
+          ],
+          "method_count": 16,
+          "fields": [
+            "int MAX_ITEMS",
+            "Logger LOGGER",
+            "String ALIGN_ITEMS_TO_BOTTOM_TAG",
+            "NonNullList<ItemStack> items",
+            "boolean alignItemsToBottom"
+          ]
+        }
+      ]
+    },
+    "shelf_mushroom": {
+      "keywords": [
+        "ShelfMushroom"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/ShelfMushroomBlock.java",
+          "name": "ShelfMushroomBlock",
+          "body_sha256": "2e35bc338442d3f99f3c11499c2b438760844c4376133085d1da40777ca02922",
+          "methods": [
+            "boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "void bounceOn(final Level level, final BlockState state, final BlockPos pos, final Entity entity, final double fallDistance)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "boolean isValidBonemealTarget(final LevelReader level, final BlockPos pos, final BlockState state, final BonemealSource source)",
+            "boolean isBonemealSuccess(final Level level, final RandomSource random, final BlockPos pos, final BlockState state, final BonemealSource source)",
+            "void performBonemeal(final ServerLevel level, final RandomSource random, final BlockPos pos, final BlockState state, final BonemealSource source)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "boolean isPathfindable(final BlockState state, final PathComputationType type)"
+          ],
+          "method_count": 9,
+          "fields": [
+            "int MAX_AGE",
+            "IntegerProperty AGE"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/treedecorators/ShelfMushroomDecorator.java",
+          "name": "ShelfMushroomDecorator",
+          "body_sha256": "7d0c11c387f9c6a1ec587fd4c7fa5fc08a22446884f6e11cf4c3255b99c4bd96",
+          "methods": [
+            "TreeDecoratorType<?> type()",
+            "void place(final TreeDecorator.Context context)",
+            "void placeOnStandingTree(final TreeDecorator.Context context, final List<BlockPos> logs, final RandomSource random)",
+            "void placeOnFallenLog(final TreeDecorator.Context context, final List<BlockPos> logs, final RandomSource random)",
+            "boolean tryPlaceMushroomOnStandingTree(       final TreeDecorator.Context context, final BlockPos logPos, final Direction facing, final RandomSource random    )",
+            "void tryPlaceMushroomOnFallenTree(       final TreeDecorator.Context context, final BlockPos logPos, final Direction facing, final RandomSource random    )",
+            "boolean isFallenLog(final List<BlockPos> logs)",
+            "Direction[] pickTwoPerpendicularDirections(final RandomSource random)",
+            "Direction[] perpendicularToFallenLog(final List<BlockPos> logs)",
+            "boolean isWithinDecoratableHeight(final BlockPos pos, final int treeBaseY)",
+            "BlockPos mushroomPosFor(final BlockPos logPos, final Direction facing)",
+            "void placeMushroom(final TreeDecorator.Context context, final BlockPos pos, final Direction facing, final RandomSource random)",
+            "boolean hasShelfMushroomAt(final TreeDecorator.Context context, final BlockPos pos)",
+            "boolean hasHorizontallyAdjacentShelfMushroom(final TreeDecorator.Context context, final BlockPos pos)",
+            "boolean isBlockReplaceableWithShelfMushroom(final TreeDecorator.Context context, final BlockPos pos)"
+          ],
+          "method_count": 15,
+          "fields": [
+            "MapCodec<ShelfMushroomDecorator> CODEC",
+            "int MIN_HEIGHT_OFFSET",
+            "int MAX_HEIGHT_OFFSET",
+            "float PER_SIDE_PLACEMENT_CHANCE",
+            "int MAX_AGE_EXCLUSIVE",
+            "float placementProbability"
+          ]
+        }
+      ]
+    },
+    "copper_golem": {
+      "keywords": [
+        "CopperGolem"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/animation/definitions/CopperGolemAnimation.java",
+          "name": "CopperGolemAnimation",
+          "body_sha256": "02f3cff0486d2518e888a547302b56bb120cd795840303a9ae36459ecfc977b2",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition COPPER_GOLEM_WALK",
+            "AnimationDefinition COPPER_GOLEM_IDLE",
+            "AnimationDefinition COPPER_GOLEM_WALK_ITEM",
+            "AnimationDefinition COPPER_GOLEM_CHEST_INTERACTION_ITEM_DROP",
+            "AnimationDefinition COPPER_GOLEM_CHEST_INTERACTION_ITEM_NODROP",
+            "AnimationDefinition COPPER_GOLEM_CHEST_INTERACTION_NOITEM_GET",
+            "AnimationDefinition COPPER_GOLEM_CHEST_INTERACTION_NOITEM_NOGET"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/golem/CopperGolemModel.java",
+          "name": "CopperGolemModel",
+          "body_sha256": "803035db6795fcedeaeb0c3ca1c6f12b486b899529c494799fc8a723c7adf23e",
+          "methods": [
+            "LayerDefinition createBodyLayer()",
+            "LayerDefinition createRunningPoseBodyLayer()",
+            "LayerDefinition createSittingPoseBodyLayer()",
+            "LayerDefinition createStarPoseBodyLayer()",
+            "LayerDefinition createEyesLayer()",
+            "void setupAnim(final CopperGolemRenderState state)",
+            "void translateToHand(final CopperGolemRenderState state, final HumanoidArm arm, final PoseStack poseStack)",
+            "ModelPart getHead()",
+            "void translateToHead(final PoseStack poseStack)",
+            "void applyBlockOnAntennaTransform(final PoseStack poseStack)",
+            "void poseHeldItemArmsIfStill()"
+          ],
+          "method_count": 11,
+          "fields": [
+            "MeshTransformer BODY_TRANSLATION",
+            "float MAX_WALK_ANIMATION_SPEED",
+            "float WALK_ANIMATION_SCALE_FACTOR",
+            "float Z_FIGHT_MITIGATION",
+            "ModelPart head",
+            "ModelPart body",
+            "ModelPart rightArm",
+            "ModelPart leftArm",
+            "KeyframeAnimation walkAnimation",
+            "KeyframeAnimation walkWithItemAnimation",
+            "KeyframeAnimation idleAnimation",
+            "KeyframeAnimation interactionGetItem",
+            "KeyframeAnimation interactionGetNoItem",
+            "KeyframeAnimation interactionDropItem",
+            "KeyframeAnimation interactionDropNoItem"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/object/statue/CopperGolemStatueModel.java",
+          "name": "CopperGolemStatueModel",
+          "body_sha256": "165374ceeed59ce08c183a50d2f914b41a264190b4d46332810cad1a2e2354ae",
+          "methods": [
+            "void setupAnim(final Unit ignored)"
+          ],
+          "method_count": 1,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/blockentity/CopperGolemStatueBlockRenderer.java",
+          "name": "CopperGolemStatueBlockRenderer",
+          "body_sha256": "a8d8cb10be1e7ca7819c39a73845f1f24705d777a1aa1bf8b8a769861dbc0366",
+          "methods": [
+            "CopperGolemStatueRenderState createRenderState()",
+            "void extractRenderState(       final CopperGolemStatueBlockEntity blockEntity,       final CopperGolemStatueRenderState state,       final float partialTicks,       final Vec3 cameraPosition,       final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress    )",
+            "void submit(       final CopperGolemStatueRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera    )",
+            "Transformation modelTransformation(final Direction facing)",
+            "Transformation createModelTransformation(final Direction entityDirection)"
+          ],
+          "method_count": 5,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/blockentity/state/CopperGolemStatueRenderState.java",
+          "name": "CopperGolemStatueRenderState",
+          "body_sha256": "322a7108c9d3a72eea7d2ec4a200e8695c3fc851cda24da1a54130b0eec4128a",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "CopperGolemStatueBlock.Pose pose",
+            "Direction direction",
+            "WeatheringCopper.WeatherState oxidationState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/CopperGolemRenderer.java",
+          "name": "CopperGolemRenderer",
+          "body_sha256": "c2ea78ac795a0fb428367da9e777eb60b3e6057e6db8149a3f18f4db632feb76",
+          "methods": [
+            "Identifier getTextureLocation(final CopperGolemRenderState state)",
+            "CopperGolemRenderState createRenderState()",
+            "void extractRenderState(final CopperGolem entity, final CopperGolemRenderState state, final float partialTicks)"
+          ],
+          "method_count": 3,
+          "fields": [
+            "BlockDisplayContext BLOCK_DISPLAY_CONTEXT",
+            "BlockModelResolver blockModelResolver"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/state/CopperGolemRenderState.java",
+          "name": "CopperGolemRenderState",
+          "body_sha256": "f09a6d2d88fc92c0ca287320ea6fd0319fe5e3b4d737a932dced29c72e603a53",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "WeatheringCopper.WeatherState weathering",
+            "CopperGolemState copperGolemState",
+            "AnimationState idleAnimationState",
+            "AnimationState interactionGetItem",
+            "AnimationState interactionGetNoItem",
+            "AnimationState interactionDropItem",
+            "AnimationState interactionDropNoItem",
+            "BlockModelRenderState blockOnAntenna"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/special/CopperGolemStatueSpecialRenderer.java",
+          "name": "CopperGolemStatueSpecialRenderer",
+          "body_sha256": "f0dbb7c384fdee6627245420d17951140aa6b7b8fc1c56762b459f7943a417b2",
+          "methods": [
+            "void submit(       final PoseStack poseStack,       final SubmitNodeCollector submitNodeCollector,       final int lightCoords,       final int overlayCoords,       final boolean hasFoil,       final int outlineColor    )",
+            "void getExtents(final Consumer<Vector3fc> output)",
+            "record Unbaked(Identifier texture, CopperGolemStatueBlock.Pose pose)",
+            "MapCodec<CopperGolemStatueSpecialRenderer.Unbaked> type()",
+            "CopperGolemStatueSpecialRenderer bake(final SpecialModelRenderer.BakingContext context)",
+            "ModelLayerLocation getModel(final CopperGolemStatueBlock.Pose pose)"
+          ],
+          "method_count": 6,
+          "fields": [
+            "CopperGolemStatueModel model",
+            "Identifier texture",
+            "MapCodec<CopperGolemStatueSpecialRenderer.Unbaked> MAP_CODEC"
+          ]
+        }
+      ]
+    },
+    "copper_golem_statue": {
+      "keywords": [
+        "CopperGolemStatue"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/model/object/statue/CopperGolemStatueModel.java",
+          "name": "CopperGolemStatueModel",
+          "body_sha256": "165374ceeed59ce08c183a50d2f914b41a264190b4d46332810cad1a2e2354ae",
+          "methods": [
+            "void setupAnim(final Unit ignored)"
+          ],
+          "method_count": 1,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/blockentity/CopperGolemStatueBlockRenderer.java",
+          "name": "CopperGolemStatueBlockRenderer",
+          "body_sha256": "a8d8cb10be1e7ca7819c39a73845f1f24705d777a1aa1bf8b8a769861dbc0366",
+          "methods": [
+            "CopperGolemStatueRenderState createRenderState()",
+            "void extractRenderState(       final CopperGolemStatueBlockEntity blockEntity,       final CopperGolemStatueRenderState state,       final float partialTicks,       final Vec3 cameraPosition,       final ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress    )",
+            "void submit(       final CopperGolemStatueRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera    )",
+            "Transformation modelTransformation(final Direction facing)",
+            "Transformation createModelTransformation(final Direction entityDirection)"
+          ],
+          "method_count": 5,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/blockentity/state/CopperGolemStatueRenderState.java",
+          "name": "CopperGolemStatueRenderState",
+          "body_sha256": "322a7108c9d3a72eea7d2ec4a200e8695c3fc851cda24da1a54130b0eec4128a",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "CopperGolemStatueBlock.Pose pose",
+            "Direction direction",
+            "WeatheringCopper.WeatherState oxidationState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/special/CopperGolemStatueSpecialRenderer.java",
+          "name": "CopperGolemStatueSpecialRenderer",
+          "body_sha256": "f0dbb7c384fdee6627245420d17951140aa6b7b8fc1c56762b459f7943a417b2",
+          "methods": [
+            "void submit(       final PoseStack poseStack,       final SubmitNodeCollector submitNodeCollector,       final int lightCoords,       final int overlayCoords,       final boolean hasFoil,       final int outlineColor    )",
+            "void getExtents(final Consumer<Vector3fc> output)",
+            "record Unbaked(Identifier texture, CopperGolemStatueBlock.Pose pose)",
+            "MapCodec<CopperGolemStatueSpecialRenderer.Unbaked> type()",
+            "CopperGolemStatueSpecialRenderer bake(final SpecialModelRenderer.BakingContext context)",
+            "ModelLayerLocation getModel(final CopperGolemStatueBlock.Pose pose)"
+          ],
+          "method_count": 6,
+          "fields": [
+            "CopperGolemStatueModel model",
+            "Identifier texture",
+            "MapCodec<CopperGolemStatueSpecialRenderer.Unbaked> MAP_CODEC"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/CopperGolemStatueBlock.java",
+          "name": "CopperGolemStatueBlock",
+          "body_sha256": "685020a7d0eeeff12e762da44a9a52a3cdafb696b88115eb6b2246e02664598c",
+          "methods": [
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "BlockState getStateForPlacement(final BlockPlaceContext context)",
+            "BlockState rotate(final BlockState state, final Rotation rotation)",
+            "BlockState mirror(final BlockState state, final Mirror mirror)",
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "WeatheringCopper.WeatherState getWeatheringState()",
+            "InteractionResult useItemOn(       final ItemStack itemStack,       final BlockState state,       final Level level,       final BlockPos pos,       final Player player,       final InteractionHand hand,       final BlockHitResult hitResult    )",
+            "void updatePose(final Level level, final BlockState state, final BlockPos pos, final Player player)",
+            "boolean isPathfindable(final BlockState state, final PathComputationType type)",
+            "boolean shouldChangedStateKeepBlockEntity(final BlockState oldState)",
+            "boolean hasAnalogOutputSignal(final BlockState state)",
+            "int getAnalogOutputSignal(final BlockState state, final Level level, final BlockPos pos, final Direction direction)",
+            "ItemStack getCloneItemStack(final LevelReader level, final BlockPos pos, final BlockState state, final boolean includeData)",
+            "void affectNeighborsAfterRemoval(final BlockState state, final ServerLevel level, final BlockPos pos, final boolean movedByPiston)",
+            "FluidState getFluidState(final BlockState state)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "String getSerializedName()",
+            "CopperGolemStatueBlock.Pose getNextPose()"
+          ],
+          "method_count": 18,
+          "fields": [
+            "EnumProperty<Direction> FACING",
+            "EnumProperty<CopperGolemStatueBlock.Pose> POSE",
+            "BooleanProperty WATERLOGGED",
+            "VoxelShape SHAPE",
+            "WeatheringCopper.WeatherState weatheringState",
+            "IntFunction<CopperGolemStatueBlock.Pose> BY_ID",
+            "Codec<CopperGolemStatueBlock.Pose> CODEC",
+            "String name"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperGolemStatueBlock.java",
+          "name": "WeatheringCopperGolemStatueBlock",
+          "body_sha256": "2fbd495d3d9b760cd1f32446ee353f8738458e99c0bcb877d0a112457759972c",
+          "methods": [
+            "boolean isRandomlyTicking(final BlockState state)",
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "WeatheringCopper.WeatherState getAge()",
+            "InteractionResult useItemOn(       final ItemStack itemStack,       final BlockState state,       final Level level,       final BlockPos pos,       final Player player,       final InteractionHand hand,       final BlockHitResult hitResult    )"
+          ],
+          "method_count": 4,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/entity/CopperGolemStatueBlockEntity.java",
+          "name": "CopperGolemStatueBlockEntity",
+          "body_sha256": "c8a16218e90d786aa041ce1a2ba624c4ffb4725f32b5bb65f08f7f60cff6f9fa",
+          "methods": [
+            "void createStatue(final CopperGolem copperGolem)",
+            "CopperGolem initCopperGolem(final BlockState state, final CopperGolem copperGolem)",
+            "ClientboundBlockEntityDataPacket getUpdatePacket()",
+            "ItemStack getItem(final ItemStack itemStack, final CopperGolemStatueBlock.Pose pose)"
+          ],
+          "method_count": 4,
+          "fields": []
+        }
+      ]
+    },
+    "copper_chest": {
+      "keywords": [
+        "CopperChest"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/CopperChestBlock.java",
+          "name": "CopperChestBlock",
+          "body_sha256": "8bab52d062b99e453e933c16f134c53c9b7ee37359401f30365719f57ddba6cb",
+          "methods": [
+            "SoundEvent getHingeSound(final WeatheringCopper.WeatherState state, final boolean open)",
+            "boolean chestCanConnectTo(final BlockState blockState)",
+            "BlockState getStateForPlacement(final BlockPlaceContext context)",
+            "BlockState getLeastOxidizedChestOfConnectedBlocks(final BlockState state, final Level level, final BlockPos pos)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "Optional<BlockState> unwaxBlock(final CopperChestBlock copperChestBlock, final BlockState state)",
+            "WeatheringCopper.WeatherState getState()",
+            "BlockState getFromCopperBlock(final Block copperBlock, final Direction facing, final Level level, final BlockPos pos)",
+            "boolean isWaxed()",
+            "boolean shouldChangedStateKeepBlockEntity(final BlockState oldState)"
+          ],
+          "method_count": 10,
+          "fields": [
+            "WeatheringCopper.WeatherState weatherState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperChestBlock.java",
+          "name": "WeatheringCopperChestBlock",
+          "body_sha256": "afd5da1541921ca6573d9e9aa2fabec99bd183753af11222eb415b254ec5ea82",
+          "methods": [
+            "boolean isRandomlyTicking(final BlockState state)",
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "WeatheringCopper.WeatherState getAge()",
+            "boolean isWaxed()"
+          ],
+          "method_count": 4,
+          "fields": []
+        }
+      ]
+    },
+    "weathering_copper_blocks": {
+      "keywords": [
+        "WeatheringCopper"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopper.java",
+          "name": "WeatheringCopper",
+          "body_sha256": "f9a8ecbb91c88c23c0d8ec3f0ac5669be24c3e51cdb85c7a6214d35242e5b1e2",
+          "methods": [
+            "int getId()",
+            "String getSerializedName()",
+            "void forEach(final Consumer<WeatheringCopper.WeatherState> consumer)",
+            "WeatheringCopper.WeatherState next()",
+            "WeatheringCopper.WeatherState previous()"
+          ],
+          "method_count": 5,
+          "fields": [
+            "Codec<WeatheringCopper.WeatherState> CODEC",
+            "EnumStreamCodec<WeatheringCopper.WeatherState> STREAM_CODEC",
+            "int id",
+            "String name"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperBarsBlock.java",
+          "name": "WeatheringCopperBarsBlock",
+          "body_sha256": "40a70c2aafd4d902110ce07e3bdef7add77fb7b59eefeb2fb091bc32c451ef0e",
+          "methods": [
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean isRandomlyTicking(final BlockState state)",
+            "WeatheringCopper.WeatherState getAge()"
+          ],
+          "method_count": 3,
+          "fields": [
+            "WeatheringCopper.WeatherState weatherState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperBulbBlock.java",
+          "name": "WeatheringCopperBulbBlock",
+          "body_sha256": "ddd9c9b1fcf03cc06aaf764d9583b04ce4ee68fab8f45617e4905a315abd703f",
+          "methods": [
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean isRandomlyTicking(final BlockState state)",
+            "WeatheringCopper.WeatherState getAge()"
+          ],
+          "method_count": 3,
+          "fields": [
+            "WeatheringCopper.WeatherState weatherState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperChainBlock.java",
+          "name": "WeatheringCopperChainBlock",
+          "body_sha256": "03ea9b292e727d38cbd4b5fce6f1df21f19126e7ab5818ed920ab1276b144e47",
+          "methods": [
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean isRandomlyTicking(final BlockState state)",
+            "WeatheringCopper.WeatherState getAge()"
+          ],
+          "method_count": 3,
+          "fields": [
+            "WeatheringCopper.WeatherState weatherState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperChestBlock.java",
+          "name": "WeatheringCopperChestBlock",
+          "body_sha256": "afd5da1541921ca6573d9e9aa2fabec99bd183753af11222eb415b254ec5ea82",
+          "methods": [
+            "boolean isRandomlyTicking(final BlockState state)",
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "WeatheringCopper.WeatherState getAge()",
+            "boolean isWaxed()"
+          ],
+          "method_count": 4,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperCollection.java",
+          "name": "WeatheringCopperCollection",
+          "body_sha256": "c0927363cf885831f8e67e46744cd78d2d89e4d2278373bd69ca7dbe9637aa1b",
+          "methods": [
+            "WeatheringCopperCollection<String> prefixWithState(final WeatheringCopperCollection<String> ids)",
+            "WeatheringCopperCollection<String> create(final String name)",
+            "WeatheringCopperCollection<String> same(final WeatheringCopperCollection.ByState<String> byState)",
+            "WeatheringCopperCollection<Block> registerBlocks(       final WeatheringCopperCollection<Id> ids,       final TriFunction<Id, Function<BlockBehaviour.Properties, Block>, BlockBehaviour.Properties, Block> register,       final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WaxedBlock> waxedBlockFactory,       final BiFunction<WeatheringCopper.WeatherState, BlockBehaviour.Properties, WeatheringBlock> weatheringFactory,       final Function<WeatheringCopper.WeatherState, BlockBehaviour.Properties> propertiesSupplier    )",
+            "WeatheringCopperCollection<Item> registerItems(       final WeatheringCopperCollection<Id> ids, final WeatheringCopperCollection<Block> blocks, final BiFunction<Id, Block, Item> itemFactory    )",
+            "WeatheringCopperCollection<BlockFamily> createFamily(       final BiFunction<String, WeatheringCopper.WeatherState, BlockFamily> waxedProvider,       final BiFunction<String, WeatheringCopper.WeatherState, BlockFamily> weatheringProvider    )",
+            "List<T> asList()",
+            "void forEach(final Consumer<T> consumer)",
+            "WeatheringCopperCollection<U> map(final Function<T, U> mapper)",
+            "WeatheringCopperCollection<U> apply(final Function<WeatheringCopperCollection.ByState<T>, WeatheringCopperCollection.ByState<U>> mapper)",
+            "WeatheringCopperCollection<U> apply(       final Function<WeatheringCopperCollection.ByState<T>, WeatheringCopperCollection.ByState<U>> weatheringMapper,       final Function<WeatheringCopperCollection.ByState<T>, WeatheringCopperCollection.ByState<U>> waxedMapper    )",
+            "void zipApply(final WeatheringCopperCollection<T> first, final WeatheringCopperCollection<U> second, final BiConsumer<T, U> consumer)",
+            "WeatheringCopperCollection<R> zipMap(       final WeatheringCopperCollection<T> first, final WeatheringCopperCollection<U> second, final BiFunction<T, U, R> operation    )",
+            "void zipUnwaxedWaxed(final BiConsumer<T, T> consumer)",
+            "void zipApply(       final WeatheringCopperCollection.ByState<T> first, final WeatheringCopperCollection.ByState<U> second, final BiConsumer<T, U> consumer    )",
+            "WeatheringCopperCollection.ByState<R> zipMap(       final WeatheringCopperCollection.ByState<T> first, final WeatheringCopperCollection.ByState<U> second, final BiFunction<T, U, R> operation    )",
+            "WeatheringCopperCollection.ByState<T> create(final T value)",
+            "WeatheringCopperCollection.ByState<U> map(final Function<T, U> mapper)",
+            "T pick(final WeatheringCopper.WeatherState state)",
+            "void forEach(final Consumer<T> consumer)",
+            "void progressMapping(final BiConsumer<T, T> consumer)"
+          ],
+          "method_count": 21,
+          "fields": [
+            "WeatheringCopperCollection.ByState<WeatheringCopper.WeatherState> STATES",
+            "WeatheringCopperCollection<String> PREFIXES"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperDoorBlock.java",
+          "name": "WeatheringCopperDoorBlock",
+          "body_sha256": "346b44c56267dbc1e014e558769cdb398c1710098ca20d1d3022b842c77b0813",
+          "methods": [
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean isRandomlyTicking(final BlockState state)",
+            "WeatheringCopper.WeatherState getAge()"
+          ],
+          "method_count": 3,
+          "fields": [
+            "WeatheringCopper.WeatherState weatherState"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/WeatheringCopperFullBlock.java",
+          "name": "WeatheringCopperFullBlock",
+          "body_sha256": "11df2898857f47cfc53fcf8d30e6d0450210ba67e7a80899cd1c01fd17481e88",
+          "methods": [
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean isRandomlyTicking(final BlockState state)",
+            "WeatheringCopper.WeatherState getAge()"
+          ],
+          "method_count": 3,
+          "fields": [
+            "WeatheringCopper.WeatherState weatherState"
+          ]
+        }
+      ]
+    },
+    "spear": {
+      "keywords": [
+        "Spear"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/advancements/triggers/SpearMobsTrigger.java",
+          "name": "SpearMobsTrigger",
+          "body_sha256": "ee09b3eacc713c3e5f661b038fd60462b394b6cf53644afc2914ed51a3c7ff91",
+          "methods": [
+            "Codec<SpearMobsTrigger.TriggerInstance> codec()",
+            "void trigger(final ServerPlayer player, final int number)",
+            "record TriggerInstance(Optional<Holder<LootItemCondition>> player, Optional<Integer> count)",
+            "Criterion<SpearMobsTrigger.TriggerInstance> spearMobs(final int requiredCount)",
+            "boolean matches(final int requiredCount)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "Codec<SpearMobsTrigger.TriggerInstance> CODEC"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/effects/SpearAnimations.java",
+          "name": "SpearAnimations",
+          "body_sha256": "0291f84a9986b22a9e42c6566ab13bc2abb85ea593e450348913f95fc4761172",
+          "methods": [
+            "float progress(final float time, final float start, final float end)",
+            "void thirdPersonHandUse(       final ModelPart arm, final ModelPart head, final HumanoidArm holdingArm, final ItemStack item, final T state    )",
+            "void thirdPersonUseItem(       final S state, final PoseStack poseStack, final float timeHeld, final HumanoidArm arm, final ItemStack actualItem    )",
+            "void thirdPersonAttackHand(final HumanoidModel<T> model, final float animation, final HumanoidArm arm)",
+            "void thirdPersonAttackItem(final S state, final PoseStack poseStack)",
+            "float hitFeedbackAmount(final float ticksSinceFeedbackStart)",
+            "void firstPersonUse(       final float ticksSinceKineticHitFeedback, final PoseStack poseStack, final float timeHeld, final HumanoidArm arm, final ItemStack itemStack    )",
+            "void firstPersonAttack(final float attack, final PoseStack poseStack, final int invert)",
+            "void firstPersonAttack(final float attack, final PoseStack poseStack, final int invert, final double translation, final boolean rotate)",
+            "record UseParams(       float raiseProgress,       float raiseProgressStart,       float raiseProgressMiddle,       float raiseProgressEnd,       float swayProgress,       float lowerProgress,       float raiseBackProgress,       float swayIntensity,       float swayScaleSlow,       float swayScaleFast    )",
+            "SpearAnimations.UseParams fromKineticWeapon(final KineticWeapon kineticWeapon, final float time)"
+          ],
+          "method_count": 11,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/entity/ai/behavior/SpearApproach.java",
+          "name": "SpearApproach",
+          "body_sha256": "69e169f0555731316252081a497206a1777dab30da1a871da575ec2b17411a53",
+          "methods": [
+            "boolean ableToAttack(final PathfinderMob mob)",
+            "boolean checkExtraStartConditions(final ServerLevel level, final PathfinderMob body)",
+            "void start(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "boolean canStillUse(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "boolean farEnough(final PathfinderMob mob)",
+            "void tick(final ServerLevel level, final PathfinderMob mob, final long timestamp)",
+            "void stop(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "boolean timedOut(final long timestamp)"
+          ],
+          "method_count": 8,
+          "fields": [
+            "double speedModifierWhenRepositioning",
+            "float approachDistanceSq"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/ai/behavior/SpearAttack.java",
+          "name": "SpearAttack",
+          "body_sha256": "6c632ab40a78d87ad8967f0beab27286db3c9137950d9f172b72937fe9ed4ae8",
+          "methods": [
+            "boolean ableToAttack(final PathfinderMob mob)",
+            "int getKineticWeaponUseDuration(final PathfinderMob mob)",
+            "boolean checkExtraStartConditions(final ServerLevel level, final PathfinderMob body)",
+            "void start(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "boolean canStillUse(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "void tick(final ServerLevel level, final PathfinderMob mob, final long timestamp)",
+            "void stop(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "boolean timedOut(final long timestamp)"
+          ],
+          "method_count": 8,
+          "fields": [
+            "int MIN_REPOSITION_DISTANCE",
+            "int MAX_REPOSITION_DISTANCE",
+            "double speedModifierWhenCharging",
+            "double speedModifierWhenRepositioning",
+            "float targetInRangeRadiusSq"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/ai/behavior/SpearRetreat.java",
+          "name": "SpearRetreat",
+          "body_sha256": "37a9dfa93680918834227d296f2778a699f4d1215ddb511674a4e8d21b62b0ee",
+          "methods": [
+            "boolean ableToAttack(final PathfinderMob mob)",
+            "boolean checkExtraStartConditions(final ServerLevel level, final PathfinderMob body)",
+            "void start(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "boolean canStillUse(final ServerLevel level, final PathfinderMob body, final long timestamp)",
+            "void tick(final ServerLevel level, final PathfinderMob mob, final long timestamp)",
+            "void stop(final ServerLevel level, final PathfinderMob body, final long timestamp)"
+          ],
+          "method_count": 6,
+          "fields": [
+            "int MIN_COOLDOWN_DISTANCE",
+            "int MAX_COOLDOWN_DISTANCE",
+            "int MAX_FLEEING_TIME",
+            "double speedModifierWhenRepositioning"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/ai/goal/SpearUseGoal.java",
+          "name": "SpearUseGoal",
+          "body_sha256": "1769183f885f3a89a8be2a74c36373d8d9dc4ac814cf3c6b09e78f9f967cade0",
+          "methods": [
+            "boolean canUse()",
+            "boolean ableToAttack()",
+            "int getKineticWeaponUseDuration()",
+            "boolean canContinueToUse()",
+            "void start()",
+            "void stop()",
+            "void tick()",
+            "boolean notEngagedYet()",
+            "void startEngagement(final int spearDownTime)",
+            "boolean tickAndCheckEngagement()",
+            "boolean tickAndCheckFleeing()"
+          ],
+          "method_count": 11,
+          "fields": [
+            "int MIN_REPOSITION_DISTANCE",
+            "int MAX_REPOSITION_DISTANCE",
+            "int MIN_COOLDOWN_DISTANCE",
+            "int MAX_COOLDOWN_DISTANCE",
+            "double MAX_FLEEING_TIME",
+            "T mob",
+            "double speedModifierWhenCharging",
+            "double speedModifierWhenRepositioning",
+            "float approachDistanceSq",
+            "float targetInRangeRadiusSq",
+            "int engageTime",
+            "int fleeingTime",
+            "boolean done"
+          ]
+        }
+      ]
+    },
+    "nautilus": {
+      "keywords": [
+        "Nautilus"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/animation/definitions/NautilusAnimation.java",
+          "name": "NautilusAnimation",
+          "body_sha256": "6c3a6c9ab5e9a74fa03f6f04127c454ce58ef64a91e7308553d720e2669512ee",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition SWIMMING"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/gui/screens/inventory/NautilusInventoryScreen.java",
+          "name": "NautilusInventoryScreen",
+          "body_sha256": "4b81c32aa7689a075906493adc009312bd723fb48216777d4e9316ac2697cc8f",
+          "methods": [
+            "Identifier getBackgroundTextureLocation()",
+            "Identifier getSlotSpriteLocation()",
+            "boolean shouldRenderSaddleSlot()",
+            "boolean shouldRenderArmorSlot()"
+          ],
+          "method_count": 4,
+          "fields": [
+            "Identifier SLOT_SPRITE",
+            "Identifier NAUTILUS_INVENTORY_LOCATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/nautilus/NautilusArmorModel.java",
+          "name": "NautilusArmorModel",
+          "body_sha256": "986d5c2ba6b443cc2bfd7c61e7284201816fe2cb69e65409c8948cb5364cfd8e",
+          "methods": [
+            "LayerDefinition createBodyLayer()"
+          ],
+          "method_count": 1,
+          "fields": [
+            "ModelPart nautilus",
+            "ModelPart shell"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/nautilus/NautilusModel.java",
+          "name": "NautilusModel",
+          "body_sha256": "aa07f0f4d6f36a67b735fc98bd36dacc58a755161385343b52362288904462a4",
+          "methods": [
+            "LayerDefinition createBodyLayer()",
+            "MeshDefinition createBodyMesh()",
+            "LayerDefinition createBabyBodyLayer()",
+            "void setupAnim(final NautilusRenderState state)",
+            "void applyBodyRotation(float yRot, float xRot)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "float SWIM_ANIMATION_SPEED_MAX",
+            "float SWIM_ANIMATION_SCALE_FACTOR",
+            "float IDLE_SWIM_ANIMATION_SPEED",
+            "float IDLE_SWIM_ANIMATION_SCALE",
+            "ModelPart body",
+            "ModelPart nautilus",
+            "KeyframeAnimation swimAnimation"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/nautilus/NautilusSaddleModel.java",
+          "name": "NautilusSaddleModel",
+          "body_sha256": "f2951647b77ec82e78edd9bb3a652791d021987adeb996c5724d25c37ddb324b",
+          "methods": [
+            "LayerDefinition createSaddleLayer()"
+          ],
+          "method_count": 1,
+          "fields": [
+            "ModelPart nautilus",
+            "ModelPart shell"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/monster/nautilus/ZombieNautilusCoralModel.java",
+          "name": "ZombieNautilusCoralModel",
+          "body_sha256": "8bb7b3c9f45675b8198067488be70246985182e45c3276aa9396acd0f41ed03c",
+          "methods": [
+            "LayerDefinition createBodyLayer()",
+            "void setupAnim(final NautilusRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "ModelPart corals"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/NautilusRenderer.java",
+          "name": "NautilusRenderer",
+          "body_sha256": "3d626c4af253869d2e7bf3c24b67d6ff2b4b75c660e8c639b8a28ce51fd28e5c",
+          "methods": [
+            "Identifier getTextureLocation(final NautilusRenderState state)",
+            "NautilusRenderState createRenderState()",
+            "void extractRenderState(final T entity, final NautilusRenderState state, final float partialTicks)"
+          ],
+          "method_count": 3,
+          "fields": [
+            "Identifier NAUTILUS_LOCATION",
+            "Identifier NAUTILUS_BABY_LOCATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/ZombieNautilusRenderer.java",
+          "name": "ZombieNautilusRenderer",
+          "body_sha256": "ae994b0195ad913014d3e34d0568f0755e057fafed1ee47b56425f4f3f0be858",
+          "methods": [
+            "void submit(final NautilusRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera)",
+            "Identifier getTextureLocation(final NautilusRenderState state)",
+            "NautilusRenderState createRenderState()",
+            "void extractRenderState(final ZombieNautilus entity, final NautilusRenderState state, final float partialTicks)"
+          ],
+          "method_count": 4,
+          "fields": []
+        }
+      ]
+    },
+    "zombie_nautilus": {
+      "keywords": [
+        "ZombieNautilus"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/model/monster/nautilus/ZombieNautilusCoralModel.java",
+          "name": "ZombieNautilusCoralModel",
+          "body_sha256": "8bb7b3c9f45675b8198067488be70246985182e45c3276aa9396acd0f41ed03c",
+          "methods": [
+            "LayerDefinition createBodyLayer()",
+            "void setupAnim(final NautilusRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "ModelPart corals"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/ZombieNautilusRenderer.java",
+          "name": "ZombieNautilusRenderer",
+          "body_sha256": "ae994b0195ad913014d3e34d0568f0755e057fafed1ee47b56425f4f3f0be858",
+          "methods": [
+            "void submit(final NautilusRenderState state, final PoseStack poseStack, final SubmitNodeCollector submitNodeCollector, final CameraRenderState camera)",
+            "Identifier getTextureLocation(final NautilusRenderState state)",
+            "NautilusRenderState createRenderState()",
+            "void extractRenderState(final ZombieNautilus entity, final NautilusRenderState state, final float partialTicks)"
+          ],
+          "method_count": 4,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/entity/animal/nautilus/ZombieNautilus.java",
+          "name": "ZombieNautilus",
+          "body_sha256": "bb0e42c5f7e2f637f7af0fc5733ac4ed9642c03e9687aa774078c7f2ea48cfb1",
+          "methods": [
+            "AttributeSupplier.Builder createAttributes()",
+            "EquipmentSlot sunProtectionSlot()",
+            "Brain<ZombieNautilus> makeBrain(final Brain.Packed packedBrain)",
+            "Brain<ZombieNautilus> getBrain()",
+            "void customServerAiStep(final ServerLevel level)",
+            "SoundEvent getAmbientSound()",
+            "SoundEvent getHurtSound(final DamageSource source)",
+            "SoundEvent getDeathSound()",
+            "SoundEvent getDashSound()",
+            "SoundEvent getDashReadySound()",
+            "void playEatingSound()",
+            "SoundEvent getSwimSound()",
+            "SoundEvent getRidingSound()",
+            "void defineSynchedData(final SynchedEntityData.Builder entityData)",
+            "void readAdditionalSaveData(final ValueInput input)",
+            "void addAdditionalSaveData(final ValueOutput output)",
+            "void setVariant(final Holder<ZombieNautilusVariant> variant)",
+            "Holder<ZombieNautilusVariant> getVariant()",
+            "void applyImplicitComponents(final DataComponentGetter components)",
+            "boolean applyImplicitComponent(final DataComponentType<T> type, final T value)",
+            "SpawnGroupData finalizeSpawn(       final ServerLevelAccessor level, final DifficultyInstance difficulty, final EntitySpawnReason spawnReason, final @Nullable SpawnGroupData groupData    )",
+            "boolean canBeLeashed()",
+            "boolean canBeABaby()"
+          ],
+          "method_count": 23,
+          "fields": [
+            "Brain.Provider<ZombieNautilus> BRAIN_PROVIDER",
+            "EntityDataAccessor<Holder<ZombieNautilusVariant>> DATA_VARIANT_ID"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/animal/nautilus/ZombieNautilusAi.java",
+          "name": "ZombieNautilusAi",
+          "body_sha256": "42fd5505b74925b642eea49e2f8b5c90ee0a051c9f88344b203553d6f0caa83e",
+          "methods": [
+            "List<ActivityData<ZombieNautilus>> getActivities()",
+            "ActivityData<ZombieNautilus> initCoreActivity()",
+            "ActivityData<ZombieNautilus> initIdleActivity()",
+            "ActivityData<ZombieNautilus> initFightActivity()",
+            "void updateActivity(final ZombieNautilus body)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "float SPEED_MULTIPLIER_WHEN_IDLING_IN_WATER",
+            "float SPEED_MULTIPLIER_WHEN_TEMPTED",
+            "float SPEED_WHEN_ATTACKING",
+            "float ATTACK_KNOCKBACK_FORCE",
+            "int TIME_BETWEEN_ATTACKS",
+            "double MAX_CHARGE_DISTANCE",
+            "double MAX_TARGET_DETECTION_DISTANCE"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/animal/nautilus/ZombieNautilusVariant.java",
+          "name": "ZombieNautilusVariant",
+          "body_sha256": "7cf341047dcca6448e0e341054e3a00c7b5ef9a1810309e35cc2f915e98dce5c",
+          "methods": [
+            "record ZombieNautilusVariant(ModelAndTexture<ZombieNautilusVariant.ModelType> modelAndTexture, SpawnPrioritySelectors spawnConditions)",
+            "String getSerializedName()"
+          ],
+          "method_count": 2,
+          "fields": [
+            "Codec<ZombieNautilusVariant> DIRECT_CODEC",
+            "Codec<ZombieNautilusVariant> NETWORK_CODEC",
+            "Codec<Holder<ZombieNautilusVariant>> CODEC",
+            "Codec<ZombieNautilusVariant.ModelType> CODEC",
+            "String name"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/animal/nautilus/ZombieNautilusVariants.java",
+          "name": "ZombieNautilusVariants",
+          "body_sha256": "ae60ffe484bbcbb4c0e69a5868ad832b0d4c3e80e7f16d72a79e913247c20a77",
+          "methods": [
+            "ResourceKey<ZombieNautilusVariant> createKey(final Identifier id)",
+            "void bootstrap(final BootstrapContext<ZombieNautilusVariant> context)",
+            "void register(       final BootstrapContext<ZombieNautilusVariant> context,       final ResourceKey<ZombieNautilusVariant> name,       final ZombieNautilusVariant.ModelType modelType,       final String textureName,       final TagKey<Biome> spawnBiome    )",
+            "void register(       final BootstrapContext<ZombieNautilusVariant> context,       final ResourceKey<ZombieNautilusVariant> name,       final ZombieNautilusVariant.ModelType modelType,       final String textureName,       final SpawnPrioritySelectors selectors    )"
+          ],
+          "method_count": 4,
+          "fields": [
+            "ResourceKey<ZombieNautilusVariant> TEMPERATE",
+            "ResourceKey<ZombieNautilusVariant> WARM",
+            "ResourceKey<ZombieNautilusVariant> DEFAULT"
+          ]
+        }
+      ]
+    },
+    "nautilus_armor": {
+      "keywords": [
+        "NautilusArmor"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/model/animal/nautilus/NautilusArmorModel.java",
+          "name": "NautilusArmorModel",
+          "body_sha256": "986d5c2ba6b443cc2bfd7c61e7284201816fe2cb69e65409c8948cb5364cfd8e",
+          "methods": [
+            "LayerDefinition createBodyLayer()"
+          ],
+          "method_count": 1,
+          "fields": [
+            "ModelPart nautilus",
+            "ModelPart shell"
+          ]
+        }
+      ]
+    },
+    "baby_variants": {
+      "keywords": [
+        "Baby"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/animation/definitions/BabyArmadilloAnimation.java",
+          "name": "BabyArmadilloAnimation",
+          "body_sha256": "44d9c2d8a3abaac505cd833e447bf5d3614c0f2354ad6b00ff18819396483ce5",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition ARMADILLO_BABY_ROLL_UP",
+            "AnimationDefinition ARMADILLO_BABY_WALK",
+            "AnimationDefinition ARMADILLO_BABY_ROLL_OUT",
+            "AnimationDefinition ARMADILLO_BABY_PEEK"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/animation/definitions/BabyAxolotlAnimation.java",
+          "name": "BabyAxolotlAnimation",
+          "body_sha256": "2927ce19ad992c91ec0e30bc6b811f80d9cf39ac6e719fee491ca93b65f6facc",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition BABY_AXOLOTL_IDLE_FLOOR",
+            "AnimationDefinition IDLE_FLOOR_UNDERWATER",
+            "AnimationDefinition IDLE_UNDERWATER",
+            "AnimationDefinition BABY_AXOLOTL_SWIM",
+            "AnimationDefinition baby_axolotl_dash",
+            "AnimationDefinition AXOLOTL_WALK_FLOOR",
+            "AnimationDefinition WALK_FLOOR_UNDERWATER",
+            "AnimationDefinition BABY_AXOLOTL_PLAY_DEAD"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/animation/definitions/BabyRabbitAnimation.java",
+          "name": "BabyRabbitAnimation",
+          "body_sha256": "ef468de2cc0925df5307b67add32530dccb7d9826164b2cbde0eea4df5a7adfc",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition HOP",
+            "AnimationDefinition IDLE_HEAD_TILT"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/animation/definitions/CamelBabyAnimation.java",
+          "name": "CamelBabyAnimation",
+          "body_sha256": "a488cb2d058efa46217edfb8612af15942f40d745f5a67659ead4f8c77d07fc4",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition CAMEL_BABY_WALK",
+            "AnimationDefinition CAMEL_BABY_STANDUP",
+            "AnimationDefinition CAMEL_BABY_DASH",
+            "AnimationDefinition CAMEL_BABY_IDLE",
+            "AnimationDefinition CAMEL_BABY_SIT",
+            "AnimationDefinition CAMEL_BABY_SIT_POSE"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/animation/definitions/FoxBabyAnimation.java",
+          "name": "FoxBabyAnimation",
+          "body_sha256": "02a16ec70e387a4f1018a091f3dbff7ebb9fba455dfd10c2e0d5d964ede0ae7f",
+          "methods": [],
+          "method_count": 0,
+          "fields": [
+            "AnimationDefinition FOX_BABY_WALK"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/model/AdultAndBabyModelPair.java",
+          "name": "AdultAndBabyModelPair",
+          "body_sha256": "7e20b1c0c6aa0208ae91a6e07368cd65bfd20212e437398342dd7ad764ff2d68",
+          "methods": [
+            "T getModel(final boolean isBaby)"
+          ],
+          "method_count": 1,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/armadillo/BabyArmadilloModel.java",
+          "name": "BabyArmadilloModel",
+          "body_sha256": "1f87a430d90573f83c06ac25ef1593df20e3ce3a27f57d76e51a9e8e51723540",
+          "methods": [
+            "LayerDefinition createBodyLayer()"
+          ],
+          "method_count": 1,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/model/animal/axolotl/BabyAxolotlModel.java",
+          "name": "BabyAxolotlModel",
+          "body_sha256": "b89700a43351395484f98ceb6e37375a3ef3da3cf5f913d3db861d8583fa9043",
+          "methods": [
+            "LayerDefinition createBodyLayer()",
+            "void setupAnim(final AxolotlRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "float MAX_WALK_ANIMATION_SPEED",
+            "float WALK_ANIMATION_SCALE_FACTOR",
+            "KeyframeAnimation walkAnimation",
+            "KeyframeAnimation walkUnderwaterAnimation",
+            "KeyframeAnimation swimAnimation",
+            "KeyframeAnimation idleOnGroundAnimation",
+            "KeyframeAnimation idleOnGroundUnderWaterAnimation",
+            "KeyframeAnimation idleUnderWaterAnimation",
+            "KeyframeAnimation playDeadAnimation"
+          ]
+        }
+      ]
+    },
+    "speleothem": {
+      "keywords": [
+        "Speleothem"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/SpeleothemBlock.java",
+          "name": "SpeleothemBlock",
+          "body_sha256": "c7d9935548e80e9e3057ff1b84b37364dfd653ddf1d6b0c2686a7f08c1105c0c",
+          "methods": [
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "boolean canSurvive(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "BlockState updateShape(       final BlockState state,       final LevelReader level,       final ScheduledTickAccess ticks,       final BlockPos pos,       final Direction directionToNeighbour,       final BlockPos neighbourPos,       final BlockState neighbourState,       final RandomSource random    )",
+            "SpeleothemThickness calculateSpeleothemThickness(       final LevelReader level, final BlockPos pos, final Direction tipDirection, final boolean mergeOpposingTips    )",
+            "boolean isValidSpeleothemPlacement(final LevelReader level, final BlockPos pos, final Direction tipDirection)",
+            "boolean isSpeleothemWithDirection(final BlockState blockState, final Direction tipDirection)",
+            "void onProjectileHit(final Level level, final BlockState state, final BlockHitResult blockHit, final Projectile projectile)",
+            "void tick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "void spawnFallingStalactite(final BlockState state, final ServerLevel level, final BlockPos pos)",
+            "boolean isStalagmite(final BlockState state)",
+            "boolean isStalactite(final BlockState state)",
+            "boolean isTip(final BlockState state, final boolean includeMergedTip)",
+            "void onBrokenAfterFall(final Level level, final BlockPos pos, final FallingBlockEntity entity)",
+            "DamageSource getFallDamageSource(final Entity entity)",
+            "FluidState getFluidState(final BlockState state)",
+            "VoxelShape getShape(final BlockState state, final BlockGetter level, final BlockPos pos, final CollisionContext context)",
+            "boolean isCollisionShapeFullBlock(final BlockState state, final BlockGetter level, final BlockPos pos)",
+            "float getMaxHorizontalOffset()",
+            "boolean isPathfindable(final BlockState state, final PathComputationType type)",
+            "void randomTick(final BlockState state, final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean isStalactiteStartPos(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "boolean isStalagmiteStartPos(final BlockState state, final LevelReader level, final BlockPos pos)",
+            "void growStalactiteOrStalagmiteIfPossible(       final BlockState stalactiteStartState, final ServerLevel level, final BlockPos stalactiteStartPos, final RandomSource random    )",
+            "List<Direction> getNaturalGrowthDirections()"
+          ],
+          "method_count": 38,
+          "fields": [
+            "EnumProperty<Direction> TIP_DIRECTION",
+            "EnumProperty<SpeleothemThickness> THICKNESS",
+            "BooleanProperty WATERLOGGED",
+            "int DELAY_BEFORE_FALLING",
+            "double MIN_TRIDENT_VELOCITY_TO_BREAK_SPELEOTHEM",
+            "float STALACTITE_DAMAGE_PER_FALL_DISTANCE_AND_SIZE",
+            "int STALACTITE_MAX_DAMAGE",
+            "int MAX_STALACTITE_HEIGHT_FOR_DAMAGE_CALCULATION",
+            "VoxelShape SHAPE_TIP_MERGE",
+            "VoxelShape SHAPE_TIP_UP",
+            "VoxelShape SHAPE_TIP_DOWN",
+            "VoxelShape SHAPE_FRUSTUM",
+            "VoxelShape SHAPE_MIDDLE",
+            "VoxelShape SHAPE_BASE",
+            "double STALACTITE_DRIP_START_PIXEL",
+            "float MAX_HORIZONTAL_OFFSET",
+            "float AVERAGE_DAYS_PER_GROWTH",
+            "float GROWTH_PROBABILITY_PER_RANDOM_TICK",
+            "int MAX_GROWTH_LENGTH",
+            "int MAX_STALAGMITE_SEARCH_RANGE_WHEN_GROWING",
+            "float STALAGMITE_FALL_DISTANCE_OFFSET",
+            "int STALAGMITE_FALL_DAMAGE_MODIFIER",
+            "BlockState blockToGrowOn"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/state/properties/SpeleothemThickness.java",
+          "name": "SpeleothemThickness",
+          "body_sha256": "b7a12dff2141383a2905d9d51d57ab9208daa7cc96cca0564dcae9565e5e4609",
+          "methods": [
+            "String toString()",
+            "String getSerializedName()"
+          ],
+          "method_count": 2,
+          "fields": [
+            "String name"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/LargeSpeleothemFeature.java",
+          "name": "LargeSpeleothemFeature",
+          "body_sha256": "d74631f165b987b65c0963727ec4253ebed6e94d534d1fef92363b5635c5ac2a",
+          "methods": [
+            "record LargeSpeleothemFeature(    BlockState baseBlock,    HolderSet<Block> replaceableBlocks,    int floorToCeilingSearchRange,    IntProvider columnRadius,    FloatProvider heightScale,    float maxColumnRadiusToCaveHeightRatio,    FloatProvider stalactiteBluntness,    FloatProvider stalagmiteBluntness,    FloatProvider windSpeed,    int minRadiusForWind,    float minBluntnessForWind )",
+            "MapCodec<LargeSpeleothemFeature> codec()",
+            "boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin)",
+            "LargeSpeleothemFeature.LargeSpeleothem makeSpeleothem(       final BlockState baseBlock,       final BlockPos root,       final boolean pointingUp,       final RandomSource random,       final int radius,       final FloatProvider bluntness,       final FloatProvider heightScale    )",
+            "void placeDebugMarkers(final WorldGenLevel level, final BlockPos origin, final Column.Range range, final LargeSpeleothemFeature.WindOffsetter wind)",
+            "int getHeight()",
+            "boolean moveBackUntilBaseIsInsideStoneAndShrinkRadiusIfNecessary(final WorldGenLevel level, final LargeSpeleothemFeature.WindOffsetter wind)",
+            "int getHeightAtRadius(final float checkRadius)",
+            "void placeBlocks(final WorldGenLevel level, final RandomSource random, final LargeSpeleothemFeature.WindOffsetter wind)",
+            "boolean isSuitableForWind(final int minRadiusForWind, final float minBluntnessForWind)",
+            "LargeSpeleothemFeature.WindOffsetter noWind()",
+            "BlockPos offset(final BlockPos pos)"
+          ],
+          "method_count": 12,
+          "fields": [
+            "MapCodec<LargeSpeleothemFeature> CODEC",
+            "BlockState baseBlock",
+            "BlockPos root",
+            "boolean pointingUp",
+            "int radius",
+            "double bluntness",
+            "double scale",
+            "int originY",
+            "int maxOffset"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/SpeleothemClusterFeature.java",
+          "name": "SpeleothemClusterFeature",
+          "body_sha256": "61f836dbd564f16594935f854c0bc17f944c347c4888ca5d6ed0dfaad434fa31",
+          "methods": [
+            "record SpeleothemClusterFeature(    BlockState baseBlock,    BlockState pointedBlock,    HolderSet<Block> replaceableBlocks,    int floorToCeilingSearchRange,    IntProvider height,    IntProvider radius,    int maxStalagmiteStalactiteHeightDiff,    int heightDeviation,    IntProvider speleothemBlockLayerThickness,    FloatProvider density,    FloatProvider wetness,    float chanceOfSpeleothemAtMaxDistanceFromCenter,    int maxDistanceFromEdgeAffectingChanceOfSpeleothem,    int maxDistanceFromCenterAffectingHeightBias,    SpeleothemClusterFeature.PlacementOptions placementOptions )",
+            "MapCodec<SpeleothemClusterFeature> codec()",
+            "boolean canPlaceAt(final BlockState state, final boolean allowWaterPlacement)",
+            "int getAvailableSpeleothemHeight(       final WorldGenLevel level, final BlockPos basePos, final Direction direction, final int desiredHeight, final Predicate<BlockState> canPlace    )",
+            "boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin)",
+            "void placeColumn(       final WorldGenLevel level,       final RandomSource random,       final BlockPos pos,       final int dx,       final int dz,       final float chanceOfWater,       final double chanceOfStalagmiteOrStalactite,       final int clusterHeight,       final float density    )",
+            "boolean isLava(final LevelReader level, final BlockPos pos)",
+            "int getSpeleothemHeight(final RandomSource random, final int dx, final int dz, final float density, final int maxHeight)",
+            "boolean canPlacePool(final WorldGenLevel level, final BlockPos pos)",
+            "boolean canBeAdjacentToWater(final LevelAccessor level, final BlockPos pos)",
+            "void replaceBlocksWithBaseBlocks(final WorldGenLevel level, final BlockPos firstPos, final int maxCount, final Direction direction)",
+            "double getChanceOfStalagmiteOrStalactite(final int xRadius, final int zRadius, final int dx, final int dz)",
+            "float randomBetweenBiased(final RandomSource random, final float min, final float maxExclusive, final float mean, final float deviation)",
+            "String getSerializedName()",
+            "record PlacementOptions(       SpeleothemClusterFeature.PlacementMode placementMode, SpeleothemUtils.BaseBlockTransformer baseBlockTransformer, boolean allowWaterPlacement    )"
+          ],
+          "method_count": 15,
+          "fields": [
+            "MapCodec<SpeleothemClusterFeature> CODEC",
+            "Codec<SpeleothemClusterFeature.PlacementMode> CODEC",
+            "String name",
+            "SpeleothemClusterFeature.PlacementOptions DEFAULT",
+            "Codec<SpeleothemClusterFeature.PlacementOptions> CODEC"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/SpeleothemFeature.java",
+          "name": "SpeleothemFeature",
+          "body_sha256": "bbd8e764b0adc4b817afe38c83d7069335bade8b702ea6fcdb7719ba06ad960a",
+          "methods": [
+            "record SpeleothemFeature(    BlockState baseBlock,    BlockState pointedBlock,    HolderSet<Block> replaceableBlocks,    float chanceOfTallerGeneration,    float chanceOfDirectionalSpread,    float chanceOfSpreadRadius2,    float chanceOfSpreadRadius3 )",
+            "MapCodec<SpeleothemFeature> codec()",
+            "boolean place(final WorldGenLevel level, final ChunkGenerator chunkGenerator, final RandomSource random, final BlockPos origin)",
+            "Optional<Direction> getTipDirection(final LevelAccessor level, final BlockPos pos, final RandomSource random)",
+            "void createPatchOfBaseBlocks(final LevelAccessor level, final RandomSource random, final BlockPos pos)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "MapCodec<SpeleothemFeature> CODEC"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/levelgen/feature/SpeleothemUtils.java",
+          "name": "SpeleothemUtils",
+          "body_sha256": "ce8cc2b9da887370699a86e8f53e319b19181be80148198d17b24ca6f3fef10a",
+          "methods": [
+            "double getSpeleothemHeight(double xzDistanceFromCenter, final double speleothemRadius, final double scale, final double bluntness)",
+            "boolean isCircleMostlyEmbeddedInStone(final WorldGenLevel level, final BlockPos center, final int xzRadius)",
+            "boolean isEmptyOrWater(final LevelAccessor level, final BlockPos pos)",
+            "boolean isEmptyOrWaterOrLava(final LevelAccessor level, final BlockPos pos)",
+            "void buildBaseToTipColumn(       final Direction direction, final int totalLength, final boolean mergedTip, final Consumer<BlockState> consumer, final Block pointedBlock    )",
+            "void buildBaseToTipColumn(       final Direction direction,       final int totalLength,       final boolean mergedTip,       final Consumer<BlockState> consumer,       final Block pointedBlock,       final SpeleothemUtils.BaseBlockTransformer baseBlockTransformer    )",
+            "void growSpeleothem(       final LevelAccessor level,       final BlockPos startPos,       final Direction tipDirection,       final int height,       final boolean mergedTip,       final Block baseBlock,       final Block pointedBlock,       final HolderSet<Block> replaceableBlocks    )",
+            "void growSpeleothem(       final LevelAccessor level,       final BlockPos startPos,       final Direction tipDirection,       final int height,       final boolean mergedTip,       final Block baseBlock,       final Block pointedBlock,       final HolderSet<Block> replaceableBlocks,       final SpeleothemUtils.BaseBlockTransformer baseBlockTransformer    )",
+            "boolean placeBaseBlockIfPossible(       final LevelAccessor level, final BlockPos pos, final Block baseBlock, final HolderSet<Block> replaceableBlocks    )",
+            "BlockState createPointedBlock(final Direction direction, final SpeleothemThickness thickness, final Block pointedBlock)",
+            "boolean isBaseOrLava(final BlockState state, final Block baseBlock, final HolderSet<Block> replaceableBlocks)",
+            "boolean isBase(final BlockState state, final Block baseBlock, final HolderSet<Block> replaceableBlocks)",
+            "boolean isEmptyOrWater(final BlockState state)",
+            "boolean isNeitherEmptyNorWater(final BlockState state)",
+            "boolean isEmptyOrWaterOrLava(final BlockState state)",
+            "BlockState transform(final BlockState state)",
+            "String getSerializedName()"
+          ],
+          "method_count": 17,
+          "fields": [
+            "Codec<SpeleothemUtils.BaseBlockTransformer> CODEC",
+            "String name",
+            "UnaryOperator<BlockState> transformer"
+          ]
+        }
+      ]
+    },
+    "sulphur_caves": {
+      "keywords": [
+        "Sulphur"
+      ],
+      "classes": []
+    },
+    "dappled_forest": {
+      "keywords": [
+        "Dappled"
+      ],
+      "classes": []
+    },
+    "abandoned_camp": {
+      "keywords": [
+        "AbandonedCamp"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/data/worldgen/AbandonedCampStructurePools.java",
+          "name": "AbandonedCampStructurePools",
+          "body_sha256": "0e2f922537bb8f7d4e119101dae9e2e070179c615f4433afbf8266965bc11a73",
+          "methods": [
+            "void bootstrap(final BootstrapContext<StructureTemplatePool> context)",
+            "void bootstrapTrees(final BootstrapContext<StructureTemplatePool> context, final Holder<StructureTemplatePool> empty)",
+            "void registerTrees(       final BootstrapContext<StructureTemplatePool> context,       final Holder<StructureTemplatePool> empty,       final Collection<Pair<String, ResourceKey<PlacedFeature>>> list    )",
+            "void bootstrapCampsitePools(final BootstrapContext<StructureTemplatePool> context, final Holder<StructureTemplatePool> empty)",
+            "void registerTentPool(       final BootstrapContext<StructureTemplatePool> context,       final Holder<StructureTemplatePool> empty,       final AbandonedCampStructurePools.AbandonedCampStructure biomeVariant    )",
+            "void registerCampsitePool(       final BootstrapContext<StructureTemplatePool> context,       final Holder<StructureTemplatePool> empty,       final AbandonedCampStructurePools.AbandonedCampStructure biomeVariant    )",
+            "String getBiomeSpecificStructureName(       final AbandonedCampStructurePools.AbandonedCampStructure biomeVariant, final String identifierTemplate, final int numOfTentVariants    )",
+            "String getDefaultCampsiteStructureName(final String defaultCampSiteTypes, final int numOfDefaultCampVariants)",
+            "record AbandonedCampStructure(       ResourceKey<StructureTemplatePool> campStructureDirectory, ResourceKey<StructureTemplatePool> tentStructureDirectory, String name    )"
+          ],
+          "method_count": 9,
+          "fields": [
+            "AbandonedCampStructurePools.AbandonedCampStructure BAMBOO_JUNGLE",
+            "AbandonedCampStructurePools.AbandonedCampStructure BIRCH_FOREST",
+            "AbandonedCampStructurePools.AbandonedCampStructure CHERRY_GROVE",
+            "AbandonedCampStructurePools.AbandonedCampStructure DAPPLED_FOREST",
+            "AbandonedCampStructurePools.AbandonedCampStructure FLOWER_FOREST",
+            "AbandonedCampStructurePools.AbandonedCampStructure FOREST",
+            "AbandonedCampStructurePools.AbandonedCampStructure MEADOW",
+            "AbandonedCampStructurePools.AbandonedCampStructure OLD_GROWTH_BIRCH_FOREST",
+            "AbandonedCampStructurePools.AbandonedCampStructure OLD_GROWTH_PINE_TAIGA",
+            "AbandonedCampStructurePools.AbandonedCampStructure OLD_GROWTH_SPRUCE_TAIGA",
+            "AbandonedCampStructurePools.AbandonedCampStructure PALE_GARDEN",
+            "AbandonedCampStructurePools.AbandonedCampStructure SAVANNA",
+            "AbandonedCampStructurePools.AbandonedCampStructure SNOWY_TAIGA",
+            "AbandonedCampStructurePools.AbandonedCampStructure SPARSE_JUNGLE",
+            "AbandonedCampStructurePools.AbandonedCampStructure SWAMP",
+            "AbandonedCampStructurePools.AbandonedCampStructure TAIGA",
+            "AbandonedCampStructurePools.AbandonedCampStructure WINDSWEPT_FOREST",
+            "AbandonedCampStructurePools.AbandonedCampStructure WOODED_BADLANDS",
+            "String TENT_IDENTIFIER_TEMPLATE",
+            "String CAMP_BIOME_IDENTIFIER_TEMPLATE",
+            "String CAMP_DEFAULT_IDENTIFIER_TEMPLATE",
+            "int NUM_OF_BIOME_SPECIFIC_CAMPSITES",
+            "int NUM_OF_DEFAULT_CAMPSITES",
+            "int NUM_OF_TENTS"
+          ]
+        }
+      ]
+    },
+    "brittle_ice": {
+      "keywords": [
+        "BrittleIce"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/BrittleIceBlock.java",
+          "name": "BrittleIceBlock",
+          "body_sha256": "b28ca93ddcbd70beb4b29d4ae54cf6681587820b82dcadb6853f7b3aafd87f4e",
+          "methods": [
+            "void stepOn(final Level level, final BlockPos pos, final BlockState onState, final Entity entity)",
+            "boolean shouldEntityIncreaseCracking(final Entity entity, final BlockPos pos, final ServerLevel level)",
+            "int getTickDelay(final RandomSource random)",
+            "void melt(final BlockState state, final Level level, final BlockPos pos)",
+            "void playCrackingIceParticle(final BlockState state, final Level level, final BlockPos pos)",
+            "SoundEvent getCrackingIceSound()",
+            "BlockState meltsInto()"
+          ],
+          "method_count": 7,
+          "fields": [
+            "int TICK_DELAY"
+          ]
+        }
+      ]
+    },
+    "cracking_ice": {
+      "keywords": [
+        "CrackingIce"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/CrackingIceBlock.java",
+          "name": "CrackingIceBlock",
+          "body_sha256": "a2b3074e076a3df4fff23250815a3138195c98b0d33d126796f807cb17cc9e2b",
+          "methods": [
+            "void propagateMelting(final ServerLevel level, final BlockPos pos, final RandomSource random)",
+            "boolean slightlyMelt(final BlockState state, final Level level, final BlockPos pos)",
+            "void createBlockStateDefinition(final StateDefinition.Builder<Block, BlockState> builder)",
+            "int getTickDelay(final RandomSource random)",
+            "void playCrackingIceParticle(final BlockState state, final Level level, final BlockPos pos)"
+          ],
+          "method_count": 5,
+          "fields": [
+            "IntegerProperty AGE",
+            "int MAX_AGE"
+          ]
+        }
+      ]
+    },
+    "ice_crystal": {
+      "keywords": [
+        "IceCrystal"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/IceCrystalBlock.java",
+          "name": "IceCrystalBlock",
+          "body_sha256": "9bdab32b576a16cbe571131e4ca4afa2e9ef6c88927c42e87c77a1eb9dc90e0c",
+          "methods": [
+            "void animateTick(final BlockState state, final Level level, final BlockPos pos, final RandomSource random)"
+          ],
+          "method_count": 1,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/sounds/AmbientIceCrystalBlockSoundsPlayer.java",
+          "name": "AmbientIceCrystalBlockSoundsPlayer",
+          "body_sha256": "cea8042177245afe295f9e6a800f3ab85b6a088c984c2b9d833b096128fbc57b",
+          "methods": [
+            "void playAmbientIceCrystalSounds(final Level level, final BlockPos pos, final RandomSource random)",
+            "boolean shouldPlayAmbientIceCrystalSound(final Level level, final BlockPos pos)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "int IDLE_SOUND_CHANCE"
+          ]
+        }
+      ]
+    },
+    "frostbite": {
+      "keywords": [
+        "Frostbite"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/model/monster/zombie/BabyFrostbiteModel.java",
+          "name": "BabyFrostbiteModel",
+          "body_sha256": "61896ea0ffbe4a75813a8bce1e00501547f32846029dda59c177e6ab7870cf23",
+          "methods": [],
+          "method_count": 0,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/model/monster/zombie/FrostbiteModel.java",
+          "name": "FrostbiteModel",
+          "body_sha256": "e956b4770bdc454611fdb5341cb71eb32dc947dd0a47fa80251614d8aaf90dc7",
+          "methods": [],
+          "method_count": 0,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/FrostbiteRenderer.java",
+          "name": "FrostbiteRenderer",
+          "body_sha256": "6035f29742ec4740689747e1f18f085109f2984b7bcdf6242e87d6910db18183",
+          "methods": [
+            "ZombieRenderState createRenderState()",
+            "Identifier getTextureLocation(final ZombieRenderState state)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "Identifier FROSTBITE_LOCATION",
+            "Identifier FROSTBITE_BABY_LOCATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/renderer/entity/layers/FrostbiteOuterLayer.java",
+          "name": "FrostbiteOuterLayer",
+          "body_sha256": "274c53ab2bb9f16430027844f16323ce9df9a0ed578c476cfb3712b74eed1c38",
+          "methods": [
+            "void submit(       final PoseStack poseStack,       final SubmitNodeCollector submitNodeCollector,       final int lightCoords,       final ZombieRenderState state,       final float yRot,       final float xRot    )"
+          ],
+          "method_count": 1,
+          "fields": [
+            "Identifier FROSTBITE_OUTER_LAYER_LOCATION",
+            "FrostbiteModel model"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/entity/monster/zombie/Frostbite.java",
+          "name": "Frostbite",
+          "body_sha256": "db6e91d4a0c846ec928fe90134f6990807cf4be671e6b013452d051f5228a3db",
+          "methods": [
+            "void addBehaviourGoals()",
+            "AttributeSupplier.Builder createAttributes()",
+            "SoundEvent getAmbientSound()",
+            "SoundEvent getHurtSound(final DamageSource source)",
+            "SoundEvent getDeathSound()",
+            "SoundEvent getStepSound()",
+            "void populateDefaultEquipmentSlots(final RandomSource random, final DifficultyInstance difficulty)",
+            "Item getRangedWeaponType()",
+            "float getMaxRangedAttackDistance()",
+            "Projectile getProjectile(final Level level, final LivingEntity owner, final ItemStack item)",
+            "SoundEvent getRangedAttackSound()",
+            "TagKey<Item> getPreferredWeaponType()",
+            "boolean doHurtTarget(final ServerLevel level, final Entity target)",
+            "int getRangedAttackIntervalMin()",
+            "int getRangedAttackIntervalMax()",
+            "void makeStuckInBlock(final BlockState state, final Vec3 speedMultiplier)",
+            "void performRangedAttack(final LivingEntity target, final float power)",
+            "boolean convertsWhenFreezing()"
+          ],
+          "method_count": 18,
+          "fields": [
+            "int MELEE_ATTACK_TICKS",
+            "int FREEZING_TICKS_ON_MELEE",
+            "float MAX_RANGED_ATTACK_DISTANCE"
+          ]
+        }
+      ]
+    },
+    "ice_ball": {
+      "keywords": [
+        "IceBall"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/entity/projectile/throwableitemprojectile/IceBall.java",
+          "name": "IceBall",
+          "body_sha256": "243ce403f8001c2ade5dca5088b3a82278abf911ba8335f93ff25a4c696ed0d5",
+          "methods": [
+            "Item getDefaultItem()",
+            "int getDamage(final EntityHitResult hitResult)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "float BASE_DAMAGE"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/item/IceBallItem.java",
+          "name": "IceBallItem",
+          "body_sha256": "1d196463a25ab721bb8746af5220a4668a18a8e2c004b5458cba22b4aeadb887",
+          "methods": [
+            "InteractionResult use(final Level level, final Player player, final InteractionHand hand)",
+            "Projectile asProjectile(final Level level, final Position position, final ItemStack itemStack, final Direction direction)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "float PROJECTILE_SHOOT_POWER"
+          ]
+        }
+      ]
+    },
+    "frozen_caves": {
+      "keywords": [
+        "Frozen",
+        "AmbientIce"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/world/level/block/sounds/AmbientIceBlockSoundsPlayer.java",
+          "name": "AmbientIceBlockSoundsPlayer",
+          "body_sha256": "8d214f7f3c0a9b3dc667f5b300d1cb35c90f0183c9b8dff1de3a94581efcf8f3",
+          "methods": [
+            "void playAmbientIceSounds(final Level level, final BlockPos pos, final RandomSource random)",
+            "boolean shouldPlayAmbientIceSound(final Level level, final BlockPos pos)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "int IDLE_SOUND_CHANCE",
+            "int SURROUNDING_BLOCKS_DISTANCE_HORIZONTAL_CHECK"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/world/level/block/sounds/AmbientIceCrystalBlockSoundsPlayer.java",
+          "name": "AmbientIceCrystalBlockSoundsPlayer",
+          "body_sha256": "cea8042177245afe295f9e6a800f3ab85b6a088c984c2b9d833b096128fbc57b",
+          "methods": [
+            "void playAmbientIceCrystalSounds(final Level level, final BlockPos pos, final RandomSource random)",
+            "boolean shouldPlayAmbientIceCrystalSound(final Level level, final BlockPos pos)"
+          ],
+          "method_count": 2,
+          "fields": [
+            "int IDLE_SOUND_CHANCE"
+          ]
+        }
+      ]
+    },
+    "data_format_26_4": {
+      "keywords": [
+        "Speleothem",
+        "Cuboid"
+      ],
+      "classes": [
+        {
+          "path": "src/net/minecraft/client/renderer/item/CuboidItemModelWrapper.java",
+          "name": "CuboidItemModelWrapper",
+          "body_sha256": "db71b6dc3b41154c887abf8b2015d9b43621f7592ac8db94aa01cd57954d25d8",
+          "methods": [
+            "Vector3fc[] computeExtents(final List<BakedQuad> quads)",
+            "void update(       final ItemStackRenderState output,       final ItemStack item,       final ItemModelResolver resolver,       final ItemDisplayContext displayContext,       final @Nullable ClientLevel level,       final @Nullable ItemOwner owner,       final int seed    )",
+            "void validateAtlasUsage(final List<BakedQuad> quads)",
+            "boolean hasSpecialAnimatedTexture(final ItemStack itemStack)",
+            "record Unbaked(Identifier model, Optional<Transformation> transformation, List<ItemTintSource> tints)",
+            "void resolveDependencies(final ResolvableModel.Resolver resolver)",
+            "ItemModel bake(final ItemModel.BakingContext context, final Matrix4fc transformation)",
+            "MapCodec<CuboidItemModelWrapper.Unbaked> type()"
+          ],
+          "method_count": 8,
+          "fields": [
+            "List<ItemTintSource> tints",
+            "boolean animated",
+            "ItemQuads itemQuads",
+            "Supplier<Vector3fc[]> extents",
+            "ModelRenderProperties properties",
+            "Matrix4fc transformation",
+            "MapCodec<CuboidItemModelWrapper.Unbaked> MAP_CODEC"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/resources/model/cuboid/CuboidFace.java",
+          "name": "CuboidFace",
+          "body_sha256": "a42f7b56dd2c6cca60b82f79184fd60b984197b934831d49cb4609344fbe477d",
+          "methods": [
+            "record CuboidFace(@Nullable Direction cullForDirection, int tintIndex, String texture, CuboidFace.@Nullable UVs uvs, Quadrant rotation)",
+            "float getU(final CuboidFace.UVs uvs, final Quadrant rotation, final int vertex)",
+            "float getV(final CuboidFace.UVs uvs, final Quadrant rotation, final int index)",
+            "CuboidFace deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context)",
+            "int getTintIndex(final JsonObject object)",
+            "String getTexture(final JsonObject object)",
+            "Quadrant getRotation(final JsonObject object)",
+            "record UVs(float minU, float minV, float maxU, float maxV)",
+            "float getVertexU(final int index)",
+            "float getVertexV(final int index)"
+          ],
+          "method_count": 10,
+          "fields": [
+            "int NO_TINT",
+            "int DEFAULT_TINT_INDEX",
+            "int DEFAULT_ROTATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/resources/model/cuboid/CuboidModel.java",
+          "name": "CuboidModel",
+          "body_sha256": "04feb14c3ad4e6faea998ac4460b88be2708e2fe5084e59869a522eb78861362",
+          "methods": [
+            "record CuboidModel(    @Nullable UnbakedGeometry geometry,    UnbakedModel.@Nullable GuiLight guiLight,    @Nullable Boolean ambientOcclusion,    @Nullable ItemTransforms transforms,    TextureSlots.Data textureSlots,    @Nullable Identifier parent )",
+            "CuboidModel fromStream(final Reader reader)",
+            "CuboidModel deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context)",
+            "TextureSlots.Data getTextureMap(final JsonObject object)",
+            "String getParentName(final JsonObject object)"
+          ],
+          "method_count": 5,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/resources/model/cuboid/CuboidModelElement.java",
+          "name": "CuboidModelElement",
+          "body_sha256": "b864ecb9ebf84defba8c5d7c0db884b97cd8b0d365e687a1d81a563a5022083a",
+          "methods": [
+            "record CuboidModelElement(    Vector3fc from,    Vector3fc to,    Map<Direction, CuboidFace> faces,    @Nullable CuboidRotation rotation,    @Nullable Direction shadeDirectionOverride,    int lightEmission )",
+            "CuboidModelElement deserialize(final JsonElement json, final Type typeOfT, final JsonDeserializationContext context)",
+            "Direction.Axis getAxis(final JsonObject object)",
+            "Direction getFacing(final String name)",
+            "Vector3f getPosition(final JsonObject object, final String key)",
+            "Vector3f getVector3f(final JsonObject object, final String key)"
+          ],
+          "method_count": 6,
+          "fields": [
+            "boolean DEFAULT_RESCALE",
+            "float MIN_EXTENT",
+            "float MAX_EXTENT",
+            "int DEFAULT_LIGHT_EMISSION",
+            "String FIELD_SHADE_DIRECTION_OVERRIDE",
+            "String FIELD_LIGHT_EMISSION",
+            "String FIELD_ROTATION",
+            "String FIELD_ORIGIN",
+            "String FIELD_ANGLE",
+            "String FIELD_X",
+            "String FIELD_Y",
+            "String FIELD_Z",
+            "String FIELD_AXIS",
+            "String FIELD_RESCALE",
+            "String FIELD_FACES",
+            "String FIELD_TO",
+            "String FIELD_FROM"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/resources/model/cuboid/CuboidRotation.java",
+          "name": "CuboidRotation",
+          "body_sha256": "e32e1be8d2004e66b2ea5dbd0eb606b319c1a7eeb9e75f96da0c5d7f4e3b2ac7",
+          "methods": [
+            "record CuboidRotation(Vector3fc origin, CuboidRotation.RotationValue value, boolean rescale, Matrix4fc transform)",
+            "Matrix4f computeTransform(final CuboidRotation.RotationValue value, final boolean rescale)",
+            "Vector3fc computeRescale(final Matrix4fc rotation)",
+            "float scaleFactorForAxis(final Matrix4fc rotation, final Direction.Axis axis, final Vector3f scratch)",
+            "record EulerXYZRotation(float x, float y, float z)",
+            "Matrix4f transformation()",
+            "record SingleAxisRotation(Direction.Axis axis, float angle)",
+            "Matrix4f transformation()"
+          ],
+          "method_count": 8,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/client/resources/model/cuboid/MissingCuboidModel.java",
+          "name": "MissingCuboidModel",
+          "body_sha256": "57b5fcac26c7e3239775fec43b44d65cee9a81ad04ce65661e9d127d67ce1832",
+          "methods": [
+            "UnbakedModel missingModel()"
+          ],
+          "method_count": 1,
+          "fields": [
+            "String TEXTURE_SLOT",
+            "Identifier LOCATION"
+          ]
+        },
+        {
+          "path": "src/net/minecraft/client/resources/model/cuboid/UnbakedCuboidGeometry.java",
+          "name": "UnbakedCuboidGeometry",
+          "body_sha256": "7852ca844a79eb5e596417549915d6653e43d5b46e4d66b929815983094b2c58",
+          "methods": [
+            "record UnbakedCuboidGeometry(List<CuboidModelElement> elements)",
+            "QuadCollection bake(final TextureSlots textures, final ModelBaker modelBaker, final ModelState modelState, final ModelDebugName name)",
+            "QuadCollection bake(       final List<CuboidModelElement> elements, final TextureSlots textures, final ModelBaker modelBaker, final ModelState modelState, final ModelDebugName name    )"
+          ],
+          "method_count": 3,
+          "fields": []
+        },
+        {
+          "path": "src/net/minecraft/gizmos/CuboidGizmo.java",
+          "name": "CuboidGizmo",
+          "body_sha256": "0e7dd3c95a942cfc55d15459282b0dc245493f16e6fb6e8deb69075f315cc37e",
+          "methods": [
+            "record CuboidGizmo(AABB aabb, GizmoStyle style, boolean coloredCornerStroke)",
+            "void emit(final GizmoPrimitives primitives, final float alphaMultiplier)"
+          ],
+          "method_count": 2,
+          "fields": []
+        }
+      ]
+    }
+  },
+  "class_count": 124
+}
