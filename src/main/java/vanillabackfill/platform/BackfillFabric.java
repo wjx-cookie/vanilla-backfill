@@ -10,4 +10,4 @@ public final class BackfillFabric implements ModInitializer {
         // Content registration is generated into content/ in a later phase.
     }
 }
-//? }
+//?}

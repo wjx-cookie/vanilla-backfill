@@ -10,4 +10,4 @@ public final class BackfillNeoForge {
         // Content registration is generated into content/ in a later phase.
     }
 }
-//? }
+//?}
