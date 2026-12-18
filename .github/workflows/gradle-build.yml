@@ -22,10 +22,10 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - name: chiseledBuild
+      - name: Build all nodes
         run: |
           set -o pipefail
-          ./gradlew chiseledBuild --stacktrace --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle.log"
+          ./gradlew build --stacktrace --no-daemon 2>&1 | tee "$RUNNER_TEMP/gradle.log"
       - name: Report failure as machine-readable annotations
         if: failure()
         env:
