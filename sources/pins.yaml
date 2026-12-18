@@ -10,13 +10,13 @@ source:
   java: 25
   obfuscated: false          # 26.1+ ships unobfuscated; no mappings, no remap
   mappings: null
-  jar_sha1: null             # resolved from version JSON downloads.client.sha1
-  jar_size: null
+  jar_sha1: 4c2bf9e253762186ec9d85a4583ace96caa2a82e
+  jar_size: 42626456
   decompiler: org.vineflower:vineflower:1.12.0
-  decompiler_sha1: null
-  status: pending            # pending | done | failed
+  decompiler_sha1: 85570609a0a5941a7d2918b6260b209de810f66f
+  status: done               # pending | done | failed
   ref_branch: mc/26.4
-  ref_commit: null
+  ref_commit: 1a1cc9c5d4e5dafe0fce7bb0799f927dc28c0eed
 target:
   id: "1.21.1"
   java: 21
