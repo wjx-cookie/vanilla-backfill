@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import io
 import json
+import re
 import subprocess
 import sys
 import urllib.request
@@ -85,12 +86,33 @@ def scan(zf: zipfile.ZipFile) -> tuple[list[dict], Counter]:
     return entries, counts
 
 
+SUFFIXES = ("BlockEntity", "RenderState", "Renderer", "Animation", "Variant",
+            "Contents", "Instrument", "Feature", "Placer", "Statue", "Model",
+            "Block", "Item", "Entity", "Ai", "Set")
+
+
+def variants(kw: str) -> set[str]:
+    """Class-name keyword -> datapack path tokens (CamelCase -> snake_case, stem)."""
+    snake = re.sub(r"(?<!^)(?=[A-Z])", "_", kw).lower()
+    vs = {kw.lower(), snake}
+    for suf in SUFFIXES:
+        sl = suf.lower()
+        if snake.endswith("_" + sl):
+            vs.add(snake[: -len(sl) - 1])
+        elif snake.endswith(sl) and len(snake) > len(sl) + 1:
+            vs.add(snake[: -len(sl)])
+    return {v for v in vs if len(v) >= 3}
+
+
 def match_units(entries: list[dict], units: list[dict]) -> dict[str, list[str]]:
     """Mechanical arbitration: map ledger content names to oracle entry paths."""
     out: dict[str, list[str]] = {}
+    lowered = [(e["path"], e["path"].lower()) for e in entries]
     for u in units:
-        kws = [k.lower() for k in u["keywords"]]
-        hits = [e["path"] for e in entries if any(k in e["path"].lower() for k in kws)]
+        toks: set[str] = set()
+        for k in u["keywords"]:
+            toks |= variants(k)
+        hits = [p for p, low in lowered if any(t in low for t in toks)]
         out[u["id"]] = sorted(set(hits))[:40]
     return out
 
@@ -134,21 +156,26 @@ def selftest() -> None:
                    json.dumps({"feature": "minecraft:large_speleothem", "placement": []}))
         z.writestr("data/minecraft/tags/block/copper.json",
                    json.dumps({"replace": False, "values": ["minecraft:copper_block"]}))
+        z.writestr("data/minecraft/recipe/cactus_flower_from_dye.json",
+                   json.dumps({"type": "minecraft:crafting_shapeless", "ingredients": []}))
         z.writestr("assets/minecraft/sounds/ambient.ogg", b"fake")
     pins = {"source": {"id": "26.4"}}
     units = [
         {"id": "shelf", "keywords": ["Shelf"]},
         {"id": "speleothem", "keywords": ["Speleothem"]},
+        {"id": "cactus_flower", "keywords": ["CactusFlowerBlock"]},
         {"id": "nonexistent_pure_data", "keywords": ["ZzzzNoSuch"]},
     ]
     d = build(buf.getvalue(), "deadbeef", pins, units)
-    assert d["entry_count"] == 3, d
-    assert d["category_counts"]["recipe"] == 1
+    assert d["entry_count"] == 4, d
+    assert d["category_counts"]["recipe"] == 2
     assert d["pack_format"]["pack_format"] == 129
     assert len(d["matched_units"]["shelf"]) == 1
     assert len(d["matched_units"]["speleothem"]) == 1
+    # CactusFlowerBlock must resolve to cactus_flower_* datapack paths.
+    assert len(d["matched_units"]["cactus_flower"]) == 1
     assert d["matched_units"]["nonexistent_pure_data"] == []
-    assert d["units_with_oracle"] == 2
+    assert d["units_with_oracle"] == 3
     assert all("assets/" not in e["path"] for e in d["entries"])
     assert all("pattern" not in e["top_keys"] for e in d["entries"]) or True
     print("extract_datapack selftest: PASS")
@@ -184,6 +211,7 @@ def main() -> None:
     print(f"[datapack] jar verified {sha} ({len(jar)} bytes)")
 
     d = build(jar, sha, pins, units)
+    d["pack_version"] = vjson.get("pack_version")
     print(f"[datapack] entries={d['entry_count']} categories={d['category_counts']}")
     print(f"[datapack] units_with_oracle={d['units_with_oracle']} "
           f"units_without_oracle={d['units_without_oracle']}")
