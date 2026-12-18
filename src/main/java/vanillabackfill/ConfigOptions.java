@@ -126,7 +126,7 @@ public final class ConfigOptions {
     new Option("internal.data_format_26_4", true, "26.4"),
     new Option("internal.improved_fog", true, "26.4"),
     new Option("internal.vulkan_backend", true, "26.4"),
-    new Option("internal.vibrant_visuals", true, "future"),
+    new Option("internal.vibrant_visuals", true, "future")
     );
 
     public static boolean isEnabled(String id) {

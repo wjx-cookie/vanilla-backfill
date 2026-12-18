@@ -74,8 +74,8 @@ def artefacts() -> dict[str, str]:
     out["devtools/content-defs/feature_status.md"] = "\n".join(lines)
 
     # Option list is the single source of truth for toggleable features.
-    opts = "\n".join(
-        f'    new Option("{u["toggle"]}", true, "{u["drop"]}"),'
+    opts = ",\n".join(
+        f'    new Option("{u["toggle"]}", true, "{u["drop"]}")'
         for u in units
     )
     out["src/main/java/vanillabackfill/ConfigOptions.java"] = f"""package vanillabackfill;
