@@ -24,9 +24,10 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
+DEV = ROOT / "devtools"
 API = "https://api.github.com/repos/wjx-cookie/vanilla-backfill-ref"
-OUT = ROOT / "content-defs" / "signatures" / "26.4.json"
+OUT = DEV / "content-defs" / "signatures" / "26.4.json"
 
 METHOD = re.compile(
     r"^\s*(?:public|protected|private)\s+(?:static\s+|final\s+|abstract\s+|synchronized\s+)*"
@@ -80,11 +81,11 @@ def main() -> None:
         sys.exit(1)
     if args.verify:
         d = json.loads(OUT.read_text())
-        pins = (ROOT / "sources" / "pins.yaml").read_text()
+        pins = (DEV / "sources" / "pins.yaml").read_text()
         if d["jar_sha1"] not in pins:
             print("::error::signature bundle jar_sha1 disagrees with sources/pins.yaml")
             sys.exit(1)
-        ledger = yaml.safe_load((ROOT / "content-defs" / "units.yaml").read_text())
+        ledger = yaml.safe_load((DEV / "content-defs" / "units.yaml").read_text())
         missing = [u["id"] for u in ledger["units"] if u["id"] not in d["units"]]
         if missing:
             print(f"::error::signature bundle misses {len(missing)} ledger units: {missing[:10]}")
@@ -113,7 +114,7 @@ def main() -> None:
         "class_count": 0,
         "truncated": False,
     }
-    ledger = yaml.safe_load((ROOT / "content-defs" / "units.yaml").read_text())
+    ledger = yaml.safe_load((DEV / "content-defs" / "units.yaml").read_text())
     entries = [(u["id"], u["keywords"]) for u in ledger["units"]]
     per_unit_cap = 24
     for unit, kws in entries:

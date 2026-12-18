@@ -25,11 +25,11 @@ jobs:
         run: |
           set -o pipefail
           {
-            python tools/validate.py
-            python tools/generate.py --check
-            python tools/extract_signatures.py --verify
-            python tools/extract_datapack.py --selftest
-            python tools/convert_datapack.py --selftest
+            python devtools/tools/validate.py
+            python devtools/tools/generate.py --check
+            python devtools/tools/extract_signatures.py --verify
+            python devtools/tools/extract_datapack.py --selftest
+            python devtools/tools/convert_datapack.py --selftest
           } 2>&1 | tee "$RUNNER_TEMP/gate.log"
       - name: Machine-readable error channel
         if: failure()
@@ -41,5 +41,5 @@ jobs:
           if [ -f "$RUNNER_TEMP/gate.log" ]; then
             grep -E "error:|FAILURE:|What went wrong|Caused by:|::error::" "$RUNNER_TEMP/gate.log" \
               | while IFS= read -r line; do echo "::error::$line"; done || true
-            python tools/report_error.py --log "$RUNNER_TEMP/gate.log" --check-name gate-error-detail
+            python devtools/tools/report_error.py --log "$RUNNER_TEMP/gate.log" --check-name gate-error-detail
           fi

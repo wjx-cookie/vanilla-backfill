@@ -21,7 +21,8 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
+DEV = ROOT / "devtools"
 MANIFESTS = (
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
     "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
@@ -67,7 +68,7 @@ def main() -> None:
     m = manifest()
     releases = [v for v in m["versions"] if v["type"] == "release"]
     newest = args.force_version or releases[0]["id"]
-    pins_path = ROOT / "sources" / "pins.yaml"
+    pins_path = DEV / "sources" / "pins.yaml"
     pins = yaml.safe_load(pins_path.read_text())
     current = pins["source"]["id"]
     print(f"current={current} newest_release={newest} latest={m['latest']}")

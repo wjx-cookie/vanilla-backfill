@@ -16,9 +16,10 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-PINS = ROOT / "sources" / "pins.yaml"
-UNITS = ROOT / "content-defs" / "units.yaml"
+ROOT = Path(__file__).resolve().parents[2]
+DEV = ROOT / "devtools"
+PINS = DEV / "sources" / "pins.yaml"
+UNITS = DEV / "content-defs" / "units.yaml"
 
 FORBIDDEN_SUFFIXES = (".jar", ".zip", ".class", ".dump", ".nbt", ".mca", ".log", ".pyc")
 FORBIDDEN_PARTS = {"decompiled", "mappings", "cache", ".gradle", "build", "run", "__pycache__"}

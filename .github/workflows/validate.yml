@@ -23,6 +23,6 @@ jobs:
       - name: Install PyYAML
         run: python -m pip install --quiet pyyaml
       - name: Static gate
-        run: python tools/validate.py
+        run: python devtools/tools/validate.py
       - name: Resolve source pin against official manifest
-        run: python tools/validate.py --check-manifest --skip-commit
+        run: python devtools/tools/validate.py --check-manifest --skip-commit

@@ -13,8 +13,8 @@ secrets/
 
 # Decompiled reference sources and mappings (private repo / runner only)
 /decompiled/
-/sources/cache/
-/sources/mappings/
+/devtools/sources/cache/
+/devtools/sources/mappings/
 /reference/
 
 # Build outputs

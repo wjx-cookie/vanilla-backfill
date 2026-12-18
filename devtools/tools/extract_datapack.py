@@ -26,8 +26,9 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "content-defs" / "datapack" / "26.4.json"
+ROOT = Path(__file__).resolve().parents[2]
+DEV = ROOT / "devtools"
+OUT = DEV / "content-defs" / "datapack" / "26.4.json"
 MANIFESTS = (
     "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json",
     "https://launchermeta.mojang.com/mc/game/version_manifest_v2.json",
@@ -193,8 +194,8 @@ def main() -> None:
         print("::error::pass --selftest or --apply")
         sys.exit(1)
 
-    pins = yaml.safe_load((ROOT / "sources" / "pins.yaml").read_text())
-    units = yaml.safe_load((ROOT / "content-defs" / "units.yaml").read_text())["units"]
+    pins = yaml.safe_load((DEV / "sources" / "pins.yaml").read_text())
+    units = yaml.safe_load((DEV / "content-defs" / "units.yaml").read_text())["units"]
     m = manifest()
     vid = pins["source"]["id"]
     entry = next((v for v in m["versions"] if v["id"] == vid), None)

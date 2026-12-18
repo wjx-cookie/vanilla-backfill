@@ -17,14 +17,15 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parents[2]
+DEV = ROOT / "devtools"
 PKG = ROOT / "src" / "main" / "java" / "vanillabackfill"
 
 
 def artefacts() -> dict[str, str]:
-    ledger = yaml.safe_load((ROOT / "content-defs" / "units.yaml").read_text())
-    sig = json.loads((ROOT / "content-defs" / "signatures" / "26.4.json").read_text())
-    dp_path = ROOT / "content-defs" / "datapack" / "26.4.json"
+    ledger = yaml.safe_load((DEV / "content-defs" / "units.yaml").read_text())
+    sig = json.loads((DEV / "content-defs" / "signatures" / "26.4.json").read_text())
+    dp_path = DEV / "content-defs" / "datapack" / "26.4.json"
     dp = json.loads(dp_path.read_text()) if dp_path.exists() else {"matched_units": {}}
     dmap = dp.get("matched_units", {})
     units = ledger["units"]
@@ -70,7 +71,7 @@ def artefacts() -> dict[str, str]:
     for s, group in sorted(by_status.items()):
         lines.append(f"- **{s}**: {len(group)}")
     lines.append("")
-    out["content-defs/feature_status.md"] = "\n".join(lines)
+    out["devtools/content-defs/feature_status.md"] = "\n".join(lines)
 
     # Option list is the single source of truth for toggleable features.
     opts = "\n".join(
