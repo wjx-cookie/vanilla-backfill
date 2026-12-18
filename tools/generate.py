@@ -24,6 +24,9 @@ PKG = ROOT / "src" / "main" / "java" / "vanillabackfill"
 def artefacts() -> dict[str, str]:
     ledger = yaml.safe_load((ROOT / "content-defs" / "units.yaml").read_text())
     sig = json.loads((ROOT / "content-defs" / "signatures" / "26.4.json").read_text())
+    dp_path = ROOT / "content-defs" / "datapack" / "26.4.json"
+    dp = json.loads(dp_path.read_text()) if dp_path.exists() else {"matched_units": {}}
+    dmap = dp.get("matched_units", {})
     units = ledger["units"]
     out: dict[str, str] = {}
 
@@ -43,16 +46,27 @@ def artefacts() -> dict[str, str]:
         "`deferred` rows are ledger entries outside the current release gate",
         "(render-engine layer or the later dimension line); they are never deleted.",
         "",
-        "| id | drop | official name | kind | status | ref classes |",
-        "|---|---|---|---|---|---|",
+        "| id | drop | official name | kind | status | java classes | data entries |",
+        "|---|---|---|---|---|---|---|",
     ]
     for u in units:
         n = len(sig["units"].get(u["id"], {}).get("classes", []))
+        m = len(dmap.get(u["id"], []))
         lines.append(
             f"| `{u['id']}` | {u['drop']} | {names.get(u['drop'], '—')} "
-            f"| {u['kind']} | {u['status']} | {n} |"
+            f"| {u['kind']} | {u['status']} | {n} | {m} |"
         )
-    lines += ["", "## By status", ""]
+    both = sum(1 for u in units if sig["units"].get(u["id"], {}).get("classes")
+               and dmap.get(u["id"]))
+    either = sum(1 for u in units if sig["units"].get(u["id"], {}).get("classes")
+                 or dmap.get(u["id"]))
+    lines += ["", "## Oracle coverage", "",
+              f"- Java signature oracle: {sig['class_count']} classes",
+              f"- Datapack oracle: {dp.get('entry_count', 0)} derived entries",
+              f"- Units with both oracles: {both}",
+              f"- Units with at least one oracle: {either} / {len(units)}",
+              f"- Units with neither (pure behaviour / engine / UI): {len(units) - either}",
+              "", "## By status", ""]
     for s, group in sorted(by_status.items()):
         lines.append(f"- **{s}**: {len(group)}")
     lines.append("")
