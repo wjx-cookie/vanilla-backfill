@@ -23,7 +23,7 @@ jobs:
           set -o pipefail
           probe() {
             name="$1"; url="$2"
-            code=$(curl -sS -o /tmp/meta.xml -w "%{http_code}" "$url" || true)
+            code=$(curl -sSL -o /tmp/meta.xml -w "%{http_code}" "$url" || true)
             if [ "$code" = "200" ]; then
               ver=$(grep -oE '<(latest|release)>[^<]+' /tmp/meta.xml | head -1 | sed -E 's/<[^>]+>//')
               echo "::notice::$name => ${ver:-unknown}"
@@ -40,7 +40,10 @@ jobs:
           probe fabric-api "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml"
           probe neoforge "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml"
           echo "::notice::fabric-api 1.21.1 builds:"
-          curl -sS "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml" \
-            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '^0\.1[0-9][0-9]\..*1\.21\.1' | tail -6 || true
+          curl -sSL "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml" \
+            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '1\.21\.1' | tail -6 || true
+          echo "::notice::neoforge 1.21.1 builds:"
+          curl -sSL "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml" \
+            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '^21\.1\.' | tail -6 || true
       - name: Confirm wrapper-free Gradle is available
         run: gradle --version | head -12
