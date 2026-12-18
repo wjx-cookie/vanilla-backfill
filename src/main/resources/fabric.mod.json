@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "backfill",
+  "version": "${version}",
+  "name": "vanilla-backfill",
+  "description": "",
+  "authors": ["wjx-cookie"],
+  "license": "Apache-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["vanillabackfill.Backfill"]
+  },
+  "depends": {
+    "fabricloader": ">=0.15",
+    "minecraft": "1.21.1"
+  }
+}

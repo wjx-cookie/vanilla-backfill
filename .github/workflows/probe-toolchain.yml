@@ -41,9 +41,15 @@ jobs:
           probe neoforge "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml"
           echo "::notice::fabric-api 1.21.1 builds:"
           curl -sSL "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml" \
-            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '1\.21\.1' | tail -6 || true
+            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '1\.21\.1' | tail -6 \
+            | while IFS= read -r v; do echo "::notice::fabric-api-1.21.1 => $v"; done
           echo "::notice::neoforge 1.21.1 builds:"
           curl -sSL "https://maven.neoforged.net/releases/net/neoforged/neoforge/maven-metadata.xml" \
-            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '^21\.1\.' | tail -6 || true
+            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | grep '^21\.1\.' | tail -6 \
+            | while IFS= read -r v; do echo "::notice::neoforge-1.21.1 => $v"; done
+          echo "::notice::fabric-loom plugin builds:"
+          curl -sSL "https://maven.fabricmc.net/net/fabricmc/fabric-loom/fabric-loom.gradle.plugin/maven-metadata.xml" \
+            | grep -oE '<version>[^<]+' | sed -E 's/<version>//' | tail -6 \
+            | while IFS= read -r v; do echo "::notice::loom => $v"; done
       - name: Confirm wrapper-free Gradle is available
         run: gradle --version | head -12
