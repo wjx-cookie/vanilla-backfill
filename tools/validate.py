@@ -79,19 +79,26 @@ def check_units(data: dict) -> None:
         fail("units.yaml must be a full ledger (no entry deletion)")
     if units["target"] != data["target"]["id"]:
         fail("units.yaml target disagrees with pins.yaml")
+    drops = set(units.get("drop_names", {}))
     seen, toggles = set(), set()
     for u in units["units"]:
-        for key in ("id", "drop", "kind", "toggle", "status"):
+        for key in ("id", "drop", "kind", "toggle", "status", "keywords"):
             if not u.get(key):
                 fail(f"unit missing {key}: {u}")
+        if not isinstance(u["keywords"], list):
+            fail(f"keywords must be a list on {u['id']}")
+        if u["drop"] not in drops:
+            fail(f"drop {u['drop']} missing from drop_names on {u['id']}")
         if u["id"] in seen:
             fail(f"duplicate content name (registry collision): {u['id']}")
         if u["toggle"] in toggles:
             fail(f"duplicate toggle id: {u['toggle']}")
         seen.add(u["id"])
         toggles.add(u["toggle"])
-        if u["status"] not in {"pending", "partial", "implemented", "known-diff"}:
+        if u["status"] not in {"pending", "partial", "implemented", "known-diff", "deferred"}:
             fail(f"bad status on {u['id']}: {u['status']}")
+        if u["status"] == "deferred" and not u.get("note"):
+            fail(f"deferred unit {u['id']} must state why via note")
     by_status: dict[str, int] = {}
     for u in units["units"]:
         by_status[u["status"]] = by_status.get(u["status"], 0) + 1

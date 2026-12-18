@@ -31,6 +31,7 @@ def artefacts() -> dict[str, str]:
     by_status: dict[str, list] = {}
     for u in units:
         by_status.setdefault(u["status"], []).append(u)
+    names = ledger.get("drop_names", {})
     lines = [
         "# Feature Status",
         "",
@@ -39,12 +40,18 @@ def artefacts() -> dict[str, str]:
         "This table is generated. No entry is removed; unimplemented units are",
         "listed explicitly rather than hidden.",
         "",
-        "| id | drop | kind | status | ref classes |",
-        "|---|---|---|---|---|",
+        "`deferred` rows are ledger entries outside the current release gate",
+        "(render-engine layer or the later dimension line); they are never deleted.",
+        "",
+        "| id | drop | official name | kind | status | ref classes |",
+        "|---|---|---|---|---|---|",
     ]
     for u in units:
         n = len(sig["units"].get(u["id"], {}).get("classes", []))
-        lines.append(f"| `{u['id']}` | {u['drop']} | {u['kind']} | {u['status']} | {n} |")
+        lines.append(
+            f"| `{u['id']}` | {u['drop']} | {names.get(u['drop'], '—')} "
+            f"| {u['kind']} | {u['status']} | {n} |"
+        )
     lines += ["", "## By status", ""]
     for s, group in sorted(by_status.items()):
         lines.append(f"- **{s}**: {len(group)}")
