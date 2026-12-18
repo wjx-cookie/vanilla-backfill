@@ -1,0 +1,34 @@
+# Sensitive / generated artifacts — never commit
+*.jar
+*.zip
+*.class
+*.log
+*.dump
+*.nbt
+*.mca
+*.tok*
+.tok_*
+.env
+secrets/
+
+# Decompiled reference sources and mappings (private repo / runner only)
+/decompiled/
+/sources/cache/
+/sources/mappings/
+/reference/
+
+# Build outputs
+/build/
+/.gradle/
+/run/
+/versions/*/build/
+/versions/*/run/
+/versions/*/.gradle/
+**/build/
+**/.gradle/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+*.iml

@@ -1,0 +1,23 @@
+# Single rolling source. The source version is a pin, never a compile branch.
+# SHA-1 values are filled by tools/validate.py against the official Mojang
+# version manifest before any decompile job is allowed to run.
+schema: 1
+policy: rolling-single-source
+source:
+  id: "26.4"
+  side: client
+  manifest: https://piston-meta.mojang.com/mc/game/version_manifest_v2.json
+  java: 25
+  obfuscated: false          # 26.1+ ships unobfuscated; no mappings, no remap
+  mappings: null
+  jar_sha1: null             # resolved from version JSON downloads.client.sha1
+  jar_size: null
+  decompiler: org.vineflower:vineflower:1.12.0
+  decompiler_sha1: null
+  status: pending            # pending | done | failed
+  ref_branch: mc/26.4
+  ref_commit: null
+target:
+  id: "1.21.1"
+  java: 21
+  loaders: [fabric, neoforge]

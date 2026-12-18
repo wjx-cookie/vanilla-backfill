@@ -1,0 +1,74 @@
+# Full feature ledger. Content name is the primary key; the source drop is an
+# attribute, never a product dimension. No entry is ever deleted: unimplemented
+# units are listed explicitly in the Feature Status table.
+schema: 1
+policy: full-ledger
+target: 1.21.1
+source: "26.4"
+
+units:
+  - id: bundle
+    drop: "1.21.2"
+    kind: item
+    toggle: feature.bundle
+    status: pending
+  - id: pale_garden
+    drop: "1.21.4"
+    kind: biome
+    toggle: world.pale_garden
+    status: pending
+  - id: creaking
+    drop: "1.21.4"
+    kind: entity
+    toggle: feature.creaking
+    status: pending
+  - id: spring_to_life
+    drop: "1.21.5"
+    kind: variant
+    toggle: feature.spring_to_life
+    status: pending
+  - id: happy_ghast
+    drop: "1.21.6"
+    kind: entity
+    toggle: feature.happy_ghast
+    status: pending
+  - id: shelf
+    drop: "1.21.9"
+    kind: block
+    toggle: feature.shelf
+    status: pending
+  - id: copper_golem
+    drop: "1.21.9"
+    kind: entity
+    toggle: feature.copper_golem
+    status: pending
+  - id: copper_age_blocks
+    drop: "1.21.9"
+    kind: block
+    toggle: feature.copper_age_blocks
+    status: pending
+  - id: mounts_of_mayhem
+    drop: "1.21.11"
+    kind: entity
+    toggle: feature.mounts_of_mayhem
+    status: pending
+  - id: tiny_takeover
+    drop: "26.1"
+    kind: mixed
+    toggle: feature.tiny_takeover
+    status: pending
+  - id: sulphur_caves
+    drop: "26.2"
+    kind: biome
+    toggle: world.sulphur_caves
+    status: pending
+  - id: dappled_forest
+    drop: "26.3"
+    kind: biome
+    toggle: world.dappled_forest
+    status: pending
+  - id: frozen_caves
+    drop: "26.4"
+    kind: biome
+    toggle: world.frozen_caves
+    status: pending

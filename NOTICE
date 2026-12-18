@@ -1,0 +1,13 @@
+vanilla-backfill
+Copyright 2026 wjx-cookie
+
+This project is an unofficial, non-commercial Minecraft mod. "Minecraft" is a
+trademark of Mojang AB / Microsoft. This project is not affiliated with,
+endorsed by, or sponsored by Mojang AB or Microsoft.
+
+No original Minecraft game files (client/server JARs, mappings, assets, textures,
+sounds, or decompiled game sources) are distributed in this repository or in any
+release artifact. Reference sources are generated on an ephemeral CI runner and
+stored only in a separate private repository under the author's control.
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
