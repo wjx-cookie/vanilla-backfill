@@ -1,0 +1,16 @@
+# Coordinates resolved by .github/workflows/probe-toolchain.yml on a GitHub
+# runner (the sandbox cannot reach these Maven repos). Unresolved entries are
+# marked and must be filled by an actual Gradle resolution, never guessed.
+schema: 1
+probed_at: "2026-12-19"
+resolved:
+  stonecutter: "0.10.1"
+  fabric_loader: "0.20.1"
+  moddevgradle: "2.0.151"
+  fabric_api_latest: "0.170.0+26.4.1"
+  neoforge_latest: "26.4.1.3-beta"
+unresolved:
+  fabric_loom: "Gradle Plugin Portal marker path returns 303/404; resolve via Fabric maven"
+  fabric_api_1_21_1: "no 1.21.1 entries in current maven-metadata.xml"
+  neoforge_1_21_1: "no 21.1.* entries in current releases maven-metadata.xml"
+note: "target-side versions must come from a real Gradle resolution on CI; do not fabricate pins"
