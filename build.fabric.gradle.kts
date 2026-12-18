@@ -23,11 +23,6 @@ repositories {
     mavenCentral()
 }
 
-loom {
-    // Mixin config is shared by both loaders; no loader conditional here.
-    mixin.useLegacyMixinAp = false
-}
-
 dependencies {
     minecraft("com.mojang:minecraft:$mc")
     mappings(loom.officialMojangMappings())

@@ -12,7 +12,7 @@ pluginManagement {
 }
 
 plugins {
-    id("dev.kikugie.stonecutter") version "0.10.1"
+    id("dev.kikugie.stonecutter") version "0.9.6"
 }
 
 rootProject.name = "vanilla-backfill"

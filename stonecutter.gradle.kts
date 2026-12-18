@@ -6,9 +6,11 @@ plugins {
 
 stonecutter active "1.21.1-fabric" /* [SC] DO NOT EDIT */
 
-stonecutter constants {
-    "fabric" to any { it.endsWith("-fabric") }
-    "neoforge" to any { it.endsWith("-neoforge") }
+stonecutter parameters {
+    val loader = current.project.substringAfterLast('-')
+    constants {
+        match(loader, "fabric", "neoforge")
+    }
 }
 
 stonecutter registerChiseled tasks.register("chiseledBuild", stonecutter.chiseled) {
