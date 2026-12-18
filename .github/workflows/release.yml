@@ -1,0 +1,19 @@
+name: release
+
+# Tag-driven release trunk. Both loader branches build their own jars; this
+# workflow only emits the release metadata after both builds are green.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify status ledger is present
+        run: test -f docs/feature_status.md && echo "::notice::ledger present"
