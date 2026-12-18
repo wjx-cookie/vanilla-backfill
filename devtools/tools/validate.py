@@ -26,11 +26,11 @@ FORBIDDEN_PARTS = {"decompiled", "mappings", "cache", ".gradle", "build", "run",
 FORBIDDEN_NAMES = (".env",)
 COMMIT_RE = re.compile(
     r"^(feat|fix|refactor|perf|test|build|ci|docs|chore|revert)"
-    r"\((content|compat|platform|units|pins|decomp|judge|baseline|demand|release|ci)\)"
+    r"\((content|compat|platform|units|pins|decomp|judge|baseline|demand|release|ci|build)\)"
     r": [a-z].{0,70}[^.]$"
 )
 SCOPES = {"content", "compat", "platform", "units", "pins", "decomp",
-          "judge", "baseline", "demand", "release", "ci"}
+          "judge", "baseline", "demand", "release", "ci", "build"}
 TYPES = {"feat", "fix", "refactor", "perf", "test", "build", "ci", "docs",
          "chore", "revert"}
 

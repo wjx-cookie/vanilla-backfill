@@ -1,6 +1,7 @@
 modLoader = "javafml"
-loaderVersion = "[1,)"
+loaderVersion = "[4,)"
 license = "Apache-2.0"
+issueTrackerURL = "https://github.com/wjx-cookie/vanilla-backfill/issues"
 
 [[mods]]
 modId = "backfill"
@@ -22,3 +23,6 @@ type = "required"
 versionRange = "[1.21.1,1.21.2)"
 ordering = "NONE"
 side = "BOTH"
+
+[[mixins]]
+config = "backfill.mixins.json"

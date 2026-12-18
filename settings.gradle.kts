@@ -4,7 +4,10 @@
 pluginManagement {
     repositories {
         gradlePluginPortal()
+        mavenCentral()
         maven("https://maven.kikugie.dev/releases")
+        maven("https://maven.fabricmc.net/")
+        maven("https://maven.neoforged.net/releases")
     }
 }
 
@@ -16,6 +19,7 @@ rootProject.name = "vanilla-backfill"
 
 stonecutter {
     create(rootProject) {
-        versions("1.21.1-fabric", "1.21.1-neoforge")
+        versions("1.21.1-fabric").buildscript("build.fabric.gradle.kts")
+        versions("1.21.1-neoforge").buildscript("build.neoforge.gradle.kts")
     }
 }

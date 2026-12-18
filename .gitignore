@@ -39,3 +39,6 @@ __pycache__/
 
 # Gradle wrapper is a build tool, not a game jar
 !gradle/wrapper/gradle-wrapper.jar
+
+# Gradle wrapper is part of the standard project
+!gradle/wrapper/gradle-wrapper.jar
