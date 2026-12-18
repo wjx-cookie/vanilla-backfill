@@ -1,0 +1,23 @@
+# Known Differences (1.21.1 target)
+
+Generated ledger entries that cannot be expressed 1:1 on the 1.21.1 engine.
+Each row states the 26.4 behaviour, the 1.21.1 limit and the chosen approach.
+Nothing is silently downgraded: every approximation appears here.
+
+| id | 26.4 behaviour | 1.21.1 limit | approach |
+|---|---|---|---|
+| `data_format_26_4` | Placed features may only place within a 3×3 chunk domain | no such validation | permissive direction; optional runtime validator deferred, recorded here |
+| `pale_garden` / `sulphur_caves` / `dappled_forest` / `ice_caves` | `/fillbiome` and biome storage at per-block precision | biomes stored in 4×4×4 cells | cell-granularity approximation; boundaries will be blocky |
+| `speleothem` / `sulphur_caves` / `ice_caves` | 26.x cave generation layer and material rules | older generation layer | approximate with existing noise biomes + material rules; terrain shape differs |
+| `posteffect` | client-side resource-pack post-processing shaders | different shader/resource-pack format | approximate command state; shader bodies recorded as known diff |
+| `improved_fog` | independent Improved Fog video setting | render pipeline | deferred (engine layer) |
+| `vulkan_backend` | Vulkan default graphics backend | OpenGL only | deferred (engine layer) |
+| `vibrant_visuals` | Java-side official visual refresh | not in 26.4 Java yet | later dimension line; no oracle available |
+
+## Conversion layer (mechanical, no approximation)
+
+`tools/convert_datapack.py` handles the five 26.4 data-format breaking changes:
+`default_block` removal (inject air for 1.21.1), `cuboid` size semantics (−1),
+`fixed_placement.positions` non-empty, `large_speleothem`→`large_dripstone`
+and `upscale`→`interpolated` renames. Rule 4 (3×3 domain) is the one listed
+above as a known difference rather than a fake converter.

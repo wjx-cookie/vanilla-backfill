@@ -28,6 +28,8 @@ jobs:
             python tools/validate.py
             python tools/generate.py --check
             python tools/extract_signatures.py --verify
+            python tools/extract_datapack.py --selftest
+            python tools/convert_datapack.py --selftest
           } 2>&1 | tee "$RUNNER_TEMP/gate.log"
       - name: Machine-readable error channel
         if: failure()
