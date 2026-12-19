@@ -68,3 +68,15 @@ exist. Entries that already exist in the 1.21.1 jar are never overwritten.
 needs `conditions.recipe` and `item`/`items` arrays. Rewritten at build time;
 unknown item ids inside criteria are reported by the game but do not abort the
 server (they are skipped). Verified against a real 1.21.1 dedicated server.
+
+## Game-rejected entries (closed-loop feedback)
+
+A real 1.21.1 server rejects datapack entries that reference ids, tags or
+codecs it does not have. The playtest workflow extracts every such entry from
+the game log and writes `devtools/content-defs/rejects.json`; the build-time
+differ reads that file and holds those paths in `optional/` instead of
+injecting them. Entries are never deleted from the 118-unit ledger. This is
+the "machine-readable error channel -> automatic replay" loop: the game itself
+decides what cannot load on 1.21.1, and the pipeline converges to zero ERROR
+lines over successive runs. Held entries become implementable once their
+registry ids, tags or codecs are backported.
