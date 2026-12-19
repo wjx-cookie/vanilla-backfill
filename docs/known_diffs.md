@@ -21,3 +21,14 @@ Nothing is silently downgraded: every approximation appears here.
 `fixed_placement.positions` non-empty, `large_speleothem`→`large_dripstone`
 and `upscale`→`interpolated` renames. Rule 4 (3×3 domain) is the one listed
 above as a known difference rather than a fake converter.
+
+## Item model definitions (26.4 -> 1.21.1)
+
+26.4 stores item models as `assets/minecraft/items/<id>.json` definitions,
+which 1.21.1 cannot read. At build time a 1.21.1-compatible
+`assets/minecraft/models/item/<id>.json` is generated with
+`parent: minecraft:block/<id>` for every such definition. The crafted item is
+therefore visible with the block's model, but 1.21.1 cannot express the
+26.4 item-model-definition system (per-variant selection, hand/ground
+transforms). This is an approximation, recorded here rather than silently
+degraded.
