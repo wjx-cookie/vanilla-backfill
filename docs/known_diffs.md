@@ -49,3 +49,15 @@ converted back at build time:
 
 These are approximations on the registry-codec layer, recorded here rather
 than silently degraded.
+
+## Held registry / tag directories
+
+A real 1.21.1 server boot showed that replacing or adding 26.4 dynamic
+registry entries (`trim_pattern`, `wolf_variant`, `trim_material`,
+`jukebox_song`, `enchantment`, `banner_pattern`, `damage_type`, ...) with
+26.4-shaped JSON makes `RegistryDataLoader` abort the whole datapack load.
+Tags referencing ids not registered in 1.21.1 likewise cause unbound registry
+values. These directories are therefore NOT injected: they are written to
+`optional/` with a full path list in `held_registry.json`, and will be enabled
+one directory at a time once the matching 1.21.1 codecs and real vanilla ids
+exist. Entries that already exist in the 1.21.1 jar are never overwritten.
