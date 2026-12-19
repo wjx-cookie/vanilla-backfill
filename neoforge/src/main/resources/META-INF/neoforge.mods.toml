@@ -8,6 +8,9 @@ version = "${version}"
 displayName = "Vanilla Backfill"
 description = "Backports 26.4 content to 1.21.1 (skeleton)."
 
+[[mixins]]
+config = "backfill.mixins.json"
+
 [[dependencies.backfill]]
 modId = "minecraft"
 type = "required"

@@ -2,8 +2,11 @@
 
 Backports the cumulative content of Minecraft Java **26.4** to **1.21.1**.
 
-This repository currently contains **only a clean, empty skeleton**: no
-content units are implemented yet. The previous generated code was discarded
+The skeleton follows the standard NeoForge + Fabric common-sourceset template:
+`common` compiles against unmodified Minecraft 1.21.1 via ModDevGradle
+vanilla-mode (NeoForm), sees `net.minecraft.*` but no loader API, and is
+compiled into both loader jars together with its shared resources. No content
+unit is fully implemented yet; the previous generated code was discarded
 because it was parameterised scaffolding rather than real 26.4 behaviour.
 
 ## Architecture
@@ -16,9 +19,12 @@ Gradle multi-project, single source tree, single default branch:
 | `fabric` | Fabric Loom 1.10.5 project; only the entrypoint and its build script. |
 | `neoforge` | ModDevGradle 2.0.151 project; only the entrypoint and its build script. |
 
-The platform boundary is a **plain Java interface** (`PlatformBridge`). The
-`common` sources are compiled into each loader jar via an extra Gradle source
-directory, so a common change is made once and needs no source copying.
+The platform boundary is a **plain Java interface** (`PlatformBridge`), resolved
+through `META-INF/services` so the common sourceset never names a loader class.
+`common` sources and shared resources are compiled into each loader jar via
+extra Gradle source directories, so a common change is made once and needs no
+source copying. The shared `backfill.mixins.json` is declared by both loader
+metadata files; its lists are empty until a guarded mixin actually lands.
 
 Not used, deliberately: no Stonecutter or version-preprocessor plugin, no
 Architectury / multiloader template library, no `//?` conditional comments, no

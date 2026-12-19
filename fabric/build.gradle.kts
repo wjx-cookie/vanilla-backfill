@@ -12,6 +12,7 @@ repositories { maven("https://maven.fabricmc.net/") }
 // no multiloader runtime API, no source copying between loaders.
 sourceSets.main {
     java.srcDir(project(":common").file("src/main/java"))
+    resources.srcDir(project(":common").file("src/main/resources"))
 }
 
 dependencies {

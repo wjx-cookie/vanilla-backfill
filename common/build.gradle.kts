@@ -1,4 +1,12 @@
-// Platform-independent contract layer: pure Java, no Minecraft classes.
-// The platform subprojects compile these sources directly into their jars
-// via an extra source directory, so a common change is made exactly once.
+plugins {
+    id("net.neoforged.moddev") version "2.0.151"
+}
+
 base.archivesName.set("vanilla-backfill-common")
+
+// Vanilla-mode: the common project compiles against unmodified Minecraft 1.21.1
+// via a NeoForm version. It sees net.minecraft.* but no loader API, which is
+// the standard MultiLoader-Template common sourceset contract.
+neoForge {
+    neoFormVersion = project.property("neoform_version") as String
+}

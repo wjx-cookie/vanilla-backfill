@@ -1,0 +1,141 @@
+package vanillabackfill;
+
+import java.util.Set;
+
+/**
+ * The 115 user-visible content units of the 26.4 cumulative backport.
+ *
+ * These are unit ids, not minecraft: block/item ids. Each unit registers its
+ * own concrete ids when its implementation lands; this set is the fixed
+ * acceptance scope and the guard-seed for the registration plan.
+ */
+public final class VanillaIds {
+
+    private VanillaIds() {}
+
+    public static final Set<String> UNITS = Set.of(
+            "bundle",
+            "banner_pattern_field_masoned",
+            "banner_pattern_bordure_indented",
+            "item_rarity_rebalance",
+            "item_components_1_21_2",
+            "salmon_size_variants",
+            "baby_aquatic_mobs",
+            "pale_oak_set",
+            "pale_moss_blocks",
+            "eyeblossom",
+            "resin_blocks",
+            "creaking_heart",
+            "creaking",
+            "pale_garden",
+            "pale_oak_boats",
+            "resin_armor_trim",
+            "creaking_spawn_egg",
+            "advancement_heart_transplanter",
+            "bush",
+            "cactus_flower",
+            "firefly_bush",
+            "leaf_litter",
+            "wildflowers",
+            "short_dry_grass",
+            "tall_dry_grass",
+            "fallen_trees",
+            "cold_warm_mob_variants",
+            "blue_egg",
+            "brown_egg",
+            "sheep_biome_tinting",
+            "wolf_sound_variants",
+            "falling_leaf_particles",
+            "biome_ambient_sounds",
+            "test_block",
+            "test_instance_block",
+            "dried_ghast",
+            "ghastling",
+            "happy_ghast",
+            "ghast_harness",
+            "locator_bar",
+            "music_disc_tears",
+            "saddle_recipe",
+            "leash_knot_break_sound",
+            "advancement_stay_hydrated",
+            "copper_chest",
+            "copper_golem_statue",
+            "weathering_copper_blocks",
+            "copper_golem",
+            "shelf",
+            "copper_tools",
+            "copper_armor",
+            "copper_nugget",
+            "copper_horse_armor",
+            "spear",
+            "nautilus",
+            "zombie_nautilus",
+            "nautilus_armor",
+            "parched",
+            "camel_husk",
+            "zombie_horse_spawn",
+            "zombie_horseman",
+            "netherite_horse_armor",
+            "breath_of_the_nautilus",
+            "spear_loot_tables",
+            "golden_dandelion",
+            "name_tag_recipe",
+            "baby_mob_models",
+            "rabbit_model",
+            "baby_equipment_render",
+            "note_block_trumpet",
+            "animal_sound_variants",
+            "sulfur_block_set",
+            "cinnabar_block_set",
+            "potent_sulfur",
+            "sulfur_spike",
+            "sulfur_cube",
+            "sulfur_cube_bucket",
+            "sulphur_caves",
+            "sulfur_spring",
+            "music_disc_bounce",
+            "sulfur_cube_spawn_egg",
+            "speleothem",
+            "poplar_set",
+            "poplar_trees",
+            "shelf_mushroom",
+            "red_shrub",
+            "cushion",
+            "straw_bed",
+            "wool_stairs_slabs",
+            "concrete_stairs_slabs",
+            "dappled_forest",
+            "abandoned_camp",
+            "explorer_maps",
+            "posteffect",
+            "compute_command",
+            "block_transformer",
+            "environment_attributes",
+            "poplar_leaf_particles",
+            "ice_crystal",
+            "icicle",
+            "brittle_ice",
+            "packed_ice_bricks",
+            "snow_bricks",
+            "calcite_set",
+            "frostbite",
+            "ice_ball",
+            "freezing",
+            "freezing_potions",
+            "cold_sulfur_cube",
+            "ice_caves",
+            "chiseled_soulshale",
+            "jukebox_playlist",
+            "music_disc_flurry",
+            "advancement_uh_oh",
+            "data_format_26_4"
+    );
+
+    public static int unitCount() {
+        return UNITS.size();
+    }
+
+    public static boolean isUnit(String id) {
+        return UNITS.contains(id);
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "vanillabackfill.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "backfill.refmap.json",
+  "mixins": [],
+  "server": [],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

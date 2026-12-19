@@ -7,5 +7,6 @@
   "license": "Apache-2.0",
   "environment": "*",
   "entrypoints": { "main": ["vanillabackfill.fabric.BackfillFabric"] },
+  "mixins": ["backfill.mixins.json"],
   "depends": { "minecraft": "1.21.1", "fabricloader": ">=0.16.14" }
 }

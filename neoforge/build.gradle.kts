@@ -6,9 +6,10 @@ val mc: String = project.property("mc_version") as String
 base.archivesName.set("vanilla-backfill-neoforge")
 version = providers.gradleProperty("mod_version").get()
 
-// Single-source common code, compiled into this jar.
+// Single-source common code and shared resources, compiled into this jar.
 sourceSets.main {
     java.srcDir(project(":common").file("src/main/java"))
+    resources.srcDir(project(":common").file("src/main/resources"))
 }
 
 neoForge {
