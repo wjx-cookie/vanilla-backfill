@@ -1,0 +1,20 @@
+name: compile-check
+
+# A fresh clone, with no token and no private reference checkout, must compile.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "21" }
+      - name: Compile common + both loaders
+        run: ./gradlew :common:compileJava :fabric:compileJava :neoforge:compileJava --no-daemon --console=plain

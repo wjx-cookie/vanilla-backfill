@@ -1,0 +1,16 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "Apache-2.0"
+
+[[mods]]
+modId = "backfill"
+version = "${version}"
+displayName = "Vanilla Backfill"
+description = "Backports 26.4 content to 1.21.1 (skeleton)."
+
+[[dependencies.backfill]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.21.1]"
+ordering = "NONE"
+side = "BOTH"

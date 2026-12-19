@@ -1,44 +1,7 @@
-# Sensitive / generated artifacts — never commit
-*.jar
-*.zip
-*.class
-*.log
-*.dump
-*.nbt
-*.mca
-*.tok*
-.tok_*
-.env
-secrets/
-
-# Decompiled reference sources and mappings (private repo / runner only)
-/decompiled/
-/devtools/sources/cache/
-/devtools/sources/mappings/
-/reference/
-
-# Build outputs
-/build/
-/.gradle/
-/run/
-/versions/*/build/
-/versions/*/run/
-/versions/*/.gradle/
-**/build/
-**/.gradle/
-
-# OS / editor
-.DS_Store
-Thumbs.db
+.gradle/
+build/
+*/build/
 .idea/
 *.iml
-
-# Python bytecode
-__pycache__/
-*.pyc
-
-# Gradle wrapper is a build tool, not a game jar
-!gradle/wrapper/gradle-wrapper.jar
-
-# Gradle wrapper is part of the standard project
-!gradle/wrapper/gradle-wrapper.jar
+run/
+.DS_Store
