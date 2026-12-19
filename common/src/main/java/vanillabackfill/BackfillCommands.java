@@ -73,7 +73,7 @@ public final class BackfillCommands {
         String provider = StringArgumentType.getString(ctx, "provider");
         float value = ComputeProviders.floatValue(provider);
         if (!Float.isFinite(value)) {
-            throw INVALID_UNNAMED.create(Float.toString(value));
+            throw INVALID_UNNAMED.create();
         }
         int result = Mth.floor(value * scale);
         CommandSourceStack source = ctx.getSource();
@@ -89,7 +89,7 @@ public final class BackfillCommands {
     private static int computeInt(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         String provider = StringArgumentType.getString(ctx, "provider");
         if (!ComputeProviders.hasInt(provider)) {
-            throw INVALID_UNNAMED.create(provider);
+            throw INVALID_UNNAMED.create();
         }
         int result = ComputeProviders.intValue(provider);
         ctx.getSource().sendSuccess(
