@@ -61,3 +61,10 @@ values. These directories are therefore NOT injected: they are written to
 `optional/` with a full path list in `held_registry.json`, and will be enabled
 one directory at a time once the matching 1.21.1 codecs and real vanilla ids
 exist. Entries that already exist in the 1.21.1 jar are never overwritten.
+
+## Advancement criterion keys
+
+26.4 uses `conditions.recipes` and `conditions.items[].items`, while 1.21.1
+needs `conditions.recipe` and `item`/`items` arrays. Rewritten at build time;
+unknown item ids inside criteria are reported by the game but do not abort the
+server (they are skipped). Verified against a real 1.21.1 dedicated server.
