@@ -59,7 +59,7 @@ public final class EnvironmentAttributeValues {
         add("background_music", "audio", Kind.TEXT, "");
         add("music_volume", "audio", Kind.FLOAT, "1.0");
         add("ambient_sounds", "audio", Kind.TEXT, "");
-        add("firefly_bush_sound", "audio", Kind.BOOL, "false");
+        add("firefly_bush_sounds", "audio", Kind.BOOL, "false");
 
         // gameplay (23)
         add("sky_light_level", "gameplay", Kind.FLOAT, "15.0");

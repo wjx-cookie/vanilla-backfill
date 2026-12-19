@@ -33,6 +33,27 @@ deliberate 1.21.1 expression of a 26.4 behaviour, not a silent downgrade.
 - `instabreak`, `replaceable`, `ignitedByLava`, `noCollission`, `mapColor`
   are native 1.21.1 properties and are carried over unchanged.
 
+## Block: minecraft:firefly_bush
+
+- 26.4 `VegetationBlock` uses `BlockTags.SUPPORTS_VEGETATION`. 1.21.1 has no
+  such tag; the mod declares the same `minecraft:supports_vegetation` TagKey and
+  reads it in `canSurvive`. Tag contents arrive with the data stage; until then
+  the survival check is empty (no placement on vanilla blocks).
+- 26.4 `level.environmentAttributes().getValue(FIREFLY_BUSH_SOUNDS, pos)` has
+  no 1.21.1 carrier. The transcribed default `audio/firefly_bush_sounds`
+  (`false`) is read as a global switch; positional / layer variation is not
+  expressible on 1.21.1 and is recorded here rather than invented.
+- `ParticleTypes.FIREFLY` and `SoundEvents.FIREFLY_BUSH_IDLE` are registered as
+  the same `minecraft` ids with native `SimpleParticleType` / `SoundEvent`.
+  Client particle factory, particle texture and the `.ogg` sound asset are not
+  in the decompiled source tree, so the ids exist but render / audio assets are
+  pending.
+- `PushReaction.POPPED` -> `DESTROY`; `BlockSoundSets.SWEET_BERRY_BUSH` ->
+  `SoundType.SWEET_BERRY_BUSH`.
+- `animateTick` constants (30, 13, 0.7, 10.0, 5.0, 1.0F) and the
+  `MOTION_BLOCKING_NO_LEAVES` height check are kept verbatim, expressed with
+  `Level.getHeight(Heightmap.Types, int, int)` and `getMaxLocalRawBrightness`.
+
 ## Pending, not guessed
 
 - Client resources (blockstates, block models, item models, textures) and loot

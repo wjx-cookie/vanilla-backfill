@@ -1,12 +1,7 @@
 package vanillabackfill;
 
 import com.mojang.serialization.MapCodec;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -63,7 +58,7 @@ public final class BackfillBushBlock extends BushBlock implements BonemealableBl
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return spreadableNeighbourPos(Direction.Plane.HORIZONTAL, level, pos, state).isPresent();
+        return BonemealSpread.hasSpreadableNeighbourPos(level, pos, state);
     }
 
     @Override
@@ -73,25 +68,6 @@ public final class BackfillBushBlock extends BushBlock implements BonemealableBl
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
-        List<Direction> directions = new ArrayList<>();
-        Direction.Plane.HORIZONTAL.forEach(directions::add);
-        for (int i = directions.size() - 1; i > 0; i--) {
-            Collections.swap(directions, i, level.getRandom().nextInt(i + 1));
-        }
-        spreadableNeighbourPos(directions, level, pos, state)
-            .ifPresent(target -> level.setBlockAndUpdate(target, this.defaultBlockState()));
-    }
-
-    /** 1.21.1 form of BonemealableBlock.getSpreadableNeighbourPos. */
-    private static Optional<BlockPos> spreadableNeighbourPos(
-        Iterable<Direction> directions, LevelReader level, BlockPos pos, BlockState state
-    ) {
-        for (Direction direction : directions) {
-            BlockPos target = pos.relative(direction);
-            if (level.isEmptyBlock(target) && state.canSurvive(level, target)) {
-                return Optional.of(target);
-            }
-        }
-        return Optional.empty();
+        BonemealSpread.spread(level, state, pos);
     }
 }

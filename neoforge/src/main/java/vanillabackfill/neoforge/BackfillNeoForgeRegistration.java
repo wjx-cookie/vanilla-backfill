@@ -22,6 +22,16 @@ public final class BackfillNeoForgeRegistration {
                 BackfillContent.registerBlocks((id, block) ->
                     helper.register(ResourceLocation.withDefaultNamespace(id), block)));
         }
+        if (event.getRegistryKey() == Registries.PARTICLE_TYPE) {
+            event.register(Registries.PARTICLE_TYPE, helper ->
+                BackfillContent.registerParticleTypes((id, particle) ->
+                    helper.register(ResourceLocation.withDefaultNamespace(id), particle)));
+        }
+        if (event.getRegistryKey() == Registries.SOUND_EVENT) {
+            event.register(Registries.SOUND_EVENT, helper ->
+                BackfillContent.registerSoundEvents((id, sound) ->
+                    helper.register(ResourceLocation.withDefaultNamespace(id), sound)));
+        }
         if (event.getRegistryKey() == Registries.ITEM) {
             event.register(Registries.ITEM, helper ->
                 BackfillContent.registerItems((id, item) -> {
