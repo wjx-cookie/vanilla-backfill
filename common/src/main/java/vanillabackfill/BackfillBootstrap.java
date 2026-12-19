@@ -26,6 +26,6 @@ public final class BackfillBootstrap {
         if (!BackfillConfig.enabled()) {
             return;
         }
-        // Server-side support layers register here as they are implemented.
+        SupportLayers.install();
     }
 }
