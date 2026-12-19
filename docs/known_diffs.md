@@ -14,13 +14,6 @@ Nothing is silently downgraded: every approximation appears here.
 | `vulkan_backend` | Vulkan default graphics backend | OpenGL only | deferred (engine layer) |
 | `vibrant_visuals` | Java-side official visual refresh | not in 26.4 Java yet | later dimension line; no oracle available |
 
-## Conversion layer (mechanical, no approximation)
-
-`tools/convert_datapack.py` handles the five 26.4 data-format breaking changes:
-`default_block` removal (inject air for 1.21.1), `cuboid` size semantics (−1),
-`fixed_placement.positions` non-empty, `large_speleothem`→`large_dripstone`
-and `upscale`→`interpolated` renames. Rule 4 (3×3 domain) is the one listed
-above as a known difference rather than a fake converter.
 
 ## Item model definitions (26.4 -> 1.21.1)
 
@@ -33,50 +26,20 @@ therefore visible with the block's model, but 1.21.1 cannot express the
 transforms). This is an approximation, recorded here rather than silently
 degraded.
 
-## Dynamic registry entry formats (found by a real 1.21.1 server boot)
 
-`RegistryDataLoader` in 1.21.1 uses strict codecs for dynamic registry
-entries. Two 26.4 format changes made the game refuse to load datapacks at all
-("Failed to load registries due to above errors"), so they are mechanically
-converted back at build time:
 
-- `trim_pattern`: 26.4 dropped `template_item`; it is reconstructed as
-  `minecraft:<asset_id>_armor_trim_smithing_template`.
-- `wolf_variant`: 26.4 uses `assets` / `baby_assets` / `spawn_conditions`;
-  1.21.1 needs `wild_texture` / `tame_texture` / `angry_texture` / `biomes`.
-  `baby_assets` has no 1.21.1 equivalent and is dropped; variants without an
-  explicit spawn condition fall back to `#minecraft:is_forest`.
 
-These are approximations on the registry-codec layer, recorded here rather
-than silently degraded.
 
-## Held registry / tag directories
+## Native implementation (batch 1)
 
-A real 1.21.1 server boot showed that replacing or adding 26.4 dynamic
-registry entries (`trim_pattern`, `wolf_variant`, `trim_material`,
-`jukebox_song`, `enchantment`, `banner_pattern`, `damage_type`, ...) with
-26.4-shaped JSON makes `RegistryDataLoader` abort the whole datapack load.
-Tags referencing ids not registered in 1.21.1 likewise cause unbound registry
-values. These directories are therefore NOT injected: they are written to
-`optional/` with a full path list in `held_registry.json`, and will be enabled
-one directory at a time once the matching 1.21.1 codecs and real vanilla ids
-exist. Entries that already exist in the 1.21.1 jar are never overwritten.
+The 26.4 decompiled sources and jars are SPEC only. Data documents are
+constructed with 1.21.1-native schemas by `emit_native.py`; registration
+properties are emitted as 1.21.1-native `BlockBehaviour.Properties` by
+`emit_native_props.py`. There is no converter that rewrites a foreign 26.4
+JSON, no `optional/` tree, and no reject list: every spec entry is emitted and
+must be made loadable by real native ids, tags and codecs.
 
-## Advancement criterion keys
-
-26.4 uses `conditions.recipes` and `conditions.items[].items`, while 1.21.1
-needs `conditions.recipe` and `item`/`items` arrays. Rewritten at build time;
-unknown item ids inside criteria are reported by the game but do not abort the
-server (they are skipped). Verified against a real 1.21.1 dedicated server.
-
-## Game-rejected entries (closed-loop feedback)
-
-A real 1.21.1 server rejects datapack entries that reference ids, tags or
-codecs it does not have. The playtest workflow extracts every such entry from
-the game log and writes `devtools/content-defs/rejects.json`; the build-time
-differ reads that file and holds those paths in `optional/` instead of
-injecting them. Entries are never deleted from the 118-unit ledger. This is
-the "machine-readable error channel -> automatic replay" loop: the game itself
-decides what cannot load on 1.21.1, and the pipeline converges to zero ERROR
-lines over successive runs. Held entries become implementable once their
-registry ids, tags or codecs are backported.
+Attributes present in 26.4 but with no 1.21.1 equivalent
+(`instrument`, `ignitedByLava`, several sound sets) are enumerated per
+registration in `native_props_spec.json` under `dropped` and are counted as
+known diffs; they are not silently degraded.
