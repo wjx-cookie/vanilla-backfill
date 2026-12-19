@@ -1,5 +1,7 @@
 package vanillabackfill;
 
+import java.util.List;
+
 /**
  * Spear service-side combat, from KineticWeapon.txt, PiercingWeapon.txt,
  * AttackRange.txt and ProjectileUtil.txt. All values come from the extracted
@@ -144,7 +146,7 @@ public final class SpearCombat {
      * hook calls 1.21.1 damage / knockback / unmount / durability / post-attack
      * APIs in exactly this order.
      */
-    public static final List<String> STAB_CHAIN = java.util.List.of(
+    public static final List<String> STAB_CHAIN = List.of(
             "enchantment_modified_damage",
             "knockback",
             "knockback_again",
@@ -153,7 +155,7 @@ public final class SpearCombat {
             "post_attack_effects");
 
     /** PiercingWeapon.attack observable order after the hit loop. */
-    public static final List<String> PIERCING_ORDER = java.util.List.of(
+    public static final List<String> PIERCING_ORDER = List.of(
             "post_attack", "post_piercing_attack", "hit_sound_if_hit", "swing_sound",
             "swing_and_reset_attack_strength");
 }
