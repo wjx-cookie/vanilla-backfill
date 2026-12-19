@@ -32,3 +32,20 @@ therefore visible with the block's model, but 1.21.1 cannot express the
 26.4 item-model-definition system (per-variant selection, hand/ground
 transforms). This is an approximation, recorded here rather than silently
 degraded.
+
+## Dynamic registry entry formats (found by a real 1.21.1 server boot)
+
+`RegistryDataLoader` in 1.21.1 uses strict codecs for dynamic registry
+entries. Two 26.4 format changes made the game refuse to load datapacks at all
+("Failed to load registries due to above errors"), so they are mechanically
+converted back at build time:
+
+- `trim_pattern`: 26.4 dropped `template_item`; it is reconstructed as
+  `minecraft:<asset_id>_armor_trim_smithing_template`.
+- `wolf_variant`: 26.4 uses `assets` / `baby_assets` / `spawn_conditions`;
+  1.21.1 needs `wild_texture` / `tame_texture` / `angry_texture` / `biomes`.
+  `baby_assets` has no 1.21.1 equivalent and is dropped; variants without an
+  explicit spawn condition fall back to `#minecraft:is_forest`.
+
+These are approximations on the registry-codec layer, recorded here rather
+than silently degraded.
