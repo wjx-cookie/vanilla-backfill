@@ -80,10 +80,35 @@ public final class LootNumberProviderKinds {
             "WeightedListValue"
     );
 
-    public static Precision precision(String name) {
-        if (INT_KINDS.contains(name)) return Precision.INT;
-        if (FLOAT_KINDS.contains(name)) return Precision.FLOAT;
+    /**
+     * The split name space is "type name + precision", not the bare class name:
+     * 17 names exist on both sides (Absolute, ConstantValue, Modulus, ...), so a
+     * bare name cannot decide precision. Use {@link #qualified} / {@link #precision(Precision, String)}
+     * when the caller knows which side it came from.
+     */
+    public static String qualified(Precision p, String name) {
+        return (p == Precision.INT ? "int:" : "float:") + name;
+    }
+
+    /** Exact lookup in the qualified name space. */
+    public static boolean hasKind(Precision p, String name) {
+        return (p == Precision.INT ? INT_KINDS : FLOAT_KINDS).contains(name);
+    }
+
+    /** Accepts "int:Modulus" / "float:Modulus"; unqualified names are rejected. */
+    public static Precision precision(String qualifiedName) {
+        if (qualifiedName == null) return null;
+        if (qualifiedName.startsWith("int:")) {
+            return INT_KINDS.contains(qualifiedName.substring(4)) ? Precision.INT : null;
+        }
+        if (qualifiedName.startsWith("float:")) {
+            return FLOAT_KINDS.contains(qualifiedName.substring(6)) ? Precision.FLOAT : null;
+        }
         return null;
+    }
+
+    public static Precision precision(Precision p, String name) {
+        return hasKind(p, name) ? p : null;
     }
 
     /** Overflow / NaN fallback transcribed from the extracted logic. */
