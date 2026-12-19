@@ -20,18 +20,20 @@ public final class SpearCombat {
     public static final float PLAYER_ACTION_COEFFICIENT = 1.0F;
     public static final float NON_PLAYER_ACTION_COEFFICIENT = 0.2F;
 
-    /** AttackRange.txt codec defaults and ranges. */
-    public static final float MIN_REACH = 0.0F;
-    public static final float MAX_REACH = 3.0F;
-    public static final float CREATIVE_MIN_REACH = 0.0F;
-    public static final float CREATIVE_MAX_REACH = 5.0F;
-    public static final float HITBOX_MARGIN = 0.3F;
-    public static final float MOB_COEFFICIENT = 1.0F;
-
-    /** Weapon.txt / SwingAnimation.txt. */
-    public static final int ITEM_DURABILITY_PER_ATTACK = 1;
-    public static final float AXE_BLOCK_DISABLE_SECONDS = 5.0F;
-    public static final int SWING_DURATION_TICKS = 6;
+    /**
+     * AttackRange.txt / Weapon.txt / SwingAnimation.txt defaults are owned by
+     * ItemComponents (the component descriptor table). Aliases below delegate
+     * there so a value changed in one place changes both consumers.
+     */
+    public static final float MIN_REACH = ItemComponents.MIN_REACH;
+    public static final float MAX_REACH = ItemComponents.MAX_REACH;
+    public static final float CREATIVE_MIN_REACH = ItemComponents.CREATIVE_MIN_REACH;
+    public static final float CREATIVE_MAX_REACH = ItemComponents.CREATIVE_MAX_REACH;
+    public static final float HITBOX_MARGIN = ItemComponents.HITBOX_MARGIN;
+    public static final float MOB_COEFFICIENT = ItemComponents.MOB_COEFFICIENT;
+    public static final int ITEM_DURABILITY_PER_ATTACK = ItemComponents.ITEM_DURABILITY_PER_ATTACK;
+    public static final float AXE_BLOCK_DISABLE_SECONDS = ItemComponents.AXE_BLOCK_DISABLE_SECONDS;
+    public static final int SWING_DURATION_TICKS = ItemComponents.DEFAULT_SWING_DURATION;
 
     private SpearCombat() {}
 

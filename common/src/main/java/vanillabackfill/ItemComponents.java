@@ -41,6 +41,7 @@ public final class ItemComponents {
     // AttackRange.txt
     public static final float MIN_REACH = 0.0F;
     public static final float MAX_REACH = 3.0F;
+    public static final float CREATIVE_MIN_REACH = 0.0F;
     public static final float CREATIVE_MAX_REACH = 5.0F;
     public static final float HITBOX_MARGIN = 0.3F;
     public static final float MOB_COEFFICIENT = 1.0F;
