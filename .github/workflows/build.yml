@@ -1,0 +1,74 @@
+name: build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+      - name: Build
+        run: |
+          set -o pipefail
+          ./gradlew build --stacktrace 2>&1 | tee build.log
+      - name: Annotate errors
+        if: failure()
+        run: |
+          grep -E 'error:|FAILURE:|What went wrong|Could not|Caused by:|Execution failed|Cannot|unresolved|not found' build.log \
+            | head -50 \
+            | while IFS= read -r line; do echo "::error::${line:0:700}"; done || true
+      - name: Publish error log
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          text = open('build.log', errors='replace').read()[-60000:]
+          payload = {
+            "name": "gradle-error-detail",
+            "head_sha": os.environ["GH_SHA"],
+            "status": "completed",
+            "conclusion": "failure",
+            "output": {"title": "Gradle 错误详情", "summary": "完整构建日志尾部见 text", "text": text},
+          }
+          req = urllib.request.Request(
+            "https://api.github.com/repos/" + os.environ["GH_REPO"] + "/check-runs",
+            data=json.dumps(payload).encode(),
+            headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                     "Accept": "application/vnd.github+json",
+                     "Content-Type": "application/json"},
+            method="POST")
+          print(urllib.request.urlopen(req).status)
+          PY
+      - name: Collect jars
+        if: success()
+        run: |
+          mkdir -p artifacts
+          find fabric/build/libs neoforge/build/libs -maxdepth 1 -type f -name '*.jar' \
+            ! -name '*-sources.jar' ! -name '*-dev.jar' ! -name '*-dev-shadow.jar' \
+            -exec cp {} artifacts/ \;
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: vanilla-backfill-jars
+          path: artifacts/
+          retention-days: 30
