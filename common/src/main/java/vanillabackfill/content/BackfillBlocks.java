@@ -25,6 +25,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import vanillabackfill.content.block.BackfillBushBlock;
+import vanillabackfill.content.block.BackfillStairBlock;
 import vanillabackfill.content.block.BackfillCactusFlowerBlock;
 import vanillabackfill.content.block.BackfillFireflyBushBlock;
 import vanillabackfill.content.block.BackfillFlowerBedBlock;
@@ -139,7 +140,7 @@ public final class BackfillBlocks {
 
     public static final Block PACKED_ICE_BRICK_WALL = register("packed_ice_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(PACKED_ICE_BRICKS).forceSolidOn()));
 
-    public static final Block PALE_OAK_LOG = register("pale_oak_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? PALE_OAK_PLANKS.defaultMapColor() : PALE_OAK_WOOD.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final Block PALE_OAK_LOG = register("pale_oak_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? MapColor.QUARTZ : MapColor.STONE).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
 
     public static final Block PALE_OAK_PLANKS = register("pale_oak_planks", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
 
@@ -203,13 +204,13 @@ public final class BackfillBlocks {
 
     public static final Block SNOW_BRICK_WALL = register("snow_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(SNOW_BRICKS).forceSolidOn()));
 
-    public static final Block STRIPPED_PALE_OAK_LOG = register("stripped_pale_oak_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? PALE_OAK_PLANKS.defaultMapColor() : PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final Block STRIPPED_PALE_OAK_LOG = register("stripped_pale_oak_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? MapColor.QUARTZ : MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
 
-    public static final Block STRIPPED_PALE_OAK_WOOD = register("stripped_pale_oak_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final Block STRIPPED_PALE_OAK_WOOD = register("stripped_pale_oak_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
 
-    public static final Block STRIPPED_POPLAR_LOG = register("stripped_poplar_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? POPLAR_PLANKS.defaultMapColor() : POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final Block STRIPPED_POPLAR_LOG = register("stripped_poplar_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? MapColor.COLOR_LIGHT_GRAY : MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
 
-    public static final Block STRIPPED_POPLAR_WOOD = register("stripped_poplar_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+    public static final Block STRIPPED_POPLAR_WOOD = register("stripped_poplar_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
 
     public static final Block SULFUR_BRICKS = register("sulfur_bricks", new Block(BlockBehaviour.Properties.ofLegacyCopy(SULFUR)));
 
@@ -237,19 +238,19 @@ public final class BackfillBlocks {
 
     public static final Block PALE_OAK_BUTTON = register("pale_oak_button", new BackfillNativeBlocks.Button(BackfillWoodTypes.PALE_OAK_SET, 30, BlockBehaviour.Properties.of().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY)));
 
-    public static final Block PALE_OAK_DOOR = register("pale_oak_door", new BackfillNativeBlocks.Door(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
+    public static final Block PALE_OAK_DOOR = register("pale_oak_door", new BackfillNativeBlocks.Door(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
 
-    public static final Block PALE_OAK_FENCE = register("pale_oak_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD)));
+    public static final Block PALE_OAK_FENCE = register("pale_oak_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD)));
 
-    public static final Block PALE_OAK_FENCE_GATE = register("pale_oak_fence_gate", new FenceGateBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava()));
+    public static final Block PALE_OAK_FENCE_GATE = register("pale_oak_fence_gate", new FenceGateBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava()));
 
-    public static final Block PALE_OAK_HANGING_SIGN = register("pale_oak_hanging_sign", new CeilingHangingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+    public static final Block PALE_OAK_HANGING_SIGN = register("pale_oak_hanging_sign", new CeilingHangingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
 
-    public static final Block PALE_OAK_PRESSURE_PLATE = register("pale_oak_pressure_plate", new BackfillNativeBlocks.PressurePlate(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+    public static final Block PALE_OAK_PRESSURE_PLATE = register("pale_oak_pressure_plate", new BackfillNativeBlocks.PressurePlate(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY)));
 
-    public static final Block PALE_OAK_SIGN = register("pale_oak_sign", new StandingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+    public static final Block PALE_OAK_SIGN = register("pale_oak_sign", new StandingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
 
-    public static final Block PALE_OAK_TRAPDOOR = register("pale_oak_trapdoor", new BackfillNativeBlocks.TrapDoor(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false).ignitedByLava()));
+    public static final Block PALE_OAK_TRAPDOOR = register("pale_oak_trapdoor", new BackfillNativeBlocks.TrapDoor(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false).ignitedByLava()));
 
     public static final Block PALE_OAK_WALL_HANGING_SIGN = register("pale_oak_wall_hanging_sign", new WallHangingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.ofFullCopy(PALE_OAK_HANGING_SIGN).noLootTable()));
 
@@ -257,19 +258,19 @@ public final class BackfillBlocks {
 
     public static final Block POPLAR_BUTTON = register("poplar_button", new BackfillNativeBlocks.Button(BackfillWoodTypes.POPLAR_SET, 30, BlockBehaviour.Properties.of().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY)));
 
-    public static final Block POPLAR_DOOR = register("poplar_door", new BackfillNativeBlocks.Door(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
+    public static final Block POPLAR_DOOR = register("poplar_door", new BackfillNativeBlocks.Door(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
 
-    public static final Block POPLAR_FENCE = register("poplar_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD)));
+    public static final Block POPLAR_FENCE = register("poplar_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD)));
 
-    public static final Block POPLAR_FENCE_GATE = register("poplar_fence_gate", new FenceGateBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava()));
+    public static final Block POPLAR_FENCE_GATE = register("poplar_fence_gate", new FenceGateBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava()));
 
-    public static final Block POPLAR_HANGING_SIGN = register("poplar_hanging_sign", new CeilingHangingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+    public static final Block POPLAR_HANGING_SIGN = register("poplar_hanging_sign", new CeilingHangingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
 
-    public static final Block POPLAR_PRESSURE_PLATE = register("poplar_pressure_plate", new BackfillNativeBlocks.PressurePlate(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+    public static final Block POPLAR_PRESSURE_PLATE = register("poplar_pressure_plate", new BackfillNativeBlocks.PressurePlate(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY)));
 
-    public static final Block POPLAR_SIGN = register("poplar_sign", new StandingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+    public static final Block POPLAR_SIGN = register("poplar_sign", new StandingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
 
-    public static final Block POPLAR_TRAPDOOR = register("poplar_trapdoor", new BackfillNativeBlocks.TrapDoor(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false).ignitedByLava()));
+    public static final Block POPLAR_TRAPDOOR = register("poplar_trapdoor", new BackfillNativeBlocks.TrapDoor(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false).ignitedByLava()));
 
     public static final Block POPLAR_WALL_HANGING_SIGN = register("poplar_wall_hanging_sign", new WallHangingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.ofFullCopy(POPLAR_HANGING_SIGN).noLootTable()));
 
