@@ -20,7 +20,14 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
 
     /** The plan actually handed to each loader entrypoint. */
     public static RegistrationPlan current() {
-        return new RegistrationPlan(BackfillSpec.empty(), List.copyOf(VanillaIds.UNITS), Set.of());
+        // Concrete minecraft: ids landed so far (4 component types and the
+        // two banner pattern items of the storage/basics group, plus the
+        // pale garden block ids carried by the same guard seed).
+        return new RegistrationPlan(BackfillSpec.empty(), List.copyOf(VanillaIds.UNITS),
+                Set.of("minecraft:consumable", "minecraft:use_cooldown",
+                        "minecraft:use_remainder", "minecraft:tooltip_display",
+                        "minecraft:field_masoned_banner_pattern",
+                        "minecraft:bordure_indented_banner_pattern"));
     }
 
     /** Guard seed: concrete ids, in the same namespace as ResourceLocation. */

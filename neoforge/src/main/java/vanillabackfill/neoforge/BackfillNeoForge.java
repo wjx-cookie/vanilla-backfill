@@ -29,6 +29,13 @@ public final class BackfillNeoForge {
     private void onRegister(RegisterEvent event) {
         // RegisterEvent fires once per built-in registry; land the group's
         // registrations in the matching window, never in the mod constructor.
-        PaleGarden.register();
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE) {
+            vanillabackfill.content.StorageBasics.registerComponents();
+        }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
+            PaleGarden.register();
+            vanillabackfill.content.StorageBasics.registerItems();
+        }
+        vanillabackfill.content.StorageBasics.registerTypes();
     }
 }

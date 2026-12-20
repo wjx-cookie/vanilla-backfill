@@ -134,7 +134,8 @@ def pale_garden_ids(rel):
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
              | set(pale_garden_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java")))
 PARTICLE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java")
-print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS)
+STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
+print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
          "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
@@ -186,7 +187,7 @@ def asset_paths_for(ident):
 
 
 all_asset_paths = set()
-for ident in IDS + PARTICLE_IDS:
+for ident in IDS + PARTICLE_IDS + STORAGE_IDS:
     all_asset_paths |= asset_paths_for(ident)
 
 # Explicitly accounted-for channels that are NOT written.
@@ -298,8 +299,10 @@ extra_lang_keys = [
     "advancements.adventure.heart_transplanter.title",
     "advancements.adventure.heart_transplanter.description",
     "trim_material.minecraft.resin",
+    "item.minecraft.field_masoned_banner_pattern.desc",
+    "item.minecraft.bordure_indented_banner_pattern.desc",
 ]
-incremental = pale_garden_convert.lang_entries(lang, IDS, extra_lang_keys)
+incremental = pale_garden_convert.lang_entries(lang, IDS + STORAGE_IDS, extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
     print("LANG GAP (26.4 has no such key; additive lang is still complete for the rest): "

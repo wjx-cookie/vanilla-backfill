@@ -199,3 +199,108 @@ trim_material 的 `item_model_index`/ingredient 为 1.21.1 必填字段；
 - **6 条数据近似**：见上文，注入器每次构建都打印为 `DATA GAPS`。
 - **差分验收**：7 条属性轴同输入序列差分、FACING×AMOUNT 形状组合、
   服务端对拍均未执行；编译绿不被当作完成信号。
+
+---
+
+# 收纳与基础数据组：源码核实与差异留痕
+
+依据 26.4 与 1.21.1 两版源码逐行比对；实现贴落地卡与查证索引写，不按猜测映射。
+
+## 已核实、与伪代码一致（无差异）
+- `UseCooldown.txt` ↔ 26.4 40 行：`POSITIVE_FLOAT.seconds`、可选
+  `cooldown_group`、`ticks()=(int)(s*20F)`、`apply` 仅 Player 走
+  `getCooldowns().addCooldown`。
+- `UseRemainder.txt` ↔ 26.4 42 行：`convertIntoRemainder` 六步顺序（无限材料
+  → count>=before → `convertInto.create()` → usedStack 为空 → 额外剩余物回调
+  → 返回原栈）逐行一致。
+- `DataComponentMatchers.txt` ↔ 26.4 82 行：字段名 `components`/`predicates`、
+  `test` 的「精确先过 + 逐条部分匹配全与」、`isEmpty`、Builder 的
+  `any/partial/exact/build`（`ImmutableMap.buildOrThrow` 重复键抛异常，不去重）
+  一致。
+- `TooltipDisplay.txt` ↔ 26.4 55 行：三字段默认、`withHidden` 的
+  `contains==hidden → 自身`、引用有序集副本、`shows` 的「全局隐藏优先」一致。
+- `BundlePredicate.txt` ↔ 26.4：`componentType=BUNDLE_CONTENTS`、
+  `matches` 的「无谓词恒真，否则 `CollectionPredicate.test(value.items())`」一致。
+- `ContainerComponent.txt` ↔ 26.4 19 行接口：`itemCopies/size/copyWithContents/
+  asMutable`、`Mutable extends SlotCollection + toImmutable` 一致。
+- `Consumable.txt` ↔ 26.4 189 行：5 字段 + `1.6F`/`EAT`/`16` 粒子、
+  `startConsuming` 三分支、`onConsume` 顺序（统计 → CONSUME_ITEM 进度 →
+  监听器 → 服务端效果 → 游戏事件 → `consume(1)`）、`canConsume`、
+  `consumeTicks` 一致。
+
+## 伪代码偏差（核源码后按源码落地，未照合并句写）
+- `Consumable.txt` 的 `emitParticlesAndSounds [2]` 把「4 刻间隔 / 0.21875
+  起始比例」写进发声方法；26.4 这两个常量属于**未抽的**
+  `shouldEmitParticlesAndSounds(useItemRemainingTicks)`，发声本身是
+  `getConsumingSound().ifPresent(...)` 单次（DRINK 音量 0.5、
+  音高 `Mth.randomBetween(0.9,1.0)`；否则音量 `nextBoolean()?0.5:1.0`、
+  音高 `random.triangle(1.0,0.2)`）。1.21.1 `LivingEntity.
+  shouldTriggerItemUseEffects()` 是**逐行相同**的调度谓词，`updateUsingItem`
+  → `triggerItemUseEffects(stack,5)`、`completeUsingItem` →
+  `triggerItemUseEffects(stack,16)` 与 26.4 的两个调用点等价，故用旧方法承担
+  调度，守卫注入只替换发射内容。
+- `SlotDisplay.txt` 无随机源版 demo 变换漏了 `filter(非空) → limit(16) →
+  map(stacks::forStack)`；26.4 源码有，已补齐且保持笛卡尔积索引顺序
+  (`index%first`、`index/first`)。
+- `item_rarity_rebalance` 卡的查证索引仅指向 `Items.txt`（只有 4 条唱片
+  稀有度行）。实际差集来自两版 `Items.java`：26.4 共 116 个显式
+  `.rarity(...)` 字段，1.21.1 共 59 个，逐块比较得到 **85 条差异**，
+  已按 26.4 源码逐条写入 `RarityRebalance`。两版
+  `ItemStack.getRarity()` 的附魔提升 switch 完全相同，故只需替换基值。
+
+## 旧方法等价承载（无还原度损失）
+- 26.4 `ItemUseAnimation` → 1.21.1 `UseAnim`（枚举换名，取值 EAT/DRINK）。
+- 26.4 `DataComponentExactPredicate` → 1.21.1 `DataComponentPredicate`
+  （同为「逐组件期望值全与」）。
+- 26.4 `Item.use/finishUsingItem/getUseAnimation/getUseDuration` 的
+  CONSUMABLE 分支 → 守卫式注入到同名 1.21.1 方法 HEAD，guard 未命中时
+  原版方法体一字不动。
+- 26.4 `ItemStack.applyAfterUseComponentSideEffects`（剩余物 → 冷却 → 返回）
+  → `ItemStack.finishUsingItem` 的 HEAD 守卫注入：先复刻 1.21.1 原本那行，
+  再按其顺序执行，使用前栈用 `copy()` 取得，与 26.4 `stackBeforeUse` 同点。
+- 两枚旗帜图案：核实 26.4 `Items.java`，它们**不新增图案**，而是
+  `stacksTo(1)` + `PROVIDES_BANNER_PATTERNS` 指向
+  `pattern_item/field_masoned`（值 `minecraft:bricks`）与
+  `pattern_item/bordure_indented`（值 `minecraft:curly_border`），都是已有
+  图案。1.21.1 `BannerPatternItem` 直接携带 `TagKey<BannerPattern>`，
+  用同名 vanilla 命名空间标签承载，配方/进度/模型/贴图由注入层提供。
+- 26.4 `PROVIDES_BANNER_PATTERNS` 的延迟组件在 1.21.1 无对应，由
+  `BannerPatternItem` 的构造参数直接表达，织布机行为走 1.21.1 原生路径。
+
+## 显式近似（有还原度损失，逐条列明）
+- **ItemStackTemplate**：26.4 `UseRemainder` 携带模板；1.21.1 无此类，
+  用 `ItemStack.SIMPLE_ITEM_CODEC` 等价的单个物品栈承载（只保留 id，
+  不支持模板的组件补丁）。
+- **ConsumeEffect**：26.4 `on_consume_effects` 是分派 codec 的效果列表；
+  1.21.1 无对应类型，用 `minecraft:` 事件 id 列表承载，仅
+  `PlaySoundConsumeEffect` 的 generic_eat 路径有等价实现，其余登记不使用。
+- **ConsumableListener**：26.4 `stack.getAllOfType(ConsumableListener.class)`
+  的组件监听回调在 1.21.1 无对应，未表达。
+- **冷却组**：26.4 `addCooldown(stack,ticks)` 支持 `cooldown_group` 同组共享；
+  1.21.1 `ItemCooldowns` 按 `Item` 索引。实现为每组一个稳定代表 Item
+  （首个见到的成员），同组成员共享该键，语义接近但组成员枚举顺序会影响
+  代表键的选取；不改变同组共享这一可观测行为。
+- **SlotDisplay / ContextMap / DisplayContentsFactory / SLOT_DISPLAY 注册表**：
+  1.21.1 全无，用 id 键类型表 + `Map<ResourceLocation,Object>` 上下文 +
+  `ForStacks` 工厂承载；26.4 的 `AnyFuel/Item/Tag/WithRemainder/
+  SmithingTrimDemo/DyedSlotDemo` 子类是选择性抽取，本组只落接口与两个
+  demo 变换，其余子类待后续卡。
+- **DataComponentGetter / ItemInstance / CollectionPredicate / 
+  DataComponentPredicate.Type / SlotCollection**：1.21.1 无，用
+  `DataComponentHolder`、`Iterable<ItemStack>`、`Predicate`、id 键表与
+  最小槽集合接口承载；`BundlePredicate` 的 items 谓词由判定方提供。
+- **bundle 卡**：1.21.1 **已有** `Items.BUNDLE`、`BundleItem`、
+  `BUNDLE_CONTENTS`、`ItemBundlePredicate`、`BundleTooltip`，按口径
+  「不重复 1.21.1 已有内容」复用，不重复注册；只补 26.4 新增的
+  ContainerComponent 抽象、TooltipDisplay 与谓词条目差异。
+
+## 仍未闭合
+- `salmon_size_variants`、`baby_aquatic_mobs`（组内顺序 3/4）未实现：
+  26.4 `Salmon.Variant` 依赖 `SALMON_SIZE` 组件与 `ValueInput/ValueOutput`、
+  `WeightedList` 等 1.21.1 无对应物；客户端幼年模型属表现资源。
+- 期望快照差分（输入序列 → 可观测输出）、服务端对拍未执行；编译绿只是
+  弱判据，不被当作完成信号。
+- **BlockItem.use 边界**：26.4 `BlockItem.use` 对带 CONSUMABLE 的栈显式走
+  `super.use`；1.21.1 由 `Item.use` 的 HEAD 守卫注入承载，BlockItem 覆写不会
+  进入该注入。本组没有带 consumable 的方块物品，无还原度影响；后续内容组若
+  出现此类方块物品需单独挂守卫。

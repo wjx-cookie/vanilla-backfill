@@ -322,6 +322,12 @@ def channels(exists, read):
             "worldgen/feature/" + n + ".json")
     for n in PLACED_NAMES:
         put("worldgen/placed_feature/" + n + ".json", convert_placed_feature)
-    for n in RECIPE_NAMES:
+    for n in RECIPE_NAMES + ["field_masoned_banner_pattern", "bordure_indented_banner_pattern"]:
         put("recipe/" + n + ".json", convert_recipe)
+    # Cards banner_pattern_field_masoned / banner_pattern_bordure_indented.
+    # 26.4 adds two pattern-item tags (values are existing patterns) and two
+    # recipe-unlock advancements; both shapes are 1.21.1-native.
+    for n in ("field_masoned", "bordure_indented"):
+        put("tags/banner_pattern/pattern_item/" + n + ".json", lambda raw: dumps(json.loads(raw)))
+        put("advancement/recipes/misc/" + n + "_banner_pattern.json", convert_advancement)
     return out
