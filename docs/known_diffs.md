@@ -681,3 +681,47 @@ PaleOakProvider 六常量 0.07F / 10.0F / swirl true / flowAway false /
   `ModelLayers.SHEEP_WOOL_UNDERCOAT`）与 `SheepRenderState` 新字段未落地；
   卡期望里"查看不同群系的羊毛着色"的**渲染层**部分仍缺，
   仅服务端生成颜色判定完成。
+
+---
+
+# wolf_sound_variants / cold_warm_mob_variants 核实与边界
+
+## 已精确落地：49 个音效 id
+逐行核 26.4 `SoundEvents.java:1594 registerWolfSoundVariants()`、
+`WolfSoundVariants.SoundSet`（7 组：CLASSIC→wolf、PUGLIN→wolf_puglin、
+SAD→wolf_sad、ANGRY→wolf_angry、GRUMPY→wolf_grumpy、BIG→wolf_big、
+CUTE→wolf_cute）：每组 6 个 `entity.<id>.<ambient/death/growl/hurt/
+pant/whine>` = 42 个，加 `BABY_WOLF_SOUND_SET` 的 7 个
+`entity.baby_wolf.<ambient/death/growl/hurt/pant/whine/step>`，共 49。
+- 其中 6 个 `entity.wolf.*` 是 1.21.1 原生，列在 `audioIds()` 只进
+  音效硬门禁、**不重复注册**；其余 43 个由 `VegetationSounds.register()`
+  以精确 `minecraft:` id 注册进 `BuiltInRegistries.SOUND_EVENT`。
+- 注入器 `sound_event_ids()` 现合并读 `soundIds()` + `audioIds()`，
+  只收带点完整 id（避免数组里的短词污染清单），
+  `REQUIRED_SOUND_EVENTS` 从 33 扩到 71 个精确事件，
+  仍走"缺一个即硬失败、绝不用 1.21.1 相似音频替代"的通道。
+- 核实过 7 个 `wolf_sound_variant/*.json` 的 `adult_sounds` /
+  `baby_sounds` 字段值全部落在这 49 个 id 内。
+
+## 未落地（结构性缺口，明写不冒充）
+- 26.4 的 `WOLF_SOUND_VARIANT` / `CHICKEN_SOUND_VARIANT` /
+  `CHICKEN_VARIANT` 数据驱动注册表依赖 `ClientAsset`、
+  `ModelAndTexture`、`SpawnPrioritySelectors`、`RegistryCodecs.holder`、
+  `ByteBufCodecs.holderRegistry` 等 1.21.1 完全没有的类，
+  且需网络同步与客户端渲染状态配合。因此
+  `wolf_sound_variants` 的"按变体播对应音效"、
+  `cold_warm_mob_variants` 的"按群系选变种外观"、
+  `blue/brown_egg` 的"生成对应变种鸡"仍缺；
+  音效 id 与音频资源已经齐全，缺的是选取与同步链路。
+- `test_block` / `test_instance_block`：26.4 依赖 `TestBlockMode`、
+  `BlockItemStateProperties`、测试框架 GUI 与 498 行的
+  `TestInstanceBlockEntity`；卡自身留痕写明"测试框架内容可降级"。
+  本轮按该口径不落近似实现，避免写出假界面与假状态机。
+
+## 植被与地表组现状（如实）
+已落地卡片：bush、leaf_litter、wildflowers、short/tall_dry_grass、
+cactus_flower、firefly_bush、biome_ambient_sounds（旧方法等价承载）、
+falling_leaf_particles（苍白橡树落叶通道）、fallen_trees（5/6 地物）、
+blue_egg/brown_egg（物品与资源）、sheep_biome_tinting（谓词+群系颜色）。
+未闭合：鸡/狼变体注册表链路、第 6 个倒木地物（poplar）、
+羊客户端 undercoat 渲染层、两个测试方块、全部差分验收与服务端对拍。

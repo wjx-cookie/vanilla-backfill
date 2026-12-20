@@ -159,13 +159,14 @@ def sound_event_ids():
         if not f.exists():
             continue
         text = f.read_text(encoding="utf-8")
-        start = text.find("public static Set<String> soundIds()")
-        if start < 0:
-            continue
-        end = text.find("\n    }", start)
-        if end < 0:
-            end = len(text)
-        out |= set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
+        for method in ("soundIds", "audioIds"):
+            start = text.find("public static Set<String> " + method + "()")
+            if start < 0:
+                continue
+            end = text.find("\n    }", start)
+            if end < 0:
+                end = len(text)
+            out |= {s for s in re.findall(r'"([a-z0-9_.]+)"', text[start:end]) if "." in s}
     return out
 
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
