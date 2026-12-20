@@ -19,7 +19,6 @@ public final class BackfillBootstrap {
         RegistrationPlan plan = RegistrationPlan.current();
         BackfillGuards.installIds(plan.idSet());
         Services.bridge().register(plan);
-        vanillabackfill.content.BackfillContent.bootstrap();
     }
 
     /** Loader lifecycle hooks call this on a dedicated or integrated server. */

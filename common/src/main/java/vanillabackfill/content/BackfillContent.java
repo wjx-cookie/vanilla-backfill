@@ -9,5 +9,6 @@ public final class BackfillContent {
         BackfillParticleTypes.bootstrap();
         BackfillSounds.bootstrap();
         BackfillBlocks.bootstrap();
+        BackfillBlockItems.bootstrap();
     }
 }

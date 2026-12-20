@@ -2,8 +2,6 @@ package vanillabackfill.content;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -61,9 +59,6 @@ public final class BackfillBlocks {
     private static <T extends Block> T register(String path, T block) {
         T registered = Registry.register(BuiltInRegistries.BLOCK, Registration.vanilla(path), block);
         Registration.put(Registration.BLOCKS, path, registered);
-        Item item = Registry.register(BuiltInRegistries.ITEM, Registration.vanilla(path),
-                new BlockItem(registered, new Item.Properties()));
-        Registration.put(Registration.ITEMS, path, item);
         return registered;
     }
 }

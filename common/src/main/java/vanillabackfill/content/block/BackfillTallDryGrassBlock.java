@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import vanillabackfill.content.BackfillTags;
 import vanillabackfill.content.BackfillBlocks;
 
 /** 26.4 TallDryGrassBlock: centred column, horizontal bonemeal spread of short grass. */
@@ -27,6 +28,11 @@ public class BackfillTallDryGrassBlock extends BushBlock implements Bonemealable
     @Override
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.is(BackfillTags.SUPPORTS_DRY_VEGETATION);
     }
 
     @Override

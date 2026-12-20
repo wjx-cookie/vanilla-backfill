@@ -2,6 +2,7 @@ package vanillabackfill.content.block;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -13,6 +14,7 @@ import net.minecraft.world.level.block.BushBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import vanillabackfill.content.BackfillTags;
 import vanillabackfill.content.BackfillParticleTypes;
 import vanillabackfill.content.BackfillSounds;
 
@@ -26,6 +28,11 @@ public class BackfillFireflyBushBlock extends BushBlock implements BonemealableB
     @Override
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.is(BackfillTags.SUPPORTS_VEGETATION);
     }
 
     @Override

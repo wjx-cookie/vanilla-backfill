@@ -1,5 +1,7 @@
 package vanillabackfill.content.block;
 
+import vanillabackfill.content.BackfillTags;
+
 import com.mojang.serialization.MapCodec;
 import java.util.function.Function;
 import net.minecraft.core.BlockPos;
@@ -29,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class BackfillFlowerBedBlock extends BushBlock implements BonemealableBlock {
     public static final MapCodec<BackfillFlowerBedBlock> CODEC = simpleCodec(BackfillFlowerBedBlock::new);
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
-    public static final IntegerProperty AMOUNT = IntegerProperty.create("segment_amount", 1, 4);
+    public static final IntegerProperty AMOUNT = BlockStateProperties.FLOWER_AMOUNT;
     private static final int MAX = 4;
     private final Function<BlockState, VoxelShape> shapes;
 
@@ -42,6 +44,11 @@ public class BackfillFlowerBedBlock extends BushBlock implements BonemealableBlo
     @Override
     protected MapCodec<? extends BushBlock> codec() {
         return CODEC;
+    }
+
+    @Override
+    protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
+        return state.is(BackfillTags.SUPPORTS_VEGETATION);
     }
 
     @Override
