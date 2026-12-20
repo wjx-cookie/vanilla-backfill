@@ -18,8 +18,8 @@ public final class BackfillBootstrap {
         started = true;
         RegistrationPlan plan = RegistrationPlan.current();
         BackfillGuards.installIds(plan.idSet());
-        ContentLayers.install();
         Services.bridge().register(plan);
+        vanillabackfill.content.BackfillContent.bootstrap();
     }
 
     /** Loader lifecycle hooks call this on a dedicated or integrated server. */
@@ -27,6 +27,6 @@ public final class BackfillBootstrap {
         if (!BackfillConfig.enabled()) {
             return;
         }
-        SupportLayers.install();
+        // Server-side support layers register here as they are implemented.
     }
 }

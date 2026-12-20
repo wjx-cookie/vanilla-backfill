@@ -1,63 +1,18 @@
-# Known differences and pending assets
+# 落地差异留痕（AB 组）
 
-Recorded while landing the first native content blocks. Every item here is a
-deliberate 1.21.1 expression of a 26.4 behaviour, not a silent downgrade.
+口径：1.21.1 的 A 不动；26.4 的 B 以 1.21.1 现有层承载；两立不了的记这里，不静默降级。
 
-## Block: minecraft:leaf_litter
+## 已用旧方法等价承载（无还原度损失）
+- `PushReaction` 26.4 枚举换名：`POPPED`→1.21.1 `DESTROY`、`PUSH_PULL`→`NORMAL`、`PUSH`→`BLOCK`、`IGNORE_ENTITY`→`IGNORE`/`PUSH_ONLY`。语义对应，直接映射。
+- `Block.column(横向, 纵起, 纵终)` 与 `Shapes.rotateHorizontal`：1.21.1 无，用 `Shapes.box`/`Block.box` 代数展开，形状逐点等价。
+- 分段方块：26.4 `segment_amount` 属性用 1.21.1 `IntegerProperty.create` 自建（不用 `flower_amount`），形状算法用 1.21.1 `PinkPetalsBlock` 同款象限表 + `floorMod(i - direction.get2DDataValue(), 4)`，形状高 FlowerBed 3.0 / LeafLitter 1.0。
+- `SupportType.CENTER`、`isFaceSturdy(BlockGetter, BlockPos, Direction, SupportType)`、`Heightmap.Types.MOTION_BLOCKING_NO_LEAVES`、`getMaxLocalRawBrightness`、`playLocalSound`、`getHeight(Heightmap.Types, int, int)`：`FireflyBush`/`CactusFlower` 直接用 1.21.1 原生签名。
+- 骨粉扩散：26.4 `BonemealableBlock.getSpreadableNeighbourPos` 水平四方向 + `Plane.HORIZONTAL.shuffledCopy(getRandom())` + `isEmptyBlock && canSurvive`，用 1.21.1 同款 API 逐条还原。
 
-- 26.4 `SegmentableBlock.SEGMENT_AMOUNT` is `IntegerProperty.create("segment_amount", 1, 4)`.
-  1.21.1 only ships `flower_amount`; the mod declares `segment_amount` itself so
-  block-state serialisation matches 26.4.
-- 26.4 `Shapes.rotateHorizontal` and `Block.column` do not exist in 1.21.1.
-  Quadrant shapes are written with native `Block.box` / `Shapes.or` /
-  `singleEncompassing`, keeping the 1.0-pixel height and the
-  `getCounterClockWise` accumulation order.
-- 26.4 `VegetationBlock.mayPlaceOn` uses `BlockTags.SUPPORTS_VEGETATION`;
-  the mod overrides `canSurvive` with the 26.4 leaf-litter rule
-  (`isFaceSturdy` on the block below, `Direction.UP`).
-- 26.4 `PushReaction.POPPED` has no 1.21.1 counterpart; nearest native value
-  `PushReaction.DESTROY` is used.
-- 26.4 `BlockSoundSets.LEAF_LITTER` has no 1.21.1 counterpart;
-  `SoundType.PINK_PETALS` is used.
-- No bonemeal methods: the 26.4 class does not implement them.
-
-## Block: minecraft:bush
-
-- 26.4 `Block.column(16.0, 0.0, 13)` becomes `Block.box(0,0,0,16,13,16)`.
-- 26.4 `BonemealableBlock` carries a `BonemealSource` parameter and static
-  `hasSpreadableNeighbourPos` / `findSpreadableNeighbourPos`. 1.21.1 uses the
-  three-argument interface; the same horizontal-neighbour, empty-block,
-  `canSurvive` algorithm is written against that signature, with a
-  `RandomSource`-driven shuffle in place of `Plane.shuffledCopy`.
-- `PushReaction.POPPED` -> `DESTROY`; `BlockSoundSets.GRASS` -> `SoundType.GRASS`.
-- `instabreak`, `replaceable`, `ignitedByLava`, `noCollission`, `mapColor`
-  are native 1.21.1 properties and are carried over unchanged.
-
-## Block: minecraft:firefly_bush
-
-- 26.4 `VegetationBlock` uses `BlockTags.SUPPORTS_VEGETATION`. 1.21.1 has no
-  such tag; the mod declares the same `minecraft:supports_vegetation` TagKey and
-  reads it in `canSurvive`. Tag contents arrive with the data stage; until then
-  the survival check is empty (no placement on vanilla blocks).
-- 26.4 `level.environmentAttributes().getValue(FIREFLY_BUSH_SOUNDS, pos)` has
-  no 1.21.1 carrier. The transcribed default `audio/firefly_bush_sounds`
-  (`false`) is read as a global switch; positional / layer variation is not
-  expressible on 1.21.1 and is recorded here rather than invented.
-- `ParticleTypes.FIREFLY` and `SoundEvents.FIREFLY_BUSH_IDLE` are registered as
-  the same `minecraft` ids with native `SimpleParticleType` / `SoundEvent`.
-  Client particle factory, particle texture and the `.ogg` sound asset are not
-  in the decompiled source tree, so the ids exist but render / audio assets are
-  pending.
-- `PushReaction.POPPED` -> `DESTROY`; `BlockSoundSets.SWEET_BERRY_BUSH` ->
-  `SoundType.SWEET_BERRY_BUSH`.
-- `animateTick` constants (30, 13, 0.7, 10.0, 5.0, 1.0F) and the
-  `MOTION_BLOCKING_NO_LEAVES` height check are kept verbatim, expressed with
-  `Level.getHeight(Heightmap.Types, int, int)` and `getMaxLocalRawBrightness`.
-
-## Pending, not guessed
-
-- Client resources (blockstates, block models, item models, textures) and loot
-  tables are not part of the decompiled 26.4 source tree or the extracted
-  pseudocode. No model names, texture paths, drop counts or random sequences
-  are invented here; these belong to the client/data stage.
-- Language keys above come from `logic/text/en_us_added_keys.txt` verbatim.
+## 需要数据/资源补齐（当前留痕）
+- 26.4 新增声音集（`CACTUS_FLOWER`、`LEAF_LITTER`、`SHELF`、`BRITTLE_ICE` 等 `BlockSoundSet`）：1.21.1 只有 `SoundType` 常量，暂借 `SoundType.GRASS` 等；待按 26.4 `block_sound_set` 数据重建。
+- 26.4 标签 `support_override_cactus_flower`（已建 `TagKey`）、`supports_vegetation`、`supports_dry_vegetation`：1.21.1 无，需补 `data/minecraft/tags/block/*.json`。
+- `偏移类型=XYZ`（短/高枯草）：26.4 新增属性，1.21.1 无承载，未落。
+- `AmbientDesertBlockSoundsPlayer.playAmbientDryGrassSounds`：短/高枯草 `animateTick` 环境音调用点未写，待该类源码另抽后补。
+- `EnvironmentAttributes.FIREFLY_BUSH_SOUNDS`：萤火虫灌木音效的环境属性守卫 1.21.1 无承载，目前仅保留 `nextInt(30)==0` 与高度图条件，音效条件比 26.4 宽松。
+- 26.4 粒子 `firefly`、音效 `block.firefly_bush.idle` / `block.brittle_ice.crack` 已按原版 id 注册为 1.21.1 原生类型；对应贴图/音效资源文件与粒子渲染待补。
