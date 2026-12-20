@@ -7,7 +7,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import vanillabackfill.BackfillBootstrap;
 import vanillabackfill.PlatformBridge;
 import vanillabackfill.RegistrationPlan;
-import vanillabackfill.content.BackfillContent;
 
 /** Fabric adapter: onInitialize is the standard registration window. */
 public final class BackfillFabric implements ModInitializer, PlatformBridge {
@@ -29,7 +28,6 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
     @Override
     public void register(RegistrationPlan plan) {
         plan.verify();
-        BackfillContent.bootstrap();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> BackfillBootstrap.onServerStarting());
     }
 }

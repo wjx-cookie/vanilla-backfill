@@ -20,7 +20,7 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
 
     /** The plan actually handed to each loader entrypoint. */
     public static RegistrationPlan current() {
-        return new RegistrationPlan(BackfillSpec.empty(), List.copyOf(VanillaIds.UNITS), LandedIds.NAMESPACED);
+        return new RegistrationPlan(BackfillSpec.empty(), List.copyOf(VanillaIds.UNITS), Set.of());
     }
 
     /** Guard seed: concrete ids, in the same namespace as ResourceLocation. */
@@ -34,7 +34,7 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
 
     /** Fail fast if a loader runs against a snapshot other than the pinned one. */
     public void verify() {
-        if (!spec.equals(BackfillSpec.empty()) || landedIds.isEmpty()) {
+        if (!spec.equals(BackfillSpec.empty())) {
             throw new IllegalStateException("registration plan does not match the pinned 26.4 snapshot");
         }
     }

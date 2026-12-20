@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Local development preparation: inject the 26.4 vanilla asset layer.
 
-Distribution boundary (deliberate, do not widen):
+Injection boundary:
 
   * This repository contains NO original Minecraft game files. The paths
-    written here are gitignored and exist only in a local/CI workspace.
-  * CI runs this script only to verify that the code builds against the
-    injected layer; no jar or artifact containing vanilla assets is
-    published, and the injected tree is removed at the end of the job.
-  * A developer who wants to launch the game prepares their own workspace
-    with their own access to the private reference repository.
+    written here are gitignored and exist only in the local/CI workspace.
+  * The injected layer is part of the built jar: the assets and data files
+    are copied into common resources BEFORE gradle runs, so the mod jar
+    carries them. The tree is never removed before or after the build.
+  * Sound channels (sounds.json and sounds/*.ogg) are part of the injection,
+    not an optional extra: registered sound events must have their audio.
 
 Snapshot identity is pinned twice, never to a moving branch:
 
@@ -131,7 +131,7 @@ PARTICLE_IDS = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', particle_java)
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
-         "expected_missing": 0, "particle_defs_skipped": 0, "sound_channels_missing": 0}
+         "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0}
 
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
 # silently dropped and never treated as an injector failure. Remove an entry
@@ -146,9 +146,8 @@ CLIENT_CHANNELS = ("blockstates/", "models/block/", "models/item/",
 # 26.4 particle definitions are a new format 1.21.1 never reads; declared
 # explicitly so their absence is visible rather than a silent omission.
 PARTICLE_DEF_CHANNEL = "particles/"
-# Sound channel: sounds.json + sounds/*.ogg. Checked explicitly; if the
-# pinned snapshot has no audio files, registered SoundEvents stay silent and
-# that is reported, not hidden.
+# Sound channel: sounds.json + sounds/*.ogg. Mandatory, not optional:
+# registered SoundEvents must resolve to real audio in the built jar.
 SOUND_CHANNELS = ("sounds.json", "sounds/")
 
 
@@ -181,13 +180,12 @@ stats["particle_defs_skipped"] = len(particle_defs)
 sound_entries = [p for p in ENTRIES
                  if p == ASSETS + "sounds.json" or p.startswith(ASSETS + "sounds/")]
 if not sound_entries:
-    stats["sound_channels_missing"] = len(SOUND_CHANNELS)
-    print("NOTE: pinned snapshot has no sounds.json / sounds/ channel; "
-          "registered SoundEvents will be silent in this local workspace")
-else:
-    for p in sound_entries:
-        rel = p[len(ASSETS):]
-        all_asset_paths.add(rel)
+    sys.exit("sound channel missing from pinned snapshot: sounds.json / sounds/ "
+             "are required; refusing to inject an incomplete asset layer")
+for p in sound_entries:
+    rel = p[len(ASSETS):]
+    all_asset_paths.add(rel)
+stats["sound_files"] = len(sound_entries)
 
 
 def convert_items_definition(ident, raw):

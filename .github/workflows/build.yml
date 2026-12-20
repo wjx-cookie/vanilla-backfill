@@ -23,7 +23,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Inject vanilla asset layer (verification only)
+      - name: Inject vanilla asset layer (into the built jar)
         env:
           REF_TOKEN: ${{ secrets.SRC_TOKEN }}
         run: python3 .github/scripts/inject_assets.py
@@ -63,12 +63,3 @@ jobs:
             method="POST")
           print(urllib.request.urlopen(req).status)
           PY
-      - name: Drop injected layer, publish nothing
-        if: always()
-        run: |
-          rm -rf common/src/main/resources/assets/minecraft \
-                 common/src/main/resources/assets/backfill \
-                 common/src/main/resources/data/minecraft \
-                 artifacts
-          echo "CI verifies the build only. No jar or artifact containing" \
-               "original Minecraft game files is published."

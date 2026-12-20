@@ -4,11 +4,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import vanillabackfill.BackfillBootstrap;
-import vanillabackfill.content.BackfillBlockItems;
-import vanillabackfill.content.BackfillBlocks;
-import vanillabackfill.content.BackfillParticleTypes;
-import vanillabackfill.content.BackfillSounds;
-import net.minecraft.core.registries.Registries;
 
 /**
  * NeoForge adapter. Registration happens on RegisterEvent (one event per
@@ -24,15 +19,7 @@ public final class BackfillNeoForge {
     }
 
     private void onRegister(RegisterEvent event) {
-        var key = event.getRegistryKey();
-        if (key == Registries.PARTICLE_TYPE) {
-            BackfillParticleTypes.bootstrap();
-        } else if (key == Registries.SOUND_EVENT) {
-            BackfillSounds.bootstrap();
-        } else if (key == Registries.BLOCK) {
-            BackfillBlocks.bootstrap();
-        } else if (key == Registries.ITEM) {
-            BackfillBlockItems.bootstrap();
-        }
+        // Content cards land their registrations here, per built-in registry.
+        // Empty until the first content group is implemented.
     }
 }
