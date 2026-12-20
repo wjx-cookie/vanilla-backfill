@@ -4,6 +4,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import vanillabackfill.BackfillBootstrap;
+import vanillabackfill.content.PaleGarden;
 
 /**
  * NeoForge adapter. Registration happens on RegisterEvent (one event per
@@ -19,7 +20,8 @@ public final class BackfillNeoForge {
     }
 
     private void onRegister(RegisterEvent event) {
-        // Content cards land their registrations here, per built-in registry.
-        // Empty until the first content group is implemented.
+        // RegisterEvent fires once per built-in registry; land the group's
+        // registrations in the matching window, never in the mod constructor.
+        PaleGarden.register();
     }
 }

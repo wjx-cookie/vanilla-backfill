@@ -28,6 +28,7 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
     @Override
     public void register(RegistrationPlan plan) {
         plan.verify();
+        vanillabackfill.content.PaleGarden.register();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> BackfillBootstrap.onServerStarting());
     }
 }
