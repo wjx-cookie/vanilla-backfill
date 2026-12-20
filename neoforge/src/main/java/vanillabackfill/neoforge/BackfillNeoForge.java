@@ -26,6 +26,8 @@ public final class BackfillNeoForge {
                 vanillabackfill.content.palegarden.CreakingMob.createAttributes().build());
         event.put(vanillabackfill.content.ghasts.GhastsEntityTypes.HAPPY_GHAST,
                 vanillabackfill.content.ghasts.HappyGhast.createAttributes().build());
+        event.put(vanillabackfill.content.copper.CopperEntityTypes.COPPER_GOLEM,
+                vanillabackfill.content.copper.CopperGolem.createAttributes().build());
     }
 
     private void onRegister(RegisterEvent event) {
@@ -46,6 +48,7 @@ public final class BackfillNeoForge {
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ENTITY_TYPE) {
             vanillabackfill.content.ghasts.GhastsEntityTypes.register();
+            vanillabackfill.content.CopperAge.registerEntityTypeIds();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
             vanillabackfill.content.Vegetation.registerFeatures();

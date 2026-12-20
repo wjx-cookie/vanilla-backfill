@@ -11,6 +11,7 @@ import net.minecraft.world.item.HoeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.SwordItem;
 
 /** Cards copper_nugget / copper_tools / copper_armor / copper_horse_armor.
@@ -56,6 +57,16 @@ public final class CopperItems {
 
         put("copper_horse_armor", new AnimalArmorItem(CopperArmorMaterial.COPPER,
                 AnimalArmorItem.BodyType.EQUESTRIAN, false, new Item.Properties().stacksTo(1)));
+
+        // Card copper_golem: 26.4 Items.java:2197 registerSpawnEgg has no
+        // Java colour constants (the 26.4 item model is generated with an
+        // injected layer0 texture). 1.21.1's SpawnEggItem requires two int
+        // colours for its BY_ID/tint helpers; the injected generated model
+        // does not read them, so copper-ish placeholders carry no observable
+        // difference (known_diffs).
+        CopperEntityTypes.register();
+        put("copper_golem_spawn_egg", new SpawnEggItem(CopperEntityTypes.COPPER_GOLEM,
+                0xB87333, 0x4A2E14, new Item.Properties()));
         registered = true;
     }
 

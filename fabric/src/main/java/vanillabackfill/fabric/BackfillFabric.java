@@ -40,6 +40,9 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
         FabricDefaultAttributeRegistry.register(
                 vanillabackfill.content.ghasts.GhastsEntityTypes.HAPPY_GHAST,
                 vanillabackfill.content.ghasts.HappyGhast.createAttributes());
+        FabricDefaultAttributeRegistry.register(
+                vanillabackfill.content.copper.CopperEntityTypes.COPPER_GOLEM,
+                vanillabackfill.content.copper.CopperGolem.createAttributes());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> BackfillBootstrap.onServerStarting());
     }
 }

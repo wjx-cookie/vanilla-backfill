@@ -587,6 +587,18 @@ for ident in IDS:
     write("data/minecraft/" + rel, cv)
     stats["loot"] += 1
 
+# Card copper_golem: the entity loot table is read by 1.21.1 from
+# data/minecraft/loot_table/entities/copper_golem.json via the entity type's
+# loot table key, so lower the 26.4 original with the same converter.
+COPPER_GOLEM_ENTITY_LOOT = "loot_table/entities/copper_golem.json"
+if data_exists(COPPER_GOLEM_ENTITY_LOOT):
+    cv = convert_loot(read_data(COPPER_GOLEM_ENTITY_LOOT))
+    if cv is None:
+        unsupported.append("loot conversion failed: " + COPPER_GOLEM_ENTITY_LOOT)
+    else:
+        write("data/minecraft/" + COPPER_GOLEM_ENTITY_LOOT, cv)
+        stats["loot"] += 1
+
 
 # ---- 4. mod-owned tags (26.4 originals, 1.21.1-safe ids only) -------------
 # No private 1.21.1 tree is consulted. A tag ref that 26.4 defines is
@@ -784,6 +796,7 @@ COPPER_VERBATIM_TAGS = (
     "tags/item/copper_chests.json",
     "tags/block/copper_golem_statues.json",
     "tags/item/copper_golem_statues.json",
+    "tags/item/shearable_from_copper_golem.json",
 )
 for rel in COPPER_VERBATIM_TAGS:
     if not data_exists(rel):

@@ -333,7 +333,8 @@ def lang_entries(lang, ids, extra_keys):
         keys.add("block.minecraft." + i)
         keys.add("item.minecraft." + i)
     for k in lang:
-        if any(x in k for x in ("pale_oak", "eyeblossom", "creaking", "resin", "pale_moss", "pale_garden")):
+        if any(x in k for x in ("pale_oak", "eyeblossom", "creaking", "resin", "pale_moss",
+                                "pale_garden", "copper_golem")):
             keys.add(k)
     return {k: lang[k] for k in sorted(keys) if k in lang}
 

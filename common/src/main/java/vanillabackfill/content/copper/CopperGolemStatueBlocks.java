@@ -241,17 +241,31 @@ public final class CopperGolemStatueBlocks {
         @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
         @Override public boolean isWaxed() { return false; }
 
-        /** 26.4 WeatheringCopperGolemStatueBlock.useItemOn lets honeycomb
-         *  through (so HoneycombWaxMixin's getWaxed chain can wax the
-         *  statue); without this the pose change would swallow it. The
-         *  axe + UNAFFECTED -> spawn a CopperGolem branch belongs to step 4
-         *  and is an explicit gap. */
+        /** 26.4 WeatheringCopperGolemStatueBlock.useItemOn, exact branches:
+         *  honeycomb -> PASS (HoneycombWaxMixin waxes it), otherwise pose;
+         *  axe + UNAFFECTED + statue entity -> spawn a CopperGolem, damage
+         *  the tool, remove the block; otherwise PASS. 1.21.1 uses
+         *  ItemInteractionResult and MobSpawnType-free direct construction. */
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level,
                                                  BlockPos pos, Player player, InteractionHand hand,
                                                  BlockHitResult hit) {
             if (stack.is(net.minecraft.world.item.Items.HONEYCOMB)) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (stack.is(ItemTags.AXES) && this.getAge()
+                    == net.minecraft.world.level.block.WeatheringCopper.WeatherState.UNAFFECTED
+                    && level.getBlockEntity(pos) instanceof CopperGolemStatueEntity statue
+                    && !level.isClientSide) {
+                CopperGolem golem = statue.removeStatue(state);
+                stack.hurtAndBreak(1, player, hand == InteractionHand.MAIN_HAND
+                        ? net.minecraft.world.entity.EquipmentSlot.MAINHAND
+                        : net.minecraft.world.entity.EquipmentSlot.OFFHAND);
+                if (golem != null) {
+                    level.addFreshEntity(golem);
+                    level.removeBlock(pos, false);
+                    return ItemInteractionResult.SUCCESS;
+                }
             }
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
@@ -285,6 +299,24 @@ public final class CopperGolemStatueBlocks {
         public void setCustomName(net.minecraft.network.chat.Component name) {
             this.customName = name;
             this.setChanged();
+        }
+
+        /** 26.4 CopperGolemStatueBlockEntity.removeStatue(state): create a
+         *  CopperGolem, carry the custom name, position it from FACING and
+         *  play the spawn sound. 1.21.1 has no EntitySpawnReason /
+         *  EntityType.create(ServerLevel, reason), so the entity is
+         *  constructed directly and spawned by the caller. */
+        public CopperGolem removeStatue(BlockState state) {
+            if (this.level == null) return null;
+            CopperGolem golem = new CopperGolem(CopperEntityTypes.COPPER_GOLEM, this.level);
+            if (this.customName != null) golem.setCustomName(this.customName);
+            BlockPos pos = this.getBlockPos();
+            float yRot = state.getValue(CopperGolemStatueBlock.FACING).toYRot();
+            golem.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, yRot, 0.0F);
+            golem.setYHeadRot(yRot);
+            golem.setYBodyRot(yRot);
+            golem.spawn(net.minecraft.world.level.block.WeatheringCopper.WeatherState.UNAFFECTED);
+            return golem;
         }
 
         @Override

@@ -55,6 +55,8 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:copper_helmet", "minecraft:copper_chestplate",
                         "minecraft:copper_leggings", "minecraft:copper_boots",
                         "minecraft:copper_horse_armor",
+                        // card copper_golem: 1 entity type + 1 spawn egg item
+                        "minecraft:copper_golem", "minecraft:copper_golem_spawn_egg",
                         // copper age block sets (weathering_copper_blocks)
                         "minecraft:copper_bars", "minecraft:exposed_copper_bars", "minecraft:weathered_copper_bars", "minecraft:oxidized_copper_bars",
                         "minecraft:waxed_copper_bars", "minecraft:waxed_exposed_copper_bars", "minecraft:waxed_weathered_copper_bars", "minecraft:waxed_oxidized_copper_bars",

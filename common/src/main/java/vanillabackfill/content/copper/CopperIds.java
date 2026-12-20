@@ -9,9 +9,10 @@ import java.util.Set;
  *
  *  Landed so far: step 1 weathering_copper_blocks (24 block ids),
  *  step 2 copper_chest (8 block ids + 6 hinge sounds),
- *  step 3 copper_golem_statue (8 block ids + 1 pose sound), and step 5
+ *  step 3 copper_golem_statue (8 block ids + 1 pose sound),
+ *  step 4 copper_golem (spawn egg + 19-1 entity sounds), and step 5
  *  items (copper_nugget / copper_tools / copper_armor / copper_horse_armor).
- *  Step 4 (copper_golem, shelf) is not declared until its card lands. */
+ *  The shelf card is not declared until it lands. */
 public final class CopperIds {
     private CopperIds() {}
 
@@ -47,7 +48,9 @@ public final class CopperIds {
             "copper_nugget",
             "copper_sword", "copper_shovel", "copper_pickaxe", "copper_axe", "copper_hoe",
             "copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots",
-            "copper_horse_armor"
+            "copper_horse_armor",
+            // card copper_golem: 26.4 Items.java:2197 registerSpawnEgg
+            "copper_golem_spawn_egg"
         ));
     }
 
@@ -62,7 +65,18 @@ public final class CopperIds {
             "block.copper_chest_weathered.open", "block.copper_chest_weathered.close",
             "block.copper_chest_oxidized.open", "block.copper_chest_oxidized.close",
             // CopperGolemStatueBlock.updatePose (SoundEvents.java:318)
-            "entity.copper_golem_become_statue"
+            "entity.copper_golem_become_statue",
+            // card copper_golem: SoundEvents.java:302-320 (18 more ids)
+            "entity.copper_golem.step", "entity.copper_golem.hurt", "entity.copper_golem.death",
+            "entity.copper_golem_weathered.step", "entity.copper_golem_weathered.hurt",
+            "entity.copper_golem_weathered.death",
+            "entity.copper_golem_oxidized.step", "entity.copper_golem_oxidized.hurt",
+            "entity.copper_golem_oxidized.death",
+            "entity.copper_golem.spin", "entity.copper_golem_weathered.spin",
+            "entity.copper_golem_oxidized.spin",
+            "entity.copper_golem.no_item_get", "entity.copper_golem.no_item_no_get",
+            "entity.copper_golem.item_drop", "entity.copper_golem.item_no_drop",
+            "entity.copper_golem.spawn", "entity.copper_golem.shear"
         ));
     }
 }

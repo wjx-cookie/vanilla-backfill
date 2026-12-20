@@ -15,6 +15,7 @@ public final class CopperAge {
         registerSounds();
         registerBlocks();
         registerEntityTypes();
+        registerEntityTypeIds();
         registerItems();
     }
 
@@ -25,6 +26,11 @@ public final class CopperAge {
     /** The BLOCK registry window. */
     public static void registerBlocks() {
         vanillabackfill.content.copper.CopperBlocks.register();
+    }
+
+    /** The ENTITY_TYPE window; the spawn egg needs the copper golem type. */
+    public static void registerEntityTypeIds() {
+        vanillabackfill.content.copper.CopperEntityTypes.register();
     }
 
     /** The BLOCK_ENTITY_TYPE window; needs the copper-chest blocks. */
