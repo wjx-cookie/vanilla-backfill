@@ -1677,3 +1677,87 @@ loot 95、tags 27、converted_data 158。
 group blockIds() 口径：86 个。163 guard ids / 51 declared item ids /
 13 shelf ids 全部 0 missing；风化 40/40 零漂移；124 个精确音效事件；
 584 逐字节或结构一致、454 显式降维、0 mismatches。
+
+# 26.4 冰系批：6 单元落地（如实边界）
+
+## 清点口径更新
+上一轮剩 **54 个完全未动**的单元；本轮把
+`brittle_ice`、`ice_crystal`、`packed_ice_bricks`、`snow_bricks`、
+`calcite_set`、`chiseled_soulshale` 6 个推进，剩 **48 个完全未动**。
+其中前 2 个是方块行为层，后 4 个是注册与资产/数据层。
+
+## brittle_ice（行为层）
+- 26.4 `BrittleIceBlock extends CrackingIceBlock`；1.21.1 无该基类，
+  其四个方法（`propagateMelting` 六方向邻居、`slightlyMelt` AGE_3、
+  `createBlockStateDefinition`、抽象 hook）逐条在
+  `BrittleIceBlock extends IceBlock` 上原生实现：24 刻延迟、
+  age 0 时 `levelEvent(2014, getId(state))`、精确 `block.brittle_ice.crack`
+  音效、`BLOCK_CHANGE` game event、`melt` 用 `destroyBlock(pos,false)`、
+  出生点保护 / `RULE_MOBGRIEFING` / living 实体门槛。数值零改动。
+- **一个诚实边界**：26.4 `CrackingIceBlock` 自身没有 `tick()` 方法体，
+  伪代码也没抽它；1.21.1 的 `BlockBehaviour.tick` 是原生调度刻承载点，
+  本轮按 `slightlyMelt`→`propagateMelting` 链实现，属等价承载，不是
+  "逐方法伪代码已核"的口径。
+- 26.4 `PushReaction.POPPED` 在 1.21.1 枚举里不存在，借 `DESTROY`；
+  `BlockSoundSets.BRITTLE_ICE` 借 `SoundType.GLASS`；两者留痕。
+- `does_not_break_brittle_ice` 标签含未落地的 `minecraft:frostbite`，
+  注入时显式降到 `["minecraft:stray"]`（verify 将该目录列为显式
+  降维通道），不注入 unbound 引用；待 frostbite 落地补全。
+
+## ice_crystal（行为层）
+- 26.4 `AbstractCrystalClusterBlock` + `IceCrystalBlock` +
+  `AmbientIceCrystalBlockSoundsPlayer` 三份伪代码逐条承载：
+  WATERLOGGED / FACING 六方向、`canSurvive` 面坚固判定、6 参
+  `updateShape` 降级（26.4 是 8 参 + ScheduledTickAccess）、放置态、
+  旋转/镜像/流体态、`lightLevel(4)`、1/250 概率且下方属于
+  `triggers_ambient_ice_crystal_sounds` 时播 `block.ice_crystal.ambient`
+  （音量/音调 1.0、非强制）。
+- `Shapes.rotateAll(Block.boxZ(10.0, 9.0, 16.0))` 的基准方向经
+  26.4 `Shapes.java:424-449` 核实为 NORTH；1.21.1 无 `rotateAll`/`boxZ`，
+  六个盒按 (16-10)/2=3、高 7 代数展开，与 1.21.1 原生
+  `AmethystClusterBlock(7, 3)` 的形状公式逐值相同。
+- `BlockSoundSets.ICE_CRYSTAL` 借 `SoundType.AMETHYST_CLUSTER`、
+  POPPED 借 DESTROY，留痕。
+
+## 四个建筑组（注册与资产/数据层）
+- `packed_ice_bricks`（5）、`snow_bricks`（4）、`calcite_set`（12 新
+  id）、`chiseled_soulshale`（1）共 24 个方块，双端 BLOCK/ITEM 窗口注册，
+  全是 1.21.1 原生 `Block` / `SlabBlock` / `NativeBlocks.Stairs` /
+  `WallBlock` / `RotatedPillarBlock`；mapColor、instrument、friction、
+  strength、lightLevel、noOcclusion、isValidSpawn(polar_bear)、
+  isRedstoneConductor(never) 逐值照 26.4 `Blocks.java` 还原。
+- **SPEC 边界**：`minecraft:calcite` 本体 1.21.1 已有，不重注册、
+  不覆盖它的 blockstates/模型，方解石组的 12 个新 id 以
+  `ofFullCopy(1.21.1 calcite)` / `ofLegacyCopy` 起步。26.4 对 CALCITE
+  本体的 sound set 改动因此未复现。
+- `SoundType.CALCITE` 是 1.21.1 原生同名声音集（精确）；其余
+  26.4 `BlockSoundSets.*` 借 `GLASS` / `SNOW` / `STONE`，逐条留痕。
+- 注入层：blockstates / 模型 / 贴图 / items 定义（23 个降维成
+  1.21.1 `models/item/` 父模型）、24 个战利品表（26.4 条件降维）、
+  52 配方 + 52 配方书进度、`triggers_ambient_ice_crystal_sounds`
+  标签、24 个 lang 键。配方引用的 id 全数核过，均为 1.21.1 已有或
+  本批已落地，无 unbound。
+
+## 显式缺口
+- `icicle` 卡**完全未动**：26.4 `SpeleothemBlock`（22K 源码）、
+  `SpeleothemThickness`、`EnvironmentAttributes.WATER_EVAPORATES`、
+  `Fallable`、`ATTACHED`、`MELTS_ICICLE_ABOVE` 在 1.21.1 无承载；
+  其 blockstates/模型/贴图/配方/世界生成通道也一并未注入。
+- 26.4 `block_sound_set/*.json`、`villager_trade/wandering_trader/*`、
+  `worldgen/feature|placed_feature` 中冰系条目、26.4 `SpeleothemBlock`
+  相关的 `large_icicle_replaceable` 标签均未注入：1.21.1 不读这些
+  通道，或依赖未落地逻辑，不写死数据冒充完成。
+- 26.4 的 `POPPED` 推反应、精确方块声音集、冰晶环境音的空间触发
+  条件之外的 26.4 环境音体系均属显式近似。
+- 新增 2 个精确音效门禁事件（`block.brittle_ice.crack`、
+  `block.ice_crystal.ambient`）；CI 的 fetch_assets 剪裁到它们并做
+  equality 硬门禁，本地是 AUDIO GAP 允许态，未用相似音替代。
+- 游戏内快照差分、专用服务器对拍仍未跑；编译绿不是完成信号。
+
+## 验收数值（冰系批后）
+注入器 IDS 口径 122 个落地方块 id（98 + 24 冰系）；verify 的
+group blockIds() 口径 110 个。187 guard ids、51 declared item ids、
+13 shelf ids 全部 0 missing；风化 40/40 零漂移；126 个精确音效事件；
+682 逐字节或结构一致、608 显式降维、0 mismatches。
+注入器 stats：assets 882、models_item_converted 85、lang 225、
+loot 119、tags 29、converted_data 262。

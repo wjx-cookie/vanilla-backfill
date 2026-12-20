@@ -37,6 +37,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java",
     "common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
     "common/src/main/java/vanillabackfill/content/mayhem/MayhemIds.java",
+    "common/src/main/java/vanillabackfill/content/frost/FrostIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
@@ -52,6 +53,7 @@ CONVERTED_PREFIXES = (
     "data/minecraft/advancement/",
     "data/minecraft/worldgen/",
     "data/minecraft/tags/banner_pattern/",
+    "data/minecraft/tags/entity_type/",
     # injected with 1.21.1-absent biome values filtered out, then re-dumped
     "data/minecraft/tags/block/",
     "data/minecraft/tags/worldgen/biome/",

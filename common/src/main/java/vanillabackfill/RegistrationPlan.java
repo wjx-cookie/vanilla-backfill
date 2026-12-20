@@ -79,6 +79,23 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:oak_shelf", "minecraft:poplar_shelf",
                         "minecraft:spruce_shelf", "minecraft:warped_shelf",
                         "minecraft:shelf",
+                        // 26.4 ice batch: 24 new block ids (1.21.1's own
+                        // minecraft:calcite is borrowed, not re-registered)
+                        "minecraft:brittle_ice", "minecraft:ice_crystal",
+                        "minecraft:packed_ice_bricks", "minecraft:packed_ice_brick_slab",
+                        "minecraft:packed_ice_brick_stairs", "minecraft:packed_ice_brick_wall",
+                        "minecraft:chiseled_packed_ice",
+                        "minecraft:snow_bricks", "minecraft:snow_brick_slab",
+                        "minecraft:snow_brick_stairs", "minecraft:snow_brick_wall",
+                        "minecraft:chiseled_soulshale",
+                        "minecraft:calcite_pillar", "minecraft:calcite_slab",
+                        "minecraft:calcite_stairs", "minecraft:calcite_wall",
+                        "minecraft:polished_calcite", "minecraft:polished_calcite_slab",
+                        "minecraft:polished_calcite_stairs", "minecraft:polished_calcite_wall",
+                        "minecraft:polished_calcite_bricks",
+                        "minecraft:polished_calcite_brick_slab",
+                        "minecraft:polished_calcite_brick_stairs",
+                        "minecraft:polished_calcite_brick_wall",
                         // 1.21.11 batch: 7 spear tiers, 5 nautilus armours,
                         // netherite horse armour (item-identity layer only)
                         "minecraft:wooden_spear", "minecraft:stone_spear",

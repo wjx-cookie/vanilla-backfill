@@ -161,7 +161,8 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java"))
              | set(group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
-                            "shelfBlockIds")))
+                            "shelfBlockIds"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
@@ -886,6 +887,47 @@ for rel in ("damage_type/spear.json",):
         sys.exit("26.4 data missing: " + rel)
     write("data/minecraft/" + rel, read_data(rel))
     stats["converted_data"] += 1
+
+# ---- 5f. 26.4 ice batch: building-set recipes and tags --------------------
+# 52 recipes + 52 recipe-book advancements for the 24 landed ice/building
+# blocks. Selected by the landed ids in the filename, so no unlanded card's
+# recipe (e.g. icicle or 26.4-only sets) is ever pulled in.
+FROST_IDS = group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java")
+FROST_RECIPE_NAMES = sorted(
+    p[len(DATA + "recipe/"):-5] for p in ENTRIES
+    if p.startswith(DATA + "recipe/") and p.endswith(".json")
+    and any(i in p.split("/")[-1][:-5] for i in FROST_IDS))
+for name in FROST_RECIPE_NAMES:
+    rel = "recipe/" + name + ".json"
+    write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+    stats["converted_data"] += 1
+    adv = "advancement/recipes/" + name + ".json"
+    # The recipe-book unlock advancements are not all in one folder; find
+    # the exact file 26.4 ships for this recipe name.
+    matches = [p for p in ENTRIES if p.startswith(DATA + "advancement/recipes/")
+               and p.endswith("/" + name + ".json")]
+    if not matches:
+        sys.exit("26.4 recipe-book advancement missing for " + name)
+    for p in matches:
+        rel = p[len(DATA):]
+        write("data/minecraft/" + rel, pale_garden_convert.convert_advancement(read_data(rel)))
+        stats["converted_data"] += 1
+# 26.4 ambient-sound tag: values are 1.21.1-native (packed_ice), written
+# verbatim. IceCrystalBlock's TagKey reads it.
+for rel in ("tags/block/triggers_ambient_ice_crystal_sounds.json",):
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+# 26.4 does_not_break_brittle_ice carries minecraft:frostbite, an entity
+# that has not landed. Lower the tag to 1.21.1-safe ids instead of injecting
+# an unbound reference; documented in known_diffs.md.
+dnb = "tags/entity_type/does_not_break_brittle_ice.json"
+if data_exists(dnb):
+    d = json.loads(read_data(dnb))
+    d["values"] = [v for v in d.get("values", []) if v != "minecraft:frostbite"]
+    write("data/minecraft/" + dnb, json.dumps(d, indent=2, ensure_ascii=False))
+    stats["tags"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

@@ -40,6 +40,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.vegetation.VegetationSounds.register();
             vanillabackfill.content.ghasts.GhastsSounds.register();
             vanillabackfill.content.CopperAge.registerSounds();
+            vanillabackfill.content.Frost.registerSounds();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ARMOR_MATERIAL) {
             // CopperArmorMaterial.touch() is idempotent; whichever window
@@ -58,6 +59,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.vegetation.TestBlocks.registerBlocks();
             vanillabackfill.content.Ghasts.registerBlocks();
             vanillabackfill.content.CopperAge.registerBlocks();
+            vanillabackfill.content.Frost.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
@@ -68,6 +70,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Ghasts.registerItems();
             vanillabackfill.content.CopperAge.registerItems();
             vanillabackfill.content.Mayhem.registerItems();
+            vanillabackfill.content.Frost.registerItems();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
