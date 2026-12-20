@@ -17,9 +17,9 @@ import org.slf4j.Logger;
  * equivalents putString/getString + putBoolean/getBoolean preserve the same
  * keys and defaults (mode fallback FAIL, message "", powered false).
  *
- * One 26.4-only line is NOT reproduced: trigger() calls
- * level.getBlockTicks().willTickThisTick(pos, block), which 1.21.1's
- * LevelTicks does not expose. Documented in known_diffs.md.
+ * All 26.4 lines are reproduced, including
+ * level.getBlockTicks().willTickThisTick(pos, block) (1.21.1's
+ * LevelTickAccess has the same method).
  */
 public class TestBlockEntity extends BlockEntity {
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -97,6 +97,10 @@ public class TestBlockEntity extends BlockEntity {
             this.setPowered(true);
             BlockPos pos = this.getBlockPos();
             this.level.updateNeighborsAt(pos, this.getBlockType());
+            // 1.21.1 LevelTickAccess.willTickThisTick exists (net/minecraft/world/ticks/
+            // LevelTickAccess.java:6); verified, so this 26.4 line is exact,
+            // not an approximation.
+            this.level.getBlockTicks().willTickThisTick(pos, this.getBlockType());
             this.log();
         } else {
             if (this.mode == TestBlockMode.LOG) this.log();

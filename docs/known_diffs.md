@@ -844,8 +844,10 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
   **不写假状态机**；"管理员右键打开/配置测试实例界面"的
   卡期望未实现。
 - 26.4 `trigger()` 里的
-  `level.getBlockTicks().willTickThisTick(pos, block)` 在 1.21.1
-  无对应方法，未复现；其余 reset/trigger 分支完整。
+  `level.getBlockTicks().willTickThisTick(pos, block)` 经复查
+  **1.21.1 原生存在**（`LevelTickAccess.java:6`），已精确复现；
+  先前留痕写"无对应方法、未复现"是误判，在此更正。
+  reset/trigger 其余分支完整。
 - `TestBlockMode` 的 displayName/detailedMessage Component
   只服务 26.4 测试框架 GUI，未落地。
 - 未跑 FACING 类全组合差分、服务端对拍与游戏内验证；
