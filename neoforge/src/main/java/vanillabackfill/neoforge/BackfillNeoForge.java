@@ -32,9 +32,13 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE) {
             vanillabackfill.content.StorageBasics.registerComponents();
         }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK) {
+            vanillabackfill.content.Vegetation.registerBlocks();
+        }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
             vanillabackfill.content.StorageBasics.registerItems();
+            vanillabackfill.content.Vegetation.registerItems();
         }
         vanillabackfill.content.StorageBasics.registerTypes();
     }

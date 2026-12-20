@@ -119,20 +119,24 @@ def landed_ids(rel):
         return []
     return sorted(set(re.findall(r'register\("([a-z0-9_]+)"', f.read_text(encoding="utf-8"))))
 
-def pale_garden_ids(rel):
-    """Block ids declared by PaleGardenIds.blockIds(), the group's id list."""
+def group_block_ids(rel):
+    """Block ids declared by a group's Ids.blockIds() list."""
     f = ROOT / rel
     if not f.exists():
         return []
     text = f.read_text(encoding="utf-8")
     start = text.find("public static Set<String> blockIds()")
-    end = text.find("public static Set<String> itemIds()", start)
-    if start < 0 or end < 0:
+    if start < 0:
         return []
+    end = text.find("public static Set<String> itemIds()", start)
+    if end < 0:
+        end = len(text)
     return sorted(set(re.findall(r'"([a-z0-9_]+)"', text[start:end])))
 
+
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
-             | set(pale_garden_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java")))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java")))
 PARTICLE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java")
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS)

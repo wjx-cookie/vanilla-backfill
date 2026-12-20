@@ -338,3 +338,53 @@ trim_material 的 `item_model_index`/ingredient 为 1.21.1 必填字段；
 - 26.4 SalmonRenderer 按 `getSalmonScale()` 渲染；1.21.1 客户端模型仍按
   `model.young` 缩放，幼年/成年尺寸差异由实体尺寸同步数据驱动，模型表现
   差异归入 `baby_aquatic_mobs` 的显式缺口。
+
+---
+
+# 植被与地表组 · bush 卡源码核实与留痕
+
+## 已核实、与伪代码一致
+逐行对 26.4 `BushBlock.java`（48 行）、`VegetationBlock.java`（54 行）、
+`BonemealableBlock.java`（55 行）与 1.21.1 `BushBlock.java`（50 行）、
+`BonemealableBlock.java`（32 行）：
+- `DEFAULT_SHAPE_HEIGHT=13`、构造两重载、`getShape` 返回自身形状一致。
+- `isValidBonemealTarget` → `hasSpreadableNeighbourPos`；
+  `isBonemealSuccess` 恒真；`performBonemeal` 洗牌后首命中
+  `setBlockAndUpdate(邻位, 自身默认态)` 一致。
+- 26.4 `BonemealableBlock.getSpreadableNeighbourPos`：**水平四方向**、
+  `isEmptyBlock(邻位) && blockToPlace.canSurvive(level, 邻位)`、首命中即返回；
+  `hasSpreadableNeighbourPos` 用未洗牌 `Plane.HORIZONTAL`，
+  `findSpreadableNeighbourPos` 用 `Plane.HORIZONTAL.shuffledCopy(level.getRandom())`。
+  实现按此逐行，未用「3×3×3 随机试探」之类发明语义。
+- 26.4 `VegetationBlock.mayPlaceOn` 用 `BlockTags.SUPPORTS_VEGETATION`；
+  1.21.1 `BushBlock.mayPlaceOn` 用 DIRT/FARMLAND。按组卡边界只覆写
+  `mayPlaceOn` 用自建同名标签，其余 `canSurvive` / `updateShape` /
+  `propagatesSkylightDown` / `isPathfindable` 直接借 1.21.1 原生实现。
+- 26.4 bush 注册属性（`Blocks.txt [5]`）：PLANT / 可替换 / 无碰撞 / 瞬破 /
+  GRASS / 岩浆点燃 / `POPPED`（→1.21.1 `DESTROY`），`Bush.create()` 逐项落。
+
+## 旧方法等价承载（无还原度损失）
+- `Block.column(16.0, 0.0, 13)` → 26.4 源码展开为
+  `box(8-halfX, 0, 8-halfZ, 8+halfX, 13, 8+halfZ)`，halfX=halfZ=8，
+  即 `Shapes.box(0,0,0,16,13,16)`，代数等价。
+- 1.21.1 `BonemealableBlock` 三个方法没有 `BonemealSource` 参数，
+  `BonemealableBlock.Type`/`getParticlePos` 体系两版一致；方法体按原生签名落。
+- `Plane.HORIZONTAL.shuffledCopy(RandomSource)`、`LevelReader.isEmptyBlock`、
+  `BlockState.canSurvive`、`ServerLevel.setBlockAndUpdate` 全为 1.21.1 原生。
+
+## 已修的实现错误（核实后纠正，不是伪代码错）
+- 初稿给 Bush 覆写 `getType()` 返回 `NEIGHBOR_SPREADER`；26.4 BushBlock
+  全文 48 行**没有**该覆写，默认 `GROWER`、`getParticlePos` 取方块自身位置。
+  已删除该发明，按源码保持默认。
+
+## 显式缺口
+- 26.4 `worldgen/feature/bush.json`（配置地物）与
+  `worldgen/placed_feature` 对应项未挂载：bush 卡查证索引只指向
+  `BushBlock.txt`，期望快照只覆盖骨粉扩散与支撑移除，按「贴卡实现」不
+  额外扩卡；倒木地物属组内第 4 批 `fallen_trees`。自然生成不含灌木地物，
+  骨粉扩散与放置路径不受影响。
+- bush 的资产/数据通道由注入器按 `VegetationIds.blockIds()` 自动选取：
+  blockstates、models/block、models/item、textures/block、items→models/item、
+  loot_table/blocks（26.4→1.21.1 语法）、lang 增量、4 个自建支撑标签。
+- 差分验收（7 条属性轴同输入序列）、FACING×AMOUNT 形状组合、服务端对拍
+  未执行；编译绿只是弱判据。
