@@ -85,8 +85,9 @@ public final class PaleMossBlocks {
         public static final MapCodec<HangingMoss> CODEC = simpleCodec(HangingMoss::new);
         private static final VoxelShape SHAPE_BASE = Shapes.box(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
         private static final VoxelShape SHAPE_TIP = Shapes.box(0.0625, 0.125, 0.0625, 0.9375, 1.0, 0.9375);
+        /** 26.4 BlockStateProperties.TIP ("tip"); 1.21.1 lacks it. */
         public static final net.minecraft.world.level.block.state.properties.BooleanProperty TIP =
-                net.minecraft.world.level.block.state.properties.BlockStateProperties.TIP;
+                net.minecraft.world.level.block.state.properties.BooleanProperty.create("tip");
 
         public HangingMoss(BlockBehaviour.Properties properties) {
             super(properties);
@@ -132,7 +133,11 @@ public final class PaleMossBlocks {
         }
         @Override public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
             BlockPos growPos = getTip(level, pos).below();
-            return level.getBlockState(growPos).isAir() && level.isInsideBuildHeight(growPos);
+            // 26.4 LevelReader.isInsideBuildHeight(BlockPos); 1.21.1 has
+            // LevelHeightAccessor min/max instead.
+            return level.getBlockState(growPos).isAir()
+                    && growPos.getY() >= level.getMinBuildHeight()
+                    && growPos.getY() < level.getMaxBuildHeight();
         }
         public BlockPos getTip(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
             BlockPos.MutableBlockPos forwardPos = pos.mutable();

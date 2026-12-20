@@ -299,14 +299,16 @@ public class CreakingMob extends Monster {
     }
     @Override public boolean fireImmune() { return hasHome() || super.fireImmune(); }
 
-    @Override protected void addAdditionalSaveData(CompoundTag tag) {
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
+        // 1.21.1 NbtUtils.writeBlockPos writes an int array [x,y,z] under
+        // the given key; readBlockPos(tag, key) returns Optional<BlockPos>.
         getHomePos().ifPresent(pos -> tag.put("home_pos", NbtUtils.writeBlockPos(pos)));
     }
-    @Override protected void readAdditionalSaveData(CompoundTag tag) {
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("home_pos")) {
-            setTemporaryHome(NbtUtils.readBlockPos(tag.getCompound("home_pos")));
+            NbtUtils.readBlockPos(tag, "home_pos").ifPresent(this::setTemporaryHome);
         }
     }
 }

@@ -55,7 +55,9 @@ public final class CreakingHeart extends BaseEntityBlock {
     /** 26.4 BlockStateProperties.CREAKING_HEART_STATE = "creaking_heart_state". */
     public static final EnumProperty<CreakingHeartState> STATE =
             EnumProperty.create("creaking_heart_state", CreakingHeartState.class);
-    public static final BooleanProperty NATURAL = BlockStateProperties.NATURAL;
+    /** 26.4 BlockStateProperties.NATURAL ("natural"); 1.21.1 has no such
+     *  property, built here with the identical id and shape. */
+    public static final BooleanProperty NATURAL = BooleanProperty.create("natural");
 
     private static final MapCodec<CreakingHeart> CODEC = simpleCodec(CreakingHeart::new);
 
@@ -129,7 +131,14 @@ public final class CreakingHeart extends BaseEntityBlock {
 
     public static boolean hasRequiredLogs(BlockState state, LevelReader level, BlockPos pos) {
         Direction.Axis axis = state.getValue(AXIS);
-        for (Direction dir : axis.getDirections()) {
+        // 26.4 Axis.getDirections() is [getPositive(), getNegative()]:
+        // X: EAST,WEST / Y: UP,DOWN / Z: SOUTH,NORTH. 1.21.1 lacks it.
+        Direction[] directions = axis == Direction.Axis.X
+                ? new Direction[]{Direction.EAST, Direction.WEST}
+                : axis == Direction.Axis.Y
+                ? new Direction[]{Direction.UP, Direction.DOWN}
+                : new Direction[]{Direction.SOUTH, Direction.NORTH};
+        for (Direction dir : directions) {
             BlockState neighbour = level.getBlockState(pos.relative(dir));
             // 26.4 getValueOrElse(AXIS, axis); 1.21.1 StateHolder has
             // hasProperty/getValue only -> explicit fallback, same result.
