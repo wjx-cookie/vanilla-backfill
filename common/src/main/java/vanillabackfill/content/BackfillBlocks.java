@@ -4,6 +4,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -51,6 +52,40 @@ public final class BackfillBlocks {
     public static final Block TALL_DRY_GRASS = register("tall_dry_grass", new BackfillTallDryGrassBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).replaceable().noCollission().instabreak()
                     .sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+    // A-group plain blocks: properties read field-by-field off the 26.4
+    // registration lines (Blocks.txt [17],[127],[109],[43],[117],[14],[110],[15]).
+    public static final Block CINNABAR = register("cinnabar", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
+
+    public static final Block SULFUR = register("sulfur", new Block(
+            BlockBehaviour.Properties.of().sound(SoundType.STONE).mapColor(MapColor.COLOR_YELLOW)
+                    .instrument(NoteBlockInstrument.BASEDRUM).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
+
+    public static final Block RESIN_BLOCK = register("resin_block", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .instrument(NoteBlockInstrument.BASEDRUM).sound(SoundType.STONE)));
+
+    public static final Block PACKED_ICE_BRICKS = register("packed_ice_bricks", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.ICE).instrument(NoteBlockInstrument.CHIME)
+                    .requiresCorrectToolForDrops().friction(0.6F).strength(0.5F).sound(SoundType.GLASS)));
+
+    public static final Block SNOW_BRICKS = register("snow_bricks", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).friction(0.6F).requiresCorrectToolForDrops()
+                    .strength(0.6F).sound(SoundType.SNOW)));
+
+    public static final Block CHISELED_RESIN_BRICKS = register("chiseled_resin_bricks", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .sound(SoundType.STONE).requiresCorrectToolForDrops().strength(1.5F, 6.0F)));
+
+    public static final Block RESIN_BRICKS = register("resin_bricks", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .requiresCorrectToolForDrops().sound(SoundType.STONE).strength(1.5F, 6.0F)));
+
+    public static final Block CHISELED_SOULSHALE = register("chiseled_soulshale", new Block(
+            BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).strength(2.0F, 6.0F)
+                    .sound(SoundType.STONE)));
 
     private BackfillBlocks() {}
 

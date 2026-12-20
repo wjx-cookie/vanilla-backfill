@@ -9,8 +9,12 @@
 - `SupportType.CENTER`、`isFaceSturdy`、`Heightmap.Types.MOTION_BLOCKING_NO_LEAVES`、`getMaxLocalRawBrightness`、`playLocalSound`、`getHeight(Heightmap.Types,int,int)`：直接用 1.21.1 原生签名。
 - 骨粉扩散：26.4 `BonemealableBlock.getSpreadableNeighbourPos` = 水平四方向 + `Plane.HORIZONTAL.shuffledCopy(getRandom())` + `isEmptyBlock && canSurvive`，首命中；用 1.21.1 同款 API 逐条还原。
 - 三个 26.4 新增标签按原文落 `data/minecraft/tags/block/`；`substrate_overworld` 因 1.21.1 无 `mud`/`moss_blocks`/`grass_blocks` 标签，展开成等价的具体方块，`pale_moss_block` 待该方块落地后补回。
-- 七个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
-- lang 七个键按 26.4 `en_us_added_keys.txt` 原文填 `assets/minecraft/lang/en_us.json`（原版 id 命名空间）。
+- 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
+- lang 15 个键按 26.4 `en_us_added_keys.txt` 原文填 `assets/minecraft/lang/en_us.json`（原版 id 命名空间）。
+
+## 本批新增
+- A 组基础方块 8 个（cinnabar / sulfur / resin_block / packed_ice_bricks / snow_bricks / chiseled_resin_bricks / resin_bricks / chiseled_soulshale），属性逐项对应 26.4 注册行；声音集暂借 1.21.1 最接近的 `SoundType` 并留痕。
+- 对应 8 个 lang 键与 8 个 1.21.1 语法战利品表。
 
 ## 注册时机（正常模组方式）
 - Fabric：`ModInitializer.onInitialize` → `BackfillContent.bootstrap()`，官方文档标准做法。
@@ -22,7 +26,7 @@
 - `AmbientDesertBlockSoundsPlayer.playAmbientDryGrassSounds`：短/高枯草 `animateTick` 环境音调用点未写，待该类源码另抽后补。
 - `EnvironmentAttributes.FIREFLY_BUSH_SOUNDS`：萤火虫灌木音效的环境属性守卫 1.21.1 无承载，目前仅保留 `nextInt(30)==0` 与高度图条件，音效条件比 26.4 宽松。
 - 粒子 `firefly`、音效 `block.firefly_bush.idle` / `block.brittle_ice.crack` 已按原版 id 注册为 1.21.1 原生类型；贴图/音效资源文件与粒子渲染待补。
-- 七个方块的 blockstate / model / item model / texture 尚未落（当前只有 lang 与数据文件）。
+- 15 个方块的 blockstate / model / item model / texture 尚未落（当前只有 lang 与数据文件）。
 
 ## 覆盖性改动
 - `assets/minecraft/lang/en_us.json` 是增量覆盖文件，只加 26.4 新键，不改 1.21.1 已有键。

@@ -5,5 +5,13 @@
   "block.minecraft.leaf_litter": "Leaf Litter",
   "block.minecraft.wildflowers": "Wildflowers",
   "block.minecraft.short_dry_grass": "Short Dry Grass",
-  "block.minecraft.tall_dry_grass": "Tall Dry Grass"
+  "block.minecraft.tall_dry_grass": "Tall Dry Grass",
+  "block.minecraft.chiseled_resin_bricks": "Chiseled Resin Bricks",
+  "block.minecraft.chiseled_soulshale": "Chiseled Soulshale",
+  "block.minecraft.cinnabar": "Cinnabar",
+  "block.minecraft.packed_ice_bricks": "Packed Ice Bricks",
+  "block.minecraft.resin_block": "Block of Resin",
+  "block.minecraft.resin_bricks": "Resin Bricks",
+  "block.minecraft.snow_bricks": "Snow Bricks",
+  "block.minecraft.sulfur": "Sulfur"
 }
