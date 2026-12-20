@@ -196,7 +196,8 @@ public final class CopperGolemStatueBlocks {
         public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
             if (level.getBlockEntity(pos) instanceof CopperGolemStatueEntity entity) {
                 ItemStack stack = this.asItem().getDefaultInstance();
-                entity.customName().ifPresent(stack::setHoverName);
+                entity.customName().ifPresent(name -> stack.set(
+                        net.minecraft.core.component.DataComponents.CUSTOM_NAME, name));
                 return stack;
             }
             return super.getCloneItemStack(level, pos, state);
@@ -211,7 +212,7 @@ public final class CopperGolemStatueBlocks {
 
         @Override
         protected FluidState getFluidState(BlockState state) {
-            return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+            return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
         }
 
         @Override
