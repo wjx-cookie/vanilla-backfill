@@ -9,8 +9,6 @@ import net.minecraft.world.level.block.ChainBlock;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.FlowerBlock;
-import net.minecraft.world.level.block.FlowerPotBlock;
-import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.StandingSignBlock;
 import net.minecraft.world.level.block.WallHangingSignBlock;
 import net.minecraft.world.level.block.WallSignBlock;
@@ -278,20 +276,8 @@ public final class BackfillBlocks {
 
     public static final Block POPLAR_WALL_SIGN = register("poplar_wall_sign", new WallSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.ofFullCopy(POPLAR_SIGN).noLootTable()));
 
-    public static final Block POTTED_CLOSED_EYEBLOSSOM = register("potted_closed_eyeblossom", new FlowerPotBlock(CLOSED_EYEBLOSSOM, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY).randomTicks()));
-
-    public static final Block POTTED_GOLDEN_DANDELION = register("potted_golden_dandelion", new FlowerPotBlock(GOLDEN_DANDELION, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
-
-    public static final Block POTTED_OPEN_EYEBLOSSOM = register("potted_open_eyeblossom", new FlowerPotBlock(OPEN_EYEBLOSSOM, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY).randomTicks()));
-
-    public static final Block POTTED_PALE_OAK_SAPLING = register("potted_pale_oak_sapling", new FlowerPotBlock(PALE_OAK_SAPLING, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
-
-    public static final Block POTTED_POPLAR_SAPLING = register("potted_poplar_sapling", new FlowerPotBlock(POPLAR_SAPLING, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
 
     public static final Block RED_SHRUB = register("red_shrub", new BackfillBushBlock(BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).replaceable().noCollission().instabreak().sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY)));
-
-    public static final Block RESIN_CLUMP = register("resin_clump", new MultifaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).replaceable().noCollission().sound(SoundType.STONE).ignitedByLava().pushReaction(PushReaction.DESTROY)));
-
 
 
     // ---- 26.4 particle leaves carried by 1.21.1 LeavesBlock ----

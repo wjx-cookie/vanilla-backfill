@@ -12,6 +12,11 @@
 - 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
 - lang 15 个键、15 个战利品表、4 个标签、154 个客户端资产由 `.github/scripts/inject_assets.py` 在**编译期**从私仓注入（按已落地 id 自动挑选），不再入库；26.4→1.21.1 语法转换在注入脚本内完成。
 
+## 待依赖落地（6 条，已从注册中心撤下）
+- 5 个 `POTTED_*`：`FlowerPotBlock` 构造要引用 `CLOSED_EYEBLOSSOM`/`OPEN_EYEBLOSSOM`/`PALE_OAK_SAPLING`/`POPLAR_SAPLING`/`GOLDEN_DANDELION`，其中前四个尚未落地，直接注册会编译失败（云端构建已实证）。
+- `RESIN_CLUMP`：1.21.1 `MultifaceBlock` 是 abstract，不能 `new`，需要具体子类与状态属性实现后再落。
+- 这 6 条不是"跳过"，是显式挂账；依赖落地后补回，注入器按 Java 里的 `register("...")` 自动跟随。
+
 ## 本批新增（4 个粒子树叶方块）
 - 26.4 `UntintedParticleLeavesBlock`/`FallingParticlesLeavesBlock` 无 1.21.1 对应类，用原生 `LeavesBlock` 子类 `BackfillParticleLeavesBlock` 承载：飘落粒子逻辑逐行照 26.4 `FallingParticlesLeavesBlock.animateTick`（`nextFloat() < chance`、下方非完整面、`ParticleUtils.spawnParticleBelow`），1.21.1 这三个 API 全有，零还原度损失。
 - 属性逐项对应 26.4 `leavesProperties` 与 `PALE_OAK_LEAVES` 注册行；private 的 `Blocks::ocelotOrParrot` / `Blocks::never` 用等价 lambda 复刻。
