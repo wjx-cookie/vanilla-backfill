@@ -9,4 +9,7 @@ base.archivesName.set("vanilla-backfill-common")
 // the standard MultiLoader-Template common sourceset contract.
 neoForge {
     neoFormVersion = project.property("neoform_version") as String
+    // Applied by the NeoForm "applyDevTransforms" step so the vanilla jar
+    // widens the same members the loader dev jars already widen.
+    accessTransformers.from("src/main/resources/META-INF/accesstransformer.cfg")
 }
