@@ -1451,9 +1451,12 @@ lang 117→141、loot 42→66（+24 个方块战利品表）。
 
 ## 数据/资源层
 - 8 个铜箱 blockstates / items 定义 / 战利品表 / 8 个翻译键由
-  `CopperIds.blockIds()` 自动选中注入；铜箱无物品贴图、
-  涂蜡态无独立 `models/item/`（共用未涂蜡模型），注入器既有
-  `expected_missing` 通道处理，不写假模型。
+  `CopperIds.blockIds()` 自动选中注入；铜箱无物品贴图，
+  4 个未涂蜡态的 `models/item/` 逐字注入；4 个涂蜡态无独立模型文件，
+  其 26.4 `items/<id>.json` 是 `minecraft:special` 且带
+  `base: minecraft:item/<未涂蜡同阶段 id>`，注入器按
+  `{"parent": base}` 精确降级（1.21.1 无 special 模型系统，
+  但 base 本身就是合法的 1.21.1 父模型），不写假模型、不静默丢弃。
 - 5 个配方（copper_chest + 4 个 waxed_*_from_honeycomb）与 5 个
   配方书解锁进度经 `convert_recipe` / `convert_advancement` 降维写入。
 - 2 个 `copper_chests` 标签逐字注入。

@@ -329,6 +329,19 @@ def convert_items_definition(ident, raw):
             return json.dumps({"parent": fallback}, indent=2, ensure_ascii=False)
         unsupported.append("items/%s.json: select fallback %s" % (ident, fallback))
         return None
+    if model.get("type") == "minecraft:special":
+        # 26.4 special item models (the 8 copper-chest items) carry
+        # "base": "minecraft:item/<id>", which is exactly the 1.21.1 item
+        # model they render with. 1.21.1 has no special-model system, but
+        # the base IS a valid 1.21.1 parent, so {"parent": base} is an exact
+        # lowering, not an approximation. Waxed chests have no own
+        # models/item/<id>.json, so only those reach this branch; the 4
+        # unwaxed ones are injected verbatim from models/item/.
+        base = model.get("base", "")
+        if base.startswith("minecraft:item/"):
+            return json.dumps({"parent": base}, indent=2, ensure_ascii=False)
+        unsupported.append("items/%s.json: special base %s" % (ident, base))
+        return None
     if model.get("type") != "minecraft:model":
         unsupported.append("items/%s.json: model type %s" % (ident, model.get("type")))
         return None
