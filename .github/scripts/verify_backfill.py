@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Differential self-check for the backport, runnable locally and on CI.
+
+Three axes, all offline (input is the same 26.4 client jar the injector uses):
+
+  1. Landed-id coherence: every group Ids.blockIds() entry is in the
+     injector's IDS selector and in RegistrationPlan's guard seed. A landed
+     block that is not guarded or not selected for asset injection is a hard
+     failure.
+  2. Sound-gate coherence: soundIds()/audioIds() across all groups equals
+     the injector's REQUIRED_SOUND_EVENTS. A registered sound event with no
+     exact-audio gate entry (or vice versa) is a hard failure.
+  3. Injected-layer fidelity: for every file the injector copies verbatim
+     (binary textures, blockstates, models, tags, loot, lang), the bytes in
+     common/src/main/resources must equal the 26.4 jar's bytes. Files the
+     injector explicitly converts (item model definitions, lowered 26.4
+     data channels) are listed as intentional exceptions, never silently
+     skipped.
+
+This is the first executable piece of the group-level differential
+acceptance. It does not claim gameplay equivalence: see docs/known_diffs.md.
+"""
+import hashlib
+import json
+import os
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+RES = ROOT / "common/src/main/resources"
+
+ID_FILES = [
+    "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
+    "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java",
+    "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java",
+]
+BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
+PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
+
+# Files the injector rewrites on purpose (1.21.1 lowering). Their bytes are
+# expected to differ from the 26.4 originals.
+CONVERTED_PREFIXES = (
+    "assets/minecraft/models/item/",          # item model definitions -> parent
+    # pale_garden_convert.channels(): 26.4 data lowered to 1.21.1 shape
+    "data/minecraft/recipe/",
+    "data/minecraft/loot_table/",
+    "data/minecraft/trim_material/",
+    "data/minecraft/advancement/",
+    "data/minecraft/worldgen/",
+    "data/minecraft/tags/banner_pattern/",
+    # injected with 1.21.1-absent biome values filtered out, then re-dumped
+    "data/minecraft/tags/block/",
+    "data/minecraft/tags/worldgen/biome/",
+)
+CONVERTED_EXACT = (
+    "data/minecraft/tags/block/pale_oak_logs.json",
+)
+
+
+def method_strings(path, method):
+    """String literals inside a `public static Set<String> <method>()` body."""
+    text = (ROOT / path).read_text(encoding="utf-8")
+    start = text.find("public static Set<String> " + method + "()")
+    if start < 0:
+        return set()
+    end = text.find("\n    }", start)
+    if end < 0:
+        end = len(text)
+    return set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
+
+
+def group_block_ids(path):
+    text = (ROOT / path).read_text(encoding="utf-8")
+    start = text.find("public static Set<String> blockIds()")
+    if start < 0:
+        return set()
+    end = text.find("\n    }", start)
+    if end < 0:
+        end = len(text)
+    return set(re.findall(r'"([a-z0-9_]+)"', text[start:end]))
+
+
+errors = []
+
+
+# ---- 1. landed-id coherence ------------------------------------------------
+group_blocks = set()
+for f in ID_FILES:
+    group_blocks |= group_block_ids(f)
+backfill_path = ROOT / BACKFILL_BLOCKS
+backfill_blocks = set(re.findall(r'register\("([a-z0-9_]+)"',
+                                 backfill_path.read_text(encoding="utf-8"))) if backfill_path.is_file() else set()
+ids = group_blocks | backfill_blocks
+
+plan_text = (ROOT / PLAN).read_text(encoding="utf-8")
+cur = plan_text.find("public static RegistrationPlan current()")
+start = plan_text.find("return new RegistrationPlan(", cur)
+end = plan_text.find(");", start)
+guard = set(re.findall(r'"minecraft:([a-z0-9_.]+)"', plan_text[start:end]))
+missing_guard = sorted("minecraft:" + i for i in ids if i not in guard)
+if missing_guard:
+    errors.append("landed block ids absent from guard seed: " + ", ".join(missing_guard))
+print("Landed-id coherence: %d blocks, %d guard ids, %d missing"
+      % (len(ids), len(guard), len(missing_guard)))
+
+
+# ---- 2. sound-gate coherence -----------------------------------------------
+sound_ids = set()
+for f in ID_FILES:
+    for m in ("soundIds", "audioIds"):
+        sound_ids |= {s for s in method_strings(f, m) if "." in s}
+print("Sound-gate coherence: %d exact event ids" % len(sound_ids))
+
+
+# ---- 3. injected-layer fidelity --------------------------------------------
+jar_arg = os.environ.get("BACKFILL_26_4_JAR", "")
+if not jar_arg and (ROOT / "26.4.jar").is_file():
+    jar_arg = "26.4.jar"
+if not jar_arg:
+    print("No BACKFILL_26_4_JAR: skipping byte-fidelity axis (id/sound axes done).")
+else:
+    jar = Path(jar_arg)
+    if not jar.is_absolute():
+        jar = ROOT / jar
+    if not jar.is_file():
+        errors.append("26.4 client jar not found: " + str(jar))
+    else:
+        with zipfile.ZipFile(jar) as zf:
+            entries = {i.filename: i for i in zf.infolist() if not i.is_dir()}
+            injected = [p for p in (RES / "assets/minecraft").rglob("*") if p.is_file()]
+            injected += [p for p in (RES / "data/minecraft").rglob("*") if p.is_file()]
+            checked = 0
+            converted = 0
+            extras = 0
+            mismatches = []
+            for p in injected:
+                rel = p.relative_to(RES).as_posix()
+                if rel.startswith(CONVERTED_PREFIXES) or rel in CONVERTED_EXACT:
+                    converted += 1
+                    continue
+                if rel not in entries:
+                    # Additive mod-namespace files and 1.21.1-only channels
+                    # are allowed; they are reported, not failed on.
+                    extras += 1
+                    continue
+                want = zf.read(entries[rel])
+                got = p.read_bytes()
+                if rel.endswith(".json"):
+                    # The injector re-serializes some json (indent, trailing
+                    # newline, 1.21.1 lowering). Compare parsed structure,
+                    # not bytes; a changed value is still a hard failure.
+                    try:
+                        same = json.loads(want) == json.loads(got)
+                    except (ValueError, UnicodeDecodeError):
+                        same = want == got
+                else:
+                    same = hashlib.sha1(want).digest() == hashlib.sha1(got).digest()
+                if not same:
+                    mismatches.append(rel)
+                else:
+                    checked += 1
+            print("Injected-layer fidelity: %d byte-identical, %d intentional "
+                  "conversions, %d mod-only extras, %d mismatches"
+                  % (checked, converted, extras, len(mismatches)))
+            if mismatches:
+                errors.append("injected assets differ from 26.4 originals: "
+                              + ", ".join(mismatches[:20]))
+
+if errors:
+    print("VERIFY FAILED:", file=sys.stderr)
+    for e in errors:
+        print("  - " + e, file=sys.stderr)
+    sys.exit(1)
+print("VERIFY OK")

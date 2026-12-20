@@ -29,6 +29,8 @@ jobs:
         run: python3 .github/scripts/fetch_assets.py
       - name: Inject vanilla asset layer (into the built jar)
         run: python3 .github/scripts/inject_assets.py
+      - name: Verify landed ids and injected asset layer
+        run: python3 .github/scripts/verify_backfill.py
       - name: Build
         run: |
           set -o pipefail

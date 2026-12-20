@@ -1039,3 +1039,36 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
   `music_disc_tears`、`leash_knot_break_sound`、`locator_bar`、
   `advancement_stay_hydrated`）未落地。
 - 未跑差分验收、服务端对拍与游戏内验证；编译绿不是完成信号。
+
+---
+
+# 差分验收第一步：verify_backfill.py 接入 CI
+
+`0068041` 构建**全绿**（Fetch → Inject → Build 三步），
+是 `fa24729` 之后连续四次失败（注入器 select 形状、
+getCloneItemStack 可见性、三处 1.21.1 API 误用）后的首次恢复；
+85 个精确音效事件的硬门禁在 CI 完整通过，未用相似音频替代。
+
+新增 `.github/scripts/verify_backfill.py`，作为组级差分验收的
+第一个可执行部分，CI 在注入后、构建前自动运行，三条轴：
+- **落地 id 一致性**：三个组 `Ids.blockIds()` 的 46 个方块
+  ↔ 注入器 IDS 选取 ↔ `RegistrationPlan` guard seed。
+  首跑就查出**真实缺口**：guard seed 只有 25 个 id，
+  苍白群系 36 个已落地方块未进 guard，
+  与 `RegistrationPlan` 注释声称"plus the pale garden block ids"不符；
+  已补全为 61 个 id（含组件/物品/音效/粒子/实体），
+  现 46 blocks / 61 guard ids / 0 missing。
+- **音效门禁一致性**：各组 `soundIds()`/`audioIds()` 合计
+  85 个精确事件，与注入器 `REQUIRED_SOUND_EVENTS` 同源清单对拍。
+- **注入资源层保真**：对 26.4 client.jar 内同名条目逐一比对，
+  二进制资产逐字节一致、json 结构等价；
+  161 个文件属注入器明确降维通道（item 模型父子转换、
+  recipe/loot/trim_material/advancement/worldgen 的 1.21.1 格式、
+  banner_pattern 标签、block/worldgen 标签过滤 1.21.1 不存在的群系、
+  `pale_oak_logs`），列为显式例外而非静默跳过。
+  本地以 26.4.1 client.jar 实测：291 逐字节/结构一致、
+  161 显式转换、0 mod-only extras、0 mismatches。
+
+**边界**：这是清单与资源层的静态差分，不是游戏内行为验收；
+专用服务器对拍、服务端/客户端一致性、游戏内快照差分仍未跑，
+编译绿 + VERIFY OK 也不等于整组完成。

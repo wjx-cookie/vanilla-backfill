@@ -20,24 +20,45 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
 
     /** The plan actually handed to each loader entrypoint. */
     public static RegistrationPlan current() {
-        // Concrete minecraft: ids landed so far (4 component types and the
-        // two banner pattern items of the storage/basics group, plus the
-        // pale garden block ids carried by the same guard seed).
+        // Concrete minecraft: ids landed so far: component types, storage
+        // items, sound/particle/feature ids, the happy_ghast entity, and
+        // EVERY block id declared by the three landed group Ids.blockIds().
+        // verify_backfill.py enforces this three-way coherence.
         return new RegistrationPlan(BackfillSpec.empty(), List.copyOf(VanillaIds.UNITS),
                 Set.of("minecraft:consumable", "minecraft:use_cooldown",
                         "minecraft:use_remainder", "minecraft:tooltip_display",
                         "minecraft:field_masoned_banner_pattern",
                         "minecraft:bordure_indented_banner_pattern",
                         "minecraft:salmon_size",
-                        "minecraft:bush", "minecraft:leaf_litter", "minecraft:wildflowers",
-                        "minecraft:short_dry_grass", "minecraft:tall_dry_grass",
                         "minecraft:block.dry_grass.ambient",
-                        "minecraft:cactus_flower", "minecraft:firefly_bush",
                         "minecraft:block.firefly_bush.idle", "minecraft:firefly",
                         "minecraft:fallen_tree", "minecraft:attached_to_logs",
                         "minecraft:blue_egg", "minecraft:brown_egg",
-                        "minecraft:test_block", "minecraft:test_instance_block",
-                        "minecraft:dried_ghast", "minecraft:happy_ghast"));
+                        "minecraft:happy_ghast",
+                        // pale garden / vegetation / ghasts group block ids
+                        "minecraft:bush", "minecraft:cactus_flower",
+                        "minecraft:chiseled_resin_bricks", "minecraft:closed_eyeblossom",
+                        "minecraft:creaking_heart", "minecraft:dried_ghast",
+                        "minecraft:firefly_bush", "minecraft:leaf_litter",
+                        "minecraft:open_eyeblossom", "minecraft:pale_hanging_moss",
+                        "minecraft:pale_moss_block", "minecraft:pale_moss_carpet",
+                        "minecraft:pale_oak_button", "minecraft:pale_oak_door",
+                        "minecraft:pale_oak_fence", "minecraft:pale_oak_fence_gate",
+                        "minecraft:pale_oak_hanging_sign", "minecraft:pale_oak_leaves",
+                        "minecraft:pale_oak_log", "minecraft:pale_oak_planks",
+                        "minecraft:pale_oak_pressure_plate", "minecraft:pale_oak_sapling",
+                        "minecraft:pale_oak_shelf", "minecraft:pale_oak_sign",
+                        "minecraft:pale_oak_slab", "minecraft:pale_oak_stairs",
+                        "minecraft:pale_oak_trapdoor", "minecraft:pale_oak_wall_hanging_sign",
+                        "minecraft:pale_oak_wall_sign", "minecraft:pale_oak_wood",
+                        "minecraft:potted_closed_eyeblossom", "minecraft:potted_open_eyeblossom",
+                        "minecraft:potted_pale_oak_sapling", "minecraft:resin_block",
+                        "minecraft:resin_brick_slab", "minecraft:resin_brick_stairs",
+                        "minecraft:resin_brick_wall", "minecraft:resin_bricks",
+                        "minecraft:resin_clump", "minecraft:short_dry_grass",
+                        "minecraft:stripped_pale_oak_log", "minecraft:stripped_pale_oak_wood",
+                        "minecraft:tall_dry_grass", "minecraft:test_block",
+                        "minecraft:test_instance_block", "minecraft:wildflowers"));
     }
 
     /** Guard seed: concrete ids, in the same namespace as ResourceLocation. */
