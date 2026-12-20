@@ -14,6 +14,7 @@ public final class Vegetation {
     public static void register() {
         vanillabackfill.content.vegetation.VegetationSounds.register();
         vanillabackfill.content.vegetation.VegetationParticles.register();
+        vanillabackfill.content.vegetation.VegetationPredicates.register();
         registerFeatures();
         registerBlocks();
         registerItems();

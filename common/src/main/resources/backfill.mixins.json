@@ -13,6 +13,7 @@
     "ItemStackSideEffectsMixin",
     "SalmonDimensionsMixin",
     "SalmonSpawnMixin",
+    "SheepSpawnMixin",
     "SalmonBucketMixin"
   ],
   "server": [],

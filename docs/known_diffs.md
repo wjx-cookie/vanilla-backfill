@@ -645,3 +645,39 @@ PaleOakProvider 六常量 0.07F / 10.0F / swirl true / flowAway false /
 - 同批 `cold_warm_mob_variants`、`sheep_biome_tinting`、
   `wolf_sound_variants`、`test_block`、`test_instance_block` 均未开工；
   差分验收、服务端对拍仍未执行。
+
+---
+
+# sheep_biome_tinting 核实与落地
+
+## 精确部分（1.21.1 原生等价）
+- `SheepPredicate.txt` / 26.4 `SheepPredicate.java`(22 行)：
+  `Optional<Boolean> sheared`、`matches`（非 Sheep 假；无 sheared 真；
+  否则 `sheep.isSheared() == sheared`）、`hasWool()` = `Optional.of(false)`。
+  26.4 在 `EntitySubPredicates.bootstrap` 注册为 `type_specific/sheep`。
+  1.21.1 已有 `EntitySubPredicate` 接口与
+  `BuiltInRegistries.ENTITY_SUB_PREDICATE_TYPE`（`MapCodec` 注册表），
+  故以 `RecordCodecBuilder.mapCodec` 落地同名 codec 并注册同名 id，
+  差异仅是 1.21.1 dispatch 要求的 `codec()` 方法。**精确等价**。
+- 26.4 `SheepColorSpawnRules.java`(85 行) 三套权重表逐值落地：
+  TEMPERATE 5/5/5/3/82(白)、WARM 5/5/5/3/82(棕)、
+  COLD 5/5/5/3/82(黑)，common 499:1 粉；
+  `WeightedList.getRandomOrThrow` 的 `nextInt(total)` + 平面累加选择器
+  已核对源码，随机消耗顺序与原版（含 1.21.1 温带取样）一致。
+- 26.4 两个群系标签由注入器写入 1.21.1 数据路径
+  `tags/worldgen/biome/`，并过滤 1.21.1 不存在的
+  `minecraft:dappled_forest`、`minecraft:ice_caves`（逐项核对 1.21.1
+  64 个群系数据文件）；`#minecraft:*` 标签引用保留原样。
+
+## 显式近似
+- 26.4 在 `Sheep.finalizeSpawn` 里直接 `setColor(getRandomSheepColor
+  (level, blockPosition()))`；1.21.1 先调固定温带
+  `getRandomSheepColor(level.getRandom())`。本项目用守卫式
+  `@Mixin(Mob.class)` + `finalizeSpawn` RETURN 注入重设颜色，
+  **比 26.4 多消耗一次原版温带取样的随机源**：最终颜色分布等价，
+  但同 seed 的随机序列有偏移，不能声称逐 seed 完全一致。
+  未采用 `@Redirect`（项目规范禁全局 redirect，且无游戏内验证）。
+- 26.4 `SheepWoolUndercoatLayer`（客户端底层羊毛贴图、
+  `ModelLayers.SHEEP_WOOL_UNDERCOAT`）与 `SheepRenderState` 新字段未落地；
+  卡期望里"查看不同群系的羊毛着色"的**渲染层**部分仍缺，
+  仅服务端生成颜色判定完成。

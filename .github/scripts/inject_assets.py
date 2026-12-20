@@ -532,6 +532,27 @@ if data_exists(ITEM_TAG):
     write("data/minecraft/" + ITEM_TAG, read_data(ITEM_TAG))
     stats["tags"] += 1
 
+# Card sheep_biome_tinting: 26.4 SheepColorSpawnRules reads these two biome
+# tags. 1.21.1 has neither tag nor two of the 26.4-only biomes they contain,
+# so the injector writes the tags with those ids filtered out. Tag refs
+# (#minecraft:...) are kept verbatim, as 1.21.1 has those vanilla tags.
+BIOME_TAGS = ["spawns_warm_variant_farm_animals", "spawns_cold_variant_farm_animals"]
+NO_SUCH_BIOME_1211 = {"minecraft:dappled_forest", "minecraft:ice_caves"}
+for tag in BIOME_TAGS:
+    rel = "tags/worldgen/biome/" + tag + ".json"
+    if not data_exists(rel):
+        continue
+    d = json.loads(read_data(rel))
+    kept = []
+    for v in d.get("values", []):
+        if v in NO_SUCH_BIOME_1211:
+            stats["expected_missing"] += 1
+        else:
+            kept.append(v)
+    d["values"] = kept
+    write("data/minecraft/" + rel, json.dumps(d, indent=2, ensure_ascii=False))
+    stats["tags"] += 1
+
 
 # ---- 5. 26.4 data channels lowered to the 1.21.1 format --------------------
 # recipes, advancement, trim material, biome, configured/placed features.

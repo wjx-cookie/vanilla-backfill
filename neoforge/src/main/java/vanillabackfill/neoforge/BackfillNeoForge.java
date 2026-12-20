@@ -48,5 +48,6 @@ public final class BackfillNeoForge {
             vanillabackfill.content.vegetation.VegetationEggs.register();
         }
         vanillabackfill.content.StorageBasics.registerTypes();
+        vanillabackfill.content.vegetation.VegetationPredicates.register();
     }
 }
