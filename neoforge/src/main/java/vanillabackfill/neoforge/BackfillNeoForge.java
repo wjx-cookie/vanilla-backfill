@@ -67,6 +67,7 @@ public final class BackfillNeoForge {
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
+            vanillabackfill.content.CopperAge.registerEntityTypes();
         }
         vanillabackfill.content.StorageBasics.registerTypes();
         vanillabackfill.content.vegetation.VegetationPredicates.register();

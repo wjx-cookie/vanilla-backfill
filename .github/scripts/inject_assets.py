@@ -703,6 +703,10 @@ COPPER_RECIPES = (
     "copper_ingot_from_nuggets",
     "copper_sword", "copper_pickaxe", "copper_shovel", "copper_axe", "copper_hoe",
     "copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots",
+    # card copper_chest: base recipe + 4 honeycomb waxing recipes
+    "copper_chest",
+    "waxed_copper_chest_from_honeycomb", "waxed_exposed_copper_chest_from_honeycomb",
+    "waxed_weathered_copper_chest_from_honeycomb", "waxed_oxidized_copper_chest_from_honeycomb",
 )
 COPPER_RECIPE_ADVANCEMENTS = (
     ("misc", "copper_nugget"), ("misc", "copper_nugget_from_blasting"),
@@ -712,6 +716,12 @@ COPPER_RECIPE_ADVANCEMENTS = (
     ("combat", "copper_boots"),
     ("tools", "copper_pickaxe"), ("tools", "copper_shovel"),
     ("tools", "copper_axe"), ("tools", "copper_hoe"),
+    # card copper_chest
+    ("decorations", "copper_chest"),
+    ("building_blocks", "waxed_copper_chest_from_honeycomb"),
+    ("building_blocks", "waxed_exposed_copper_chest_from_honeycomb"),
+    ("building_blocks", "waxed_weathered_copper_chest_from_honeycomb"),
+    ("building_blocks", "waxed_oxidized_copper_chest_from_honeycomb"),
 )
 for name in COPPER_RECIPES:
     rel = "recipe/" + name + ".json"
@@ -729,10 +739,13 @@ for folder, name in COPPER_RECIPE_ADVANCEMENTS:
 # 26.4 tags the landed copper items actually consume on 1.21.1:
 # copper_tool_materials is referenced by the tool recipes;
 # incorrect_for_copper_tool is the Tier's incorrect-for-drops tag.
-# Both contain only 1.21.1-existing ids/tags, so write verbatim.
+# copper_chests (block+item) is read by CopperChestBlock.chestCanConnectTo
+# and the 26.4 COPPER_CHESTS tag consumers. All contain only landed ids.
 COPPER_VERBATIM_TAGS = (
     "tags/item/copper_tool_materials.json",
     "tags/block/incorrect_for_copper_tool.json",
+    "tags/block/copper_chests.json",
+    "tags/item/copper_chests.json",
 )
 for rel in COPPER_VERBATIM_TAGS:
     if not data_exists(rel):

@@ -14,6 +14,7 @@ public final class CopperAge {
     public static void register() {
         registerSounds();
         registerBlocks();
+        registerEntityTypes();
         registerItems();
     }
 
@@ -24,6 +25,11 @@ public final class CopperAge {
     /** The BLOCK registry window. */
     public static void registerBlocks() {
         vanillabackfill.content.copper.CopperBlocks.register();
+    }
+
+    /** The BLOCK_ENTITY_TYPE window; needs the copper-chest blocks. */
+    public static void registerEntityTypes() {
+        vanillabackfill.content.copper.CopperChestBlocks.registerEntityType();
     }
 
     /** The ITEM registry window, including the copper armour material

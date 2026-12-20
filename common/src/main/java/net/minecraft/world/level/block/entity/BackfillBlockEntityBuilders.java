@@ -22,4 +22,13 @@ public final class BackfillBlockEntityBuilders {
             BiFunction<BlockPos, BlockState, T> factory, Set<Block> validBlocks, Type<?> type) {
         return new BlockEntityType<>(factory::apply, validBlocks, type);
     }
+
+    /** 1.21.1 ChestBlockEntity's (BlockEntityType, pos, state) constructor
+     *  is protected; ChestBlock.newBlockEntity hardcodes BlockEntityType.CHEST.
+     *  Copper-chest blocks override newBlockEntity with their own type, so
+     *  this same-package entry point is needed. No vanilla class is modified. */
+    public static ChestBlockEntity createChestEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        return new ChestBlockEntity(type, pos, state);
+    }
 }

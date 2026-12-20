@@ -1406,3 +1406,78 @@ CopperWeathering 的 SETS/PREFIXES 生成 24 个 id
 412 逐字节或结构一致、311 显式降维、0 mismatches。
 注入器 stats：assets 446→550、models_item_converted 26→38、
 lang 117→141、loot 42→66（+24 个方块战利品表）。
+
+---
+
+# 铜器时代组：第 2 步 copper_chest
+
+## 逐条核实（26.4 源码 → 1.21.1 原生等价）
+- 26.4 `Blocks.java:5197-5205`：COPPER_CHEST 是
+  WeatheringCopperCollection，4 个 WeatheringCopperChestBlock（未涂蜡）+ 4 个
+  CopperChestBlock（涂蜡）。本轮按同一 PREFIXES 生成 8 个 id，
+  加入 `CopperWeathering.SETS`，因此第 1 步已落地的
+  NEXT/PREVIOUS/WAXED/WAX_OFF 与「铜氧化随机刻」自动覆盖铜箱，
+  斧刮/去蜡、蜜脾涂蜡的两个守卫式 mixin 无需改动即可作用于铜箱。
+- 26.4 `CopperChestBlock.java` 全文逐条移植：
+  - `getHingeSound` 三分支（WEATHERED / OXIDIZED / default），
+    6 个音效 id 取自 `SoundEvents.java:294-299`，精确注册进音效硬门禁，
+    经 `ChestHingeSoundMixin` 在 `ChestBlockEntity.playSound` HEAD 替换；
+    1.21.1 该方法的坐标/音量/音调计算（97-111 行）逐行复现。
+  - `chestCanConnectTo`：`state.is(COPPER_CHESTS) && hasProperty(TYPE)`，
+    `tags/block/copper_chests.json` 逐字注入。
+  - `getStateForPlacement` → `getLeastOxidizedChestOfConnectedBlocks`：
+    取相连方向对侧、涂蜡不一致先各自去蜡、取 weatherState 序号较轻者、
+    按属性复制；`unwaxBlock` 用 1.21.1 `HoneycombItem.WAX_OFF_BY_BLOCK`。
+  - `updateShape`：26.4 是 8 参，1.21.1 是 6 参 LevelAccessor，
+    降级后同样在「邻态可连接、结果态非单箱、连接方向匹配」时
+    用邻态方块按属性复制结果态。
+  - `shouldChangedStateKeepBlockEntity`：1.21.1 无此方法，留痕。
+- **双箱合并的关键机制**：1.21.1
+  `DoubleBlockCombiner.combineWithNeigbour` 第 42 行要求
+  `blockState2.is(blockState.getBlock())`，不同风化阶段的铜箱是不同
+  Block 实例；26.4 正是靠上面「相邻铜箱统一成同一方块」规则让它成立。
+  这条不是可有可无的修饰，是双箱容器能打开的前提。
+- 方块实体：26.4 把 8 个铜箱加进 `BlockEntityTypes.CHEST` 的允许方块；
+  1.21.1 不改原版对象，改为注册 `minecraft:copper_chest` 类型
+  （构造 `ChestBlockEntity`，DFU choice 用已有的 "chest"），
+  绑定全部 8 个铜箱。`ChestBlock.newBlockEntity` 在 1.21.1 硬编码
+  `BlockEntityType.CHEST`，故覆写并用同包 helper
+  `BackfillBlockEntityBuilders.createChestEntity` 造正确类型的实体，
+  否则 `getTicker` 的 lid 动画不会匹配。
+- `WeatheringCopperChestBlock.randomTick` 的「非空容器禁止氧化」
+  闸：26.4 用 `getEntitiesWithContainerOpen().isEmpty()`，1.21.1 无该方法，
+  用 `@Accessor` 暴露私有 `openersCounter` 后取 `getOpenerCount() == 0`，
+  语义等价且同样不修改原版类。
+
+## 数据/资源层
+- 8 个铜箱 blockstates / items 定义 / 战利品表 / 8 个翻译键由
+  `CopperIds.blockIds()` 自动选中注入；铜箱无物品贴图、
+  涂蜡态无独立 `models/item/`（共用未涂蜡模型），注入器既有
+  `expected_missing` 通道处理，不写假模型。
+- 5 个配方（copper_chest + 4 个 waxed_*_from_honeycomb）与 5 个
+  配方书解锁进度经 `convert_recipe` / `convert_advancement` 降维写入。
+- 2 个 `copper_chests` 标签逐字注入。
+- `verify_backfill.py` 的风化集合轴自动扩到 32 id，0 漂移。
+
+## 显式缺口（不写假数据）
+- 26.4 `CopperChestBlock.getFromCopperBlock`（铜块 → 铜箱状态，
+  供铜傀儡生成时用）与 `COPPER_TO_COPPER_CHEST_MAPPING` 依赖
+  `WeatheringCopperCollection.zipApply`，属第 3 步 copper_golem，
+  本轮不做。
+- 26.4 `shouldChangedStateKeepBlockEntity`、
+  `transform_type: copper_chest` 与 `neighbor_update: false`
+  在 1.21.1 无对应字段；后者属 block_transformer 数据通道，
+  照旧不注入死数据。
+- 铜箱的开/关音效三分支已精确落地，但 26.4 的
+  `block.copper_chest.open/close` 音频文件由 CI 的完整 asset index 提供；
+  本地无声通道时按既有 `ASSET GAP` 显式留空，不替代。
+- 组卡第 3–4 步（copper_golem_statue、copper_golem、shelf）未落地；
+  组级三条轴里「置物架链长 3 与比较器位或」尚未联验，
+  「容器槽位」轴本轮只完成铜箱注册与双箱机制，未跑游戏内快照。
+
+## 验收数值
+本地实测：78 blocks / 127 guard ids / 37 declared item ids 全部 0 missing；
+风化集合 32 generated / 32 declared，0 漂移；99 个精确音效事件；
+425 逐字节或结构一致、334 显式降维、0 mismatches。
+注入器 stats：assets 550→566、lang 141→149、loot 66→74、
+tags 13→15、converted_data 95→105。

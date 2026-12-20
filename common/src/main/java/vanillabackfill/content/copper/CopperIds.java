@@ -7,9 +7,11 @@ import java.util.Set;
  *  injector reads itemIds() to select 26.4 assets/data for landed cards
  *  only, and soundIds() for the exact-audio hard gate.
  *
- *  Landed so far: step 5 items (copper_nugget / copper_tools / copper_armor /
- *  copper_horse_armor). Steps 1-4 (weathering blocks, copper chest, golem
- *  statue, copper golem, shelf) are not declared until their cards land. */
+ *  Landed so far: step 1 weathering_copper_blocks (24 block ids),
+ *  step 2 copper_chest (8 block ids + 6 hinge sounds), and step 5 items
+ *  (copper_nugget / copper_tools / copper_armor / copper_horse_armor).
+ *  Steps 3-4 (copper_golem_statue, copper_golem, shelf) are not declared
+ *  until their cards land. */
 public final class CopperIds {
     private CopperIds() {}
 
@@ -26,7 +28,10 @@ public final class CopperIds {
             "copper_chain", "exposed_copper_chain", "weathered_copper_chain", "oxidized_copper_chain",
             "waxed_copper_chain", "waxed_exposed_copper_chain", "waxed_weathered_copper_chain", "waxed_oxidized_copper_chain",
             "copper_lantern", "exposed_copper_lantern", "weathered_copper_lantern", "oxidized_copper_lantern",
-            "waxed_copper_lantern", "waxed_exposed_copper_lantern", "waxed_weathered_copper_lantern", "waxed_oxidized_copper_lantern"
+            "waxed_copper_lantern", "waxed_exposed_copper_lantern", "waxed_weathered_copper_lantern", "waxed_oxidized_copper_lantern",
+            // card copper_chest: 26.4 COPPER_CHEST collection + COPPER_CHESTS tag
+            "copper_chest", "exposed_copper_chest", "weathered_copper_chest", "oxidized_copper_chest",
+            "waxed_copper_chest", "waxed_exposed_copper_chest", "waxed_weathered_copper_chest", "waxed_oxidized_copper_chest"
         ));
     }
 
@@ -44,8 +49,15 @@ public final class CopperIds {
     }
 
     /** 26.4 SoundEvents.ARMOR_EQUIP_COPPER = "item.armor.equip_copper"
-     *  (SoundEvents.java:83); absent from 1.21.1 and gated on exact audio. */
+     *  (SoundEvents.java:83); the 6 copper-chest hinge ids are
+     *  SoundEvents.java:294-299 (open/close x 3 weathering branches).
+     *  All absent from 1.21.1 and gated on exact audio. */
     public static Set<String> soundIds() {
-        return new LinkedHashSet<>(java.util.List.of("item.armor.equip_copper"));
+        return new LinkedHashSet<>(java.util.List.of(
+            "item.armor.equip_copper",
+            "block.copper_chest.open", "block.copper_chest.close",
+            "block.copper_chest_weathered.open", "block.copper_chest_weathered.close",
+            "block.copper_chest_oxidized.open", "block.copper_chest_oxidized.close"
+        ));
     }
 }

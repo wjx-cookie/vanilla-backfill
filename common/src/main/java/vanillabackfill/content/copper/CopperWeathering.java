@@ -38,8 +38,11 @@ import vanillabackfill.BackfillGuards;
  * modifying the 1.21.1 vanilla objects.
  */
 public final class CopperWeathering {
-    /** The three landed 26.4 sets, each 4 weathering + 4 waxed blocks. */
-    public static final String[] SETS = {"copper_bars", "copper_chain", "copper_lantern"};
+    /** The four landed 26.4 sets, each 4 weathering + 4 waxed blocks.
+     *  copper_chest is registered by CopperChestBlocks (ChestBlock-based)
+     *  instead of the generic weathering/waxed factories. */
+    public static final String[] SETS =
+            {"copper_bars", "copper_chain", "copper_lantern", "copper_chest"};
     public static final String[] W_PREFIX = {"", "exposed_", "weathered_", "oxidized_"};
     public static final String[] X_PREFIX = {"waxed_", "waxed_exposed_", "waxed_weathered_", "waxed_oxidized_"};
     private static final WeatheringCopper.WeatherState[] AGES = WeatheringCopper.WeatherState.values();

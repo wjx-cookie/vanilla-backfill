@@ -23,7 +23,9 @@
     "LeashKnotSoundMixin",
     "LeashBreakSoundMixin",
     "HoneycombWaxMixin",
-    "AxeCopperTransformMixin"
+    "AxeCopperTransformMixin",
+    "ChestBlockEntityAccessor",
+    "ChestHingeSoundMixin"
   ],
   "server": [],
   "client": [
