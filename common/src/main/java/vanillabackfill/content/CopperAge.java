@@ -30,6 +30,7 @@ public final class CopperAge {
     /** The BLOCK_ENTITY_TYPE window; needs the copper-chest blocks. */
     public static void registerEntityTypes() {
         vanillabackfill.content.copper.CopperChestBlocks.registerEntityType();
+        vanillabackfill.content.copper.CopperGolemStatueBlocks.registerEntityType();
     }
 
     /** The ITEM registry window, including the copper armour material

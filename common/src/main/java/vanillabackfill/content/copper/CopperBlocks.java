@@ -29,7 +29,7 @@ public final class CopperBlocks {
     public static synchronized void register() {
         if (registered) return;
         for (String set : CopperWeathering.SETS) {
-            if (set.equals("copper_chest")) continue;  // ChestBlock-based, built below
+            if (set.equals("copper_chest") || set.equals("copper_golem_statue")) continue;  // built below
             for (int i = 0; i < 4; i++) {
                 String id = CopperWeathering.W_PREFIX[i] + set;
                 BLOCKS.put(id, weathering(set, CopperWeathering.age(i)));
@@ -40,6 +40,7 @@ public final class CopperBlocks {
             }
         }
         CopperChestBlocks.create(BLOCKS);
+        CopperGolemStatueBlocks.create(BLOCKS);
         for (Map.Entry<String, Block> e : BLOCKS.entrySet()) {
             Registry.register(BuiltInRegistries.BLOCK,
                     vanillabackfill.content.CopperAge.vanilla(e.getKey()), e.getValue());

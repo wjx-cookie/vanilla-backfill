@@ -8,14 +8,14 @@ import java.util.Set;
  *  only, and soundIds() for the exact-audio hard gate.
  *
  *  Landed so far: step 1 weathering_copper_blocks (24 block ids),
- *  step 2 copper_chest (8 block ids + 6 hinge sounds), and step 5 items
- *  (copper_nugget / copper_tools / copper_armor / copper_horse_armor).
- *  Steps 3-4 (copper_golem_statue, copper_golem, shelf) are not declared
- *  until their cards land. */
+ *  step 2 copper_chest (8 block ids + 6 hinge sounds),
+ *  step 3 copper_golem_statue (8 block ids + 1 pose sound), and step 5
+ *  items (copper_nugget / copper_tools / copper_armor / copper_horse_armor).
+ *  Step 4 (copper_golem, shelf) is not declared until its card lands. */
 public final class CopperIds {
     private CopperIds() {}
 
-    /** Card weathering_copper_blocks: the three landed 26.4
+    /** Card weathering_copper_blocks: the five landed 26.4
      *  WeatheringCopperCollection sets, each 4 weathering + 4 waxed ids.
      *  Verified against 26.4 WeatheringCopperCollection.PREFIXES and the
      *  49-id blockstates diff against 1.21.1; none exist in 1.21.1. */
@@ -31,7 +31,10 @@ public final class CopperIds {
             "waxed_copper_lantern", "waxed_exposed_copper_lantern", "waxed_weathered_copper_lantern", "waxed_oxidized_copper_lantern",
             // card copper_chest: 26.4 COPPER_CHEST collection + COPPER_CHESTS tag
             "copper_chest", "exposed_copper_chest", "weathered_copper_chest", "oxidized_copper_chest",
-            "waxed_copper_chest", "waxed_exposed_copper_chest", "waxed_weathered_copper_chest", "waxed_oxidized_copper_chest"
+            "waxed_copper_chest", "waxed_exposed_copper_chest", "waxed_weathered_copper_chest", "waxed_oxidized_copper_chest",
+            // card copper_golem_statue: 26.4 COPPER_GOLEM_STATUE collection + tag
+            "copper_golem_statue", "exposed_copper_golem_statue", "weathered_copper_golem_statue", "oxidized_copper_golem_statue",
+            "waxed_copper_golem_statue", "waxed_exposed_copper_golem_statue", "waxed_weathered_copper_golem_statue", "waxed_oxidized_copper_golem_statue"
         ));
     }
 
@@ -57,7 +60,9 @@ public final class CopperIds {
             "item.armor.equip_copper",
             "block.copper_chest.open", "block.copper_chest.close",
             "block.copper_chest_weathered.open", "block.copper_chest_weathered.close",
-            "block.copper_chest_oxidized.open", "block.copper_chest_oxidized.close"
+            "block.copper_chest_oxidized.open", "block.copper_chest_oxidized.close",
+            // CopperGolemStatueBlock.updatePose (SoundEvents.java:318)
+            "entity.copper_golem_become_statue"
         ));
     }
 }

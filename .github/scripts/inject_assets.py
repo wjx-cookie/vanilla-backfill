@@ -233,6 +233,9 @@ def asset_paths_for(ident):
 all_asset_paths = set()
 for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS:
     all_asset_paths |= asset_paths_for(ident)
+# The copper-golem-statue item models lower to this 26.4 template parent;
+# it is not id-prefixed by any landed id, so select it explicitly.
+all_asset_paths.add("models/item/template_copper_golem_statue.json")
 
 # Explicitly accounted-for channels that are NOT written.
 particle_defs = [p for p in ENTRIES
@@ -324,8 +327,18 @@ def convert_items_definition(ident, raw):
         # placed block still uses the injected blockstates/<id>.json
         # variants, which is where 1.21.1 reads the mode. Documented in
         # known_diffs.md; nothing is silently dropped.
-        fallback = model.get("fallback", {}).get("model", "")
-        if fallback.startswith("minecraft:block/"):
+        fb = model.get("fallback", {})
+        # 26.4 copper-golem-statue items select a minecraft:special model
+        # whose "base" is a plain item model; 1.21.1 has no select/special
+        # drivers, so the exact fallback base becomes the single item model.
+        if fb.get("type") == "minecraft:special":
+            base = fb.get("base", "")
+            if base.startswith("minecraft:item/"):
+                return json.dumps({"parent": base}, indent=2, ensure_ascii=False)
+            unsupported.append("items/%s.json: select special fallback %s" % (ident, base))
+            return None
+        fallback = fb.get("model", "")
+        if isinstance(fallback, str) and fallback.startswith("minecraft:block/"):
             return json.dumps({"parent": fallback}, indent=2, ensure_ascii=False)
         unsupported.append("items/%s.json: select fallback %s" % (ident, fallback))
         return None
@@ -720,6 +733,11 @@ COPPER_RECIPES = (
     "copper_chest",
     "waxed_copper_chest_from_honeycomb", "waxed_exposed_copper_chest_from_honeycomb",
     "waxed_weathered_copper_chest_from_honeycomb", "waxed_oxidized_copper_chest_from_honeycomb",
+    # card copper_golem_statue: 4 honeycomb waxing recipes
+    "waxed_copper_golem_statue_from_honeycomb",
+    "waxed_exposed_copper_golem_statue_from_honeycomb",
+    "waxed_weathered_copper_golem_statue_from_honeycomb",
+    "waxed_oxidized_copper_golem_statue_from_honeycomb",
 )
 COPPER_RECIPE_ADVANCEMENTS = (
     ("misc", "copper_nugget"), ("misc", "copper_nugget_from_blasting"),
@@ -735,6 +753,11 @@ COPPER_RECIPE_ADVANCEMENTS = (
     ("building_blocks", "waxed_exposed_copper_chest_from_honeycomb"),
     ("building_blocks", "waxed_weathered_copper_chest_from_honeycomb"),
     ("building_blocks", "waxed_oxidized_copper_chest_from_honeycomb"),
+    # card copper_golem_statue
+    ("building_blocks", "waxed_copper_golem_statue_from_honeycomb"),
+    ("building_blocks", "waxed_exposed_copper_golem_statue_from_honeycomb"),
+    ("building_blocks", "waxed_weathered_copper_golem_statue_from_honeycomb"),
+    ("building_blocks", "waxed_oxidized_copper_golem_statue_from_honeycomb"),
 )
 for name in COPPER_RECIPES:
     rel = "recipe/" + name + ".json"
@@ -759,6 +782,8 @@ COPPER_VERBATIM_TAGS = (
     "tags/block/incorrect_for_copper_tool.json",
     "tags/block/copper_chests.json",
     "tags/item/copper_chests.json",
+    "tags/block/copper_golem_statues.json",
+    "tags/item/copper_golem_statues.json",
 )
 for rel in COPPER_VERBATIM_TAGS:
     if not data_exists(rel):

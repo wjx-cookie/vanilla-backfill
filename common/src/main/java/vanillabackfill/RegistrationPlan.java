@@ -65,6 +65,9 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         // card copper_chest: 8 blocks + 1 block entity type
                         "minecraft:copper_chest", "minecraft:exposed_copper_chest", "minecraft:weathered_copper_chest", "minecraft:oxidized_copper_chest",
                         "minecraft:waxed_copper_chest", "minecraft:waxed_exposed_copper_chest", "minecraft:waxed_weathered_copper_chest", "minecraft:waxed_oxidized_copper_chest",
+                        // card copper_golem_statue: 8 blocks + 1 block entity type
+                        "minecraft:copper_golem_statue", "minecraft:exposed_copper_golem_statue", "minecraft:weathered_copper_golem_statue", "minecraft:oxidized_copper_golem_statue",
+                        "minecraft:waxed_copper_golem_statue", "minecraft:waxed_exposed_copper_golem_statue", "minecraft:waxed_weathered_copper_golem_statue", "minecraft:waxed_oxidized_copper_golem_statue",
                         // pale garden / vegetation / ghasts group block ids
                         "minecraft:bush", "minecraft:cactus_flower",
                         "minecraft:chiseled_resin_bricks", "minecraft:closed_eyeblossom",

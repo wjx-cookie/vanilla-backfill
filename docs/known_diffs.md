@@ -1484,3 +1484,83 @@ lang 117→141、loot 42→66（+24 个方块战利品表）。
 425 逐字节或结构一致、334 显式降维、0 mismatches。
 注入器 stats：assets 550→566、lang 141→149、loot 66→74、
 tags 13→15、converted_data 95→105。
+
+---
+
+# 铜器时代组：第 3 步 copper_golem_statue
+
+## 逐条核实（26.4 源码 → 1.21.1 原生等价）
+- 26.4 `Blocks.java:5208-5219`：COPPER_GOLEM_STATUE 是
+  WeatheringCopperCollection，4 个 WeatheringCopperGolemStatueBlock（未涂蜡）
+  + 4 个 CopperGolemStatueBlock（涂蜡）。按同一 PREFIXES 生成 8 个 id
+  加入 `CopperWeathering.SETS`（现 5 组 40 id），第 1 步的
+  NEXT/PREVIOUS/WAXED/WAX_OFF 与氧化随机刻、第 1 步的蜜脾/斧守卫式
+  mixin 自动覆盖雕像；`verify_backfill.py` 风化集合轴 40/40、0 漂移。
+- 26.4 `CopperGolemStatueBlock.java`（197 行）逐条移植：
+  FACING / POSE / WATERLOGGED 三属性、默认态（北/站立/非含水）、
+  放置态（水平朝向反向 + 水源判定）、rotate/mirror、形状、
+  姿态切换（斧标签跳过，否则播 `entity.copper_golem_become_statue`、
+  切下一姿态、发 BLOCK_CHANGE）、isPathfindable、
+  比较器 `POSE.ordinal()+1`、onRemove 更新邻位比较器、
+  getFluidState / updateShape 的水排程。
+  - `Block.column(10.0, 0.0, 14.0)` →
+    `Block.box(3.0, 0.0, 3.0, 13.0, 14.0, 13.0)`，代数等价。
+  - 1.21.1 无 `BlockStateProperties.COPPER_GOLEM_POSE`，用
+    `EnumProperty.create("copper_golem_pose", Pose.class)` 自建同 id、
+    同 4 姿态（standing/sitting/running/star）与同序列化名；
+    `getNextPose` 按 `ByIdMap.continuous(..., ZERO)` 的越界回零语义实现。
+  - 1.21.1 `useItemOn` 返回 `ItemInteractionResult`：斧 →
+    `PASS_TO_DEFAULT_BLOCK_INTERACTION`（让 `AxeItem.useOn` 生效）、
+    其余 → `SUCCESS`（阻断后续物品交互），与 26.4 的 PASS/SUCCESS
+    分支语义一致，已核对 `ServerPlayerGameMode.useItemOn:333-360`。
+  - **蜜脾让渡**：26.4 `WeatheringCopperGolemStatueBlock.useItemOn`
+    对蜜脾返回 PASS，否则姿态切换会吞掉第 1 步已落地的
+    `HoneycombWaxMixin` 涂蜡链；本轮在风化子类里显式让渡蜜脾。
+  - 1.21.1 无 `shouldChangedStateKeepBlockEntity` /
+    `affectNeighborsAfterRemoval` / `getAnalogOutputSignal(...,Direction)` /
+    8 参 updateShape，均按 creaking_heart 卡同一范式降级并留痕。
+  - `getCloneItemStack` 的 26.4 `entity.getItem(...)` 会写入
+    `minecraft:block_state` 组件（1.21.1 无），本轮只携带自定义名。
+- 方块实体：26.4 `BlockEntityTypes` 新增 COPPER_GOLEM_STATUE 类型，
+  允许方块是整组展开。1.21.1 注册 `minecraft:copper_golem_statue`
+  类型绑定全部 8 个方块；实体保存 CustomName 与更新包。
+  26.4 的 `setComponents/collectComponents`、
+  `removeStatue`（生成铜傀儡）、`getItem` 的方块状态组件属第 4 步，
+  本轮不做。
+- 音效精确：`entity.copper_golem_become_statue`
+  （`SoundEvents.java:318`）加入 soundIds 与精确音频硬门禁，
+  由 `CopperSounds.get` 取得，未用 1.21.1 相似音替代。
+
+## 数据/资源层
+- 8 个 blockstates / items 定义 / 战利品表 / 8 个翻译键自动选中注入；
+  4 个 `models/block/<stage>_copper_golem_statue.json` 逐字注入。
+- 8 个 `items/<id>.json` 是 `minecraft:select` + `minecraft:special`
+  fallback，注入器扩展 select 分支：取其
+  `fallback.base = minecraft:item/template_copper_golem_statue` 作为
+  1.21.1 单一父模型（精确降级，不是近似）；模板模型显式加入选择集
+  并逐字注入。该模板 1.21.1 无，若不注入会显示缺模型。
+- 4 个 `waxed_copper_golem_statue_from_honeycomb` 配方 + 4 个配方书进度、
+  2 个 `copper_golem_statues` 标签逐字/降维注入。
+
+## 显式缺口（不写假数据）
+- 26.4 `WeatheringCopperGolemStatueBlock.useItemOn` 的
+  「斧 + 未风化 + 有雕像实体 → 移除雕像并生成铜傀儡」分支依赖
+  `CopperGolem` 实体与 `EntitySpawnReason`，属第 4 步，未落地。
+- 26.4 的 `shouldChangedStateKeepBlockEntity`、
+  `BlockItemStateProperties` / `collectComponents` / `setComponents`、
+  `BlockSoundSets.COPPER_GOLEM_STATUE`、`PushReaction.POPPED` 在
+  1.21.1 无对应；属性暂借 `SoundType.COPPER` / `DESTROY`，
+  强度 3.0/6.0、mapColor METAL 按 26.4 逐值还原。
+- 26.4 的 `minecraft:copper_golem_statue` 特殊实体渲染模型与
+  `textures/entity/copper_golem/*` 在 1.21.1 无读取通道，不注入；
+  物品形态用模板模型承载，方块形态用注入的 blockstates/models。
+- 组卡第 4 步（copper_golem、shelf）未落地；组级三条轴里
+  「置物架链长 3 与比较器位或」尚未联验，
+  「容器槽位」轴本轮无新增容器内快照。
+
+## 验收数值
+本地实测：86 blocks / 135 guard ids / 37 declared item ids 全部 0 missing；
+风化集合 40 generated / 40 declared，0 漂移；100 个精确音效事件；
+438 逐字节或结构一致、364 显式降维、0 mismatches。
+注入器 stats：assets 570→591、models_item_converted 42→50、
+lang 149→157、loot 74→82、tags 15→17、converted_data 105→113。
