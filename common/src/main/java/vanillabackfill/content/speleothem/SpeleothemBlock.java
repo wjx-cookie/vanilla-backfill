@@ -18,7 +18,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.entity.projectile.ThrownTrident;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -418,7 +418,8 @@ public abstract class SpeleothemBlock extends Block implements SimpleWaterlogged
                 .setValue(TIP_DIRECTION, direction)
                 .setValue(THICKNESS, thickness)
                 .setValue(WATERLOGGED, level.getFluidState(pos).isSourceOfType(Fluids.WATER));
-        level.setBlockAndUpdate(pos, state);
+        // 26.4 setBlockAndUpdate == 1.21.1 setBlock(pos, state, 3)
+        level.setBlock(pos, state, 3);
     }
 
     private void createMergedTips(BlockState tipState, LevelAccessor level, BlockPos tipPos) {
