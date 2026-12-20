@@ -4,6 +4,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+import vanillabackfill.client.FallingLeavesParticleClient;
 import vanillabackfill.client.FireflyParticleClient;
 import vanillabackfill.client.TrailParticleClient;
 import vanillabackfill.content.palegarden.Trail;
@@ -20,5 +21,8 @@ public final class ClientParticleProviders {
         VegetationParticles.register();
         event.registerSpriteSet(Trail.TYPE, TrailParticleClient.Provider::new);
         event.registerSpriteSet(VegetationParticles.FIREFLY, FireflyParticleClient.Provider::new);
+        event.registerSpriteSet(
+                vanillabackfill.content.palegarden.Particles.get("pale_oak_leaves"),
+                FallingLeavesParticleClient.Provider::new);
     }
 }

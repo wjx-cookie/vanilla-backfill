@@ -139,7 +139,7 @@ def group_block_ids(rel):
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java")))
-PARTICLE_IDS = ["trail", "firefly"]
+PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS)
 
@@ -256,10 +256,28 @@ else:
 written_particle_defs = 0
 for pid in PARTICLE_IDS:
     rel = "particles/" + pid + ".json"
-    if asset_exists(rel):
-        write("assets/minecraft/" + rel, read_asset(rel))
-        stats["assets"] += 1
-        written_particle_defs += 1
+    if not asset_exists(rel):
+        continue
+    raw = read_asset(rel)
+    write("assets/minecraft/" + rel, raw)
+    stats["assets"] += 1
+    written_particle_defs += 1
+    # 26.4 particle defs list sprites by id (e.g. "minecraft:pale_oak_0").
+    # 1.21.1 loads them from textures/particle/<name>.png. The ids do not
+    # share the particle id as a prefix, so asset_paths_for() cannot find
+    # them; inject them explicitly from the definition itself.
+    try:
+        sprites = json.loads(raw).get("textures", [])
+    except ValueError:
+        sprites = []
+    for sprite in sprites:
+        if not isinstance(sprite, str):
+            continue
+        name = sprite[len("minecraft:"):] if sprite.startswith("minecraft:") else sprite
+        tex = "textures/particle/" + name + ".png"
+        if asset_exists(tex):
+            write("assets/minecraft/" + tex, read_asset_bin(tex), binary=True)
+            stats["assets"] += 1
 stats["particle_defs_skipped"] = len(particle_defs) - written_particle_defs
 
 

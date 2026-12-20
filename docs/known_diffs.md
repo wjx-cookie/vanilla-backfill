@@ -554,3 +554,20 @@ offset=2.0、tick_chance=0.0111）。两版 `AmbientMoodSettings` /
   `minecraft:` 落叶粒子 id 与客户端表现未做。
 - 第 3 批 `c52a91c` 云端构建：21 步全绿（注入层 + Build 均 success），
   已实际查证；但差分/服务端对拍仍未执行，编译绿不是完成信号。
+
+## falling_leaf_particles：苍白橡树落叶粒子通道闭合
+核实 26.4 `FallingParticle.java`(108 行) 与
+`FallingLeavesParticle.java` 的 `PaleOakProvider`：
+`FallingLeavesParticleClient` 以 1.21.1 `TextureSheetParticle` 逐行承载
+（quadSize / gravity / roll+oRoll / friction / onGround / setSize / move
+1.21.1 全部原生存在），仅 `Layer.OPAQUE` → `PARTICLE_SHEET_OPAQUE`。
+PaleOakProvider 六常量 0.07F / 10.0F / swirl true / flowAway false /
+2.0F / 0.021F 按源码落。
+此前发现的**既有缺口**已修：`particles/pale_oak_leaves.json` 与 12 张
+`textures/particle/pale_oak_*.png` 从未注入，且该粒子没有客户端 provider。
+注入器 `PARTICLE_IDS` 补 `pale_oak_leaves`，并从粒子定义文件的 textures
+列表显式推导贴图路径注入（贴图名不带粒子 id 前缀，通用前缀匹配选不中）；
+两个加载器的客户端入口补 provider 注册。
+`cherry_leaves` 为 1.21.1 原生粒子，不重复注册；`tinted_leaves`、
+红/橙/黄杨木落叶粒子属后续组，未在本组冒充完成。
+`ChickenSoundVariant` 注册表与编解码（卡的另一半查证索引）仍未落地。
