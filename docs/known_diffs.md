@@ -624,3 +624,24 @@ PaleOakProvider 六常量 0.07F / 10.0F / swirl true / flowAway false /
   编译/数据加载结论未取得。
 - `ChickenSoundVariant` 注册表与编解码（falling_leaf_particles 卡的
   另一半查证索引）仍未落地；差分验收、服务端对拍仍未执行。
+
+## 第 5 批（blue_egg / brown_egg）与构建失败记录
+- `e4020b2` 云端 Build **失败**：`AttachedToLogsDecorator.java:11 cannot find
+  symbol`。原因是 `Util` 在 1.21.1 是 `net.minecraft.Util`（旧包），
+  不是 `net.minecraft.util.Util`；已改正（同组的 CreakingHeartDecorator
+  本来就用的正确包名，是我写新文件时没对齐）。
+- `blue_egg` / `brown_egg` 落地范围：26.4 `Items.java:2012/2020` 两物品均为
+  `EggItem` + `stacksTo(16)`；1.21.1 原生 `EggItem` 已有，故物品、模型、
+  贴图、语言键（`item.minecraft.blue_egg` = Blue Egg、
+  `item.minecraft.brown_egg` = Brown Egg）经注入器 `EGG_IDS` 通道落地，
+  Fabric/NeoForge 的 ITEM 窗口接线。
+- **明确未落地**：26.4 两物品还带
+  `delayedHolderComponent(DataComponents.CHICKEN_VARIANT, COLD/WARM)`，
+  以及"使用该蛋生成对应变种鸡（幼体）"的卡期望。26.4 的
+  `chicken_variant` / `chicken_sound_variant` 数据驱动注册表依赖
+  `ClientAsset`、`ModelAndTexture`、`SpawnPrioritySelectors`、
+  `Registries.CHICKEN_VARIANT` 等 1.21.1 完全没有的类；因此这两枚蛋目前
+  按 1.21.1 普通鸡蛋的投掷/孵化行为工作，**不冒充变种行为已完成**。
+- 同批 `cold_warm_mob_variants`、`sheep_biome_tinting`、
+  `wolf_sound_variants`、`test_block`、`test_instance_block` 均未开工；
+  差分验收、服务端对拍仍未执行。

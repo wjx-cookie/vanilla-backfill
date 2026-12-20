@@ -45,6 +45,7 @@ public final class BackfillNeoForge {
             PaleGarden.register();
             vanillabackfill.content.StorageBasics.registerItems();
             vanillabackfill.content.Vegetation.registerItems();
+            vanillabackfill.content.vegetation.VegetationEggs.register();
         }
         vanillabackfill.content.StorageBasics.registerTypes();
     }
