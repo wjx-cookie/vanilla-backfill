@@ -1312,3 +1312,97 @@ VERIFY OK 仍不等于整组完成。
   copper_golem_statue、copper_golem、shelf）未落地；
   组级三条轴（置物架链长 3/比较器位或、铜氧化随机刻、
   容器槽位）尚未联验。未跑游戏内快照差分与专用服务器对拍。
+
+---
+
+# 铜器时代组：第 1 步 weathering_copper_blocks
+
+## 26.4 模型（逐行核实）
+- `WeatheringCopperCollection.java`：STATES =
+  UNAFFECTED/EXPOSED/WEATHERED/OXIDIZED；
+  PREFIXES.weathering = ""/"exposed_"/"weathered_"/"oxidized_"，
+  PREFIXES.waxed = "waxed_"/"waxed_exposed_"/"waxed_weathered_"/"waxed_oxidized_"；
+  `registerBlocks` 用 weatheringFactory 造 4 个可风化方块、
+  waxedBlockFactory（普通类）造 4 个涂蜡方块。
+- `WeatheringCopper.java:22-45`：NEXT_BY_BLOCK 由每个
+  collection 的 `weathering().progressMapping()` 组成，
+  只有未涂蜡的 4 阶段链；涂蜡变体**永不风化**；
+  getChanceModifier 在 UNAFFECTED 为 0.75F，其余 1.0F。
+- `block_transformer/{axe,honeycomb,shovel,hoe}.json`
+  是数据驱动的规则表（rule_based / matching_blocks /
+  copy_properties / matching_block_tag / offset / disallowed_faces /
+  sound / particle / item_damage_per_use / transform_type /
+  drop_strategy / loot）。1.21.1 无 BlockTransformer 注册表，
+  这 4 个文件**不注入**（复制过去只是死数据）。
+  逐条核实其语义与 1.21.1 硬编码交互等价：
+  - shovel/hoe 的规则完全对应 1.21.1 `ShovelItem.FLATTENABLES` /
+    `HoeItem.TILLABLES`，音效 `item.shovel.flatten` /
+    `item.hoe.till` 两版都有，无需改动；
+  - honeycomb 是 `HoneycombItem.WAXABLES` 的数据形式
+    （+ 26.4 新增铜方块），音效 `item.honeycomb.wax_on`、
+    levelEvent 3003 两版相同；
+  - axe 三组铜规则对应 1.21.1 `AxeItem.evaluateNewBlockState`
+    的 `WeatheringCopper.getPrevious`（AXE_SCRAPE + 3005）与
+    `HoneycombItem.WAX_OFF_BY_BLOCK`（AXE_WAX_OFF + 3004），
+    音效 id 两版一致；剥皮规则 25 条 vs 1.21.1 的 21 条，
+    差集恰 4 条：pale_oak_log/wood、poplar_log/wood。
+
+## 落地（1.21.1 原生精确承载 + 守卫式注入点）
+- `CopperWeathering`：手持 26.4 的 NEXT（12 条 4 阶段链段）、
+  PREVIOUS（逆）、WAXED（24 条同阶段涂蜡）、WAX_OFF（逆）、
+  `first`（回退到 UNAFFECTED）；`getNext(BlockState)` 覆写在
+  模组自有 WeatheringBody 接口上，`changeOverTime` /
+  `isRandomlyTicking` / `getChanceModifier` 全走 1.21.1
+  `ChangeOverTimeBlock` 与 `WeatheringCopper` 原生机制，
+  因此**铜氧化随机刻**（组级三条轴之一）在本组精确复现。
+- `CopperBlocks`：按 26.4 的 `Blocks.java:2387-2405/4383-4395`
+  注册 3 组 × 8 = 24 个方块，id 与 26.4 blockstates 差集一致；
+  风化类 `Bars/Chain/Lantern` extends
+  `IronBarsBlock/ChainBlock/LanternBlock` implements
+  WeatheringCopper（与 26.4 的 WeatheringCopperBarsBlock /
+  WeatheringCopperChainBlock / WeatheringLanternBlock 逐行同构），
+  涂蜡类直接用 1.21.1 普通类；24 个 BlockItem 在 ITEM 窗口注册。
+- `HoneycombWaxMixin`（getWaxed HEAD cancellable）与
+  `AxeCopperTransformMixin`（evaluateNewBlockState HEAD cancellable）
+  把模组链挂进 1.21.1 原生交互；守卫未激活时原版逐字节不变，
+  无 @Overwrite、无全局 Redirect。Axe 的剥皮分支补上
+  pale_oak_log/wood → stripped_pale_oak_log/wood
+  （PaleOakSet 已注册目标方块），播 AXE_STRIP。
+- 粒子：1.21.1 的 levelEvent 3003/3004/3005 本来就是
+  涂蜡/去蜡/刮除粒子，26.4 的 `TransformParticle` 数据字段
+  无 1.21.1 对应类，复用原版 levelEvent 而不造新粒子类型。
+- 音效全部精确：两版都有 `item.axe.scrape` /
+  `item.axe.wax_off` / `item.axe.strip` /
+  `item.honeycomb.wax_on` / `item.shovel.flatten` / `item.hoe.till`，
+  未新增注册、未用相似音频替代。
+
+## 显式缺口（不写假数据）
+- 26.4 的 `BlockTransformer` 注册表、`RuleBasedStateProvider`、
+  `TransformParticle`、`TransformType`、`DropStrategy` 1.21.1 全无；
+  4 个 `block_transformer/*.json` 不注入。
+  `axe.json` 的 `transform_type: copper_chest` 与
+  `neighbor_update: false` 属第 2 张卡 copper_chest。
+- 26.4 剥皮规则里 poplar_log/wood 两条属
+  「杨木与斑驳森林」组（未落地），不写指向不存在方块的映射。
+- 26.4 把 `LIGHTNING_ROD` 也变成
+  WeatheringCopperCollection（新增 7 个风化/涂蜡变体），
+  但 1.21.1 的 `minecraft:lightning_rod` 是原版方块，
+  按「不改 1.21.1 原版对象」本轮不动；
+  `copper_torch` / `copper_wall_torch` 依赖
+  `ParticleTypes.COPPER_FIRE_FLAME`（1.21.1 无），同样留到后续。
+- 26.4 `BlockSoundSets.COPPER/CHAIN/LANTERN` 声音集 1.21.1 无，
+  属性暂借 1.21.1 `SoundType.COPPER/CHAIN/LANTERN`；
+  强度/亮度/推反应按 26.4 源码逐值还原。
+- 组卡第 2–4 步（copper_chest、copper_golem_statue、
+  copper_golem、shelf）未落地；组级三条轴里
+  「置物架链长 3 与比较器位或」「容器槽位」尚未联验。
+
+## 验收数值
+`verify_backfill.py` 新增风化集合一致性轴：
+CopperWeathering 的 SETS/PREFIXES 生成 24 个 id
+与 CopperIds.blockIds() 24 个声明 0 漂移。
+本地实测：70 blocks / 119 guard ids / 37 declared item ids
+全部 0 missing；93 精确音效事件；
+412 逐字节或结构一致、311 显式降维、0 mismatches。
+注入器 stats：assets 446→550、models_item_converted 26→38、
+lang 117→141、loot 42→66（+24 个方块战利品表）。

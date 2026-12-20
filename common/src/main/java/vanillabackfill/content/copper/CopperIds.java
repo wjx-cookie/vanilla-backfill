@@ -13,8 +13,21 @@ import java.util.Set;
 public final class CopperIds {
     private CopperIds() {}
 
+    /** Card weathering_copper_blocks: the three landed 26.4
+     *  WeatheringCopperCollection sets, each 4 weathering + 4 waxed ids.
+     *  Verified against 26.4 WeatheringCopperCollection.PREFIXES and the
+     *  49-id blockstates diff against 1.21.1; none exist in 1.21.1. */
     public static Set<String> blockIds() {
-        return new LinkedHashSet<>();
+        // Explicit literals: the injector and verify_backfill.py read this
+        // method's string literals to select the 26.4 asset/data channels.
+        return new LinkedHashSet<>(java.util.List.of(
+            "copper_bars", "exposed_copper_bars", "weathered_copper_bars", "oxidized_copper_bars",
+            "waxed_copper_bars", "waxed_exposed_copper_bars", "waxed_weathered_copper_bars", "waxed_oxidized_copper_bars",
+            "copper_chain", "exposed_copper_chain", "weathered_copper_chain", "oxidized_copper_chain",
+            "waxed_copper_chain", "waxed_exposed_copper_chain", "waxed_weathered_copper_chain", "waxed_oxidized_copper_chain",
+            "copper_lantern", "exposed_copper_lantern", "weathered_copper_lantern", "oxidized_copper_lantern",
+            "waxed_copper_lantern", "waxed_exposed_copper_lantern", "waxed_weathered_copper_lantern", "waxed_oxidized_copper_lantern"
+        ));
     }
 
     /** Exact 26.4 item ids, verified against 26.4 Items.java:

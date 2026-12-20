@@ -117,6 +117,22 @@ if missing_item_guard:
 print("Landed-item coherence: %d declared ids, %d missing"
       % (len(item_ids), len(missing_item_guard)))
 
+# Card weathering_copper_blocks: the 26.4 collection prefixes in
+# CopperWeathering must generate exactly the ids declared in CopperIds,
+# otherwise the injector selects channels the mod does not register.
+cw = (ROOT / "common/src/main/java/vanillabackfill/content/copper/CopperWeathering.java").read_text(encoding="utf-8")
+def array(name):
+    m = re.search(r'String\[\]\s+' + name + r'\s*=\s*\{([^}]*)\}', cw)
+    return re.findall(r'"([a-z0-9_]*)"', m.group(1)) if m else []
+sets, wp, xp = array("SETS"), array("W_PREFIX"), array("X_PREFIX")
+generated = {p + s for s in sets for p in wp + xp}
+copper_blocks = group_block_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java")
+if generated and generated != copper_blocks:
+    errors.append("weathering collection ids != CopperIds.blockIds(): "
+                  + ", ".join(sorted(generated ^ copper_blocks)))
+print("Weathering collection: %d generated ids, %d declared, %d drift"
+      % (len(generated), len(copper_blocks), len(generated ^ copper_blocks)))
+
 
 # ---- 2. sound-gate coherence -----------------------------------------------
 sound_ids = set()

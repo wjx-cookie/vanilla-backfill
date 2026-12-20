@@ -13,6 +13,7 @@ public final class CopperAge {
     /** Registration window for loaders that register everything at once. */
     public static void register() {
         registerSounds();
+        registerBlocks();
         registerItems();
     }
 
@@ -20,9 +21,15 @@ public final class CopperAge {
         vanillabackfill.content.copper.CopperSounds.register();
     }
 
+    /** The BLOCK registry window. */
+    public static void registerBlocks() {
+        vanillabackfill.content.copper.CopperBlocks.register();
+    }
+
     /** The ITEM registry window, including the copper armour material
      *  holder that the armour items depend on. */
     public static void registerItems() {
+        vanillabackfill.content.copper.CopperBlocks.registerItems();
         vanillabackfill.content.copper.CopperItems.register();
     }
 }

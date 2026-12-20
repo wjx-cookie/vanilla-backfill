@@ -21,7 +21,9 @@
     "ChickenVariantDataMixin",
     "SalmonBucketMixin",
     "LeashKnotSoundMixin",
-    "LeashBreakSoundMixin"
+    "LeashBreakSoundMixin",
+    "HoneycombWaxMixin",
+    "AxeCopperTransformMixin"
   ],
   "server": [],
   "client": [

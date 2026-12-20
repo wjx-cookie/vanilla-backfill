@@ -54,6 +54,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Vegetation.registerBlocks();
             vanillabackfill.content.vegetation.TestBlocks.registerBlocks();
             vanillabackfill.content.Ghasts.registerBlocks();
+            vanillabackfill.content.CopperAge.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
