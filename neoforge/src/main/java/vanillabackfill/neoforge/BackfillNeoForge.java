@@ -37,6 +37,12 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.SOUND_EVENT) {
             vanillabackfill.content.vegetation.VegetationSounds.register();
             vanillabackfill.content.ghasts.GhastsSounds.register();
+            vanillabackfill.content.CopperAge.registerSounds();
+        }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ARMOR_MATERIAL) {
+            // CopperArmorMaterial.touch() is idempotent; whichever window
+            // fires first creates the holder, the other reuses it.
+            vanillabackfill.content.copper.CopperArmorMaterial.touch();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ENTITY_TYPE) {
             vanillabackfill.content.ghasts.GhastsEntityTypes.register();
@@ -56,6 +62,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.vegetation.VegetationEggs.register();
             vanillabackfill.content.vegetation.TestBlocks.registerItems();
             vanillabackfill.content.Ghasts.registerItems();
+            vanillabackfill.content.CopperAge.registerItems();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();

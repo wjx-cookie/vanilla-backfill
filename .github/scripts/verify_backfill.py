@@ -35,6 +35,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
     "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java",
     "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java",
+    "common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"

@@ -1220,3 +1220,95 @@ predicates、`TestBlocks` 三窗口、`Ghasts` 四窗口、
 注入器 stats：assets 380、lang 106、converted_data 69。
 未跑游戏内快照差分、专用服务器对拍；编译绿与
 VERIFY OK 仍不等于整组完成。
+
+---
+
+# 铜器时代组：第 5 步四张物品卡
+
+`d29a888` 的 CI 全绿（Fetch → Inject → Verify → Build 四步全过），
+恶魂与坐骑组九张卡的注册与资源层通过编译与静态差分。
+
+## 逐条核实（26.4 源码 → 1.21.1 原生等价）
+- 26.4 `ToolMaterial.java:23`：COPPER =
+  `(INCORRECT_FOR_COPPER_TOOL, 190, 5.0F, 1.0F, 13, COPPER_TOOL_MATERIALS)`。
+  1.21.1 `Tier.java`(9-24) 恰有这六个取值点 + `createToolProperties`，
+  故 `CopperTier` 精确实现：耐久 190、速度 5.0、攻击加成 1.0、
+  附魔 13、错误挖掘标签 `incorrect_for_copper_tool`、
+  修复材料 `copper_ingot`（26.4 `copper_tool_materials.json`
+  内容只有 `minecraft:copper_ingot`）。
+- 26.4 `Items.java:1630-1634` 的 `sword/shovel/pickaxe/axe/hoe`
+  基线 (3.0,-2.4)/(1.5,-3.0)/(1.0,-2.8)/(7.0,-3.2)/(-1.0,-2.0)
+  与 1.21.1 `Items.java:939-953` 的
+  `SwordItem/ShovelItem/PickaxeItem/AxeItem/HoeItem.createAttributes`
+  同值；`ToolMaterial.createToolAttributes` 与 1.21.1
+  `DiggerItem.createAttributes` 的 ADD_VALUE 修饰逐行一致。
+- 26.4 `ArmorMaterials.java:12-14` COPPER = 耐久系数 11、
+  防御 (靴1/腿3/胸4/盔2/体4)、附魔 8、装备音、韧性 0.0、
+  击退抗性 0.0、修复铜锭、asset copper；
+  `ArmorType` 单位耐久 (11/16/15/13/16) 与 1.21.1
+  `ArmorItem.Type` 完全相同 → 实际耐久 121/176/165/143 精确。
+  1.21.1 `ArmorMaterial` 是注册进 `BuiltInRegistries.ARMOR_MATERIAL`
+  的 record（ArmorMaterials.java:112），故 `CopperArmorMaterial`
+  用 `Registry.registerForHolder` 登记 `minecraft:copper`，
+  装备音 `minecraft:item.armor.equip_copper` 精确注册进音效硬门禁。
+- `copper_horse_armor` 用 1.21.1 `AnimalArmorItem` +
+  `BodyType.EQUESTRIAN`（与 1.21.1 Items.java:1590-1599 同款）；
+  `Horse.isBodyArmorItem` 正是 `instanceof AnimalArmorItem &&
+  EQUESTRIAN`，因此装备判定原生可用。
+- `copper_nugget` 是纯物品（26.4 Items.java:2527），
+  1.21.1 无该 id，按普通 Item 精确注册。
+
+## 数据/资源层
+- 13 个 26.4 铜配方 + 13 个配方书解锁进度经
+  `convert_recipe` / `convert_advancement` 降到 1.21.1 形状写入；
+  `copper_ingot_from_nuggets` 与 `copper_nugget_from_blasting/
+  smelting` 让铜粒↔铜锭闭环可用。
+- 两个 26.4 标签逐字注入：`tags/item/copper_tool_materials.json`
+  （工具配方引用）、`tags/block/incorrect_for_copper_tool.json`
+  （Tier 错误挖掘标签，内容只有 1.21.1 已有的
+  `needs_diamond_tool` / `needs_iron_tool`）。
+- 11 个 `item.minecraft.copper_*` 翻译键进增量 lang；
+  物品模型、贴图、26.4 `items/` 定义经 `CopperIds.itemIds()` 选中注入。
+- 注入器实测：assets 380→446、lang 106→117、
+  converted_data 69→95、tags 11→13；
+  `verify_backfill.py` 46 blocks / 95 guard ids /
+  37 declared item ids 全 0 missing、93 个精确音效事件、
+  332 逐字节/结构一致、263 显式降维、0 mismatches。
+
+## 显式缺口（不写假组件）
+- 26.4 `DataComponents.WEAPON`（剑 Weapon(1)、工具
+  Weapon(2, disableBlockingSeconds)，斧为 5.0）1.21.1 无；
+  26.4 `Tool` 是 4 参（多 `canBreakBlocksInCreative`），
+  1.21.1 `Tier.createToolProperties` 是 3 参。
+  攻击伤害/速度、耐久、挖掘速度、附魔、修复精确；
+  "破盾时长"与剑的 `SWORD_INSTANTLY_MINES` 规则未复现。
+- 26.4 `DataComponents.BLOCK_TRANSFORMER`
+  （斧/锄/铲的氧化刮除、去蜡、涂蜡、路径变换，
+  数据驱动 `BlockTransformers` 注册表）1.21.1 无；
+  1.21.1 `AxeItem` 仍是硬编码 STRIPPABLES +
+  `WeatheringCopper` 刮除。属组内第 1 张卡
+  `weathering_copper_blocks` 的范围，此处不写假变换器。
+- 盔甲外观：26.4 用 `EQUIPPABLE.assetId` +
+  `equipment/` 通道（humanoid/copper.png、
+  humanoid_leggings/copper.png、horse_body/copper.png），
+  1.21.1 `ArmorMaterial.Layer` 读
+  `textures/models/armor/<name>_layer_1/2.png`，
+  两套版型不通用，未复制死贴图假装外观完成；
+  `copper_horse_armor` 的 1.21.1 渲染走
+  `textures/entity/horse/armor/horse_armor_copper.png`，同样缺失。
+- 盔甲 inventory 纹饰：26.4 用 `items/copper_helmet.json`
+  的 `minecraft:select` 按 trim 材质选模型（11 种，含 resin），
+  1.21.1 用 `models/item/<id>.json` 的 `overrides`
+  + `trim_type` 谓词（10 种，且 `iron` 对应
+  `iron_darker`）；11 张 26.4 trim 模型已注入但
+  1.21.1 不会读取，铜盔甲不显示纹饰模型覆盖，显式记录。
+- 26.4 `repairs_copper_armor` 标签 1.21.1 不读
+  （修复走 `ArmorMaterial.repairIngredient`），未写入死数据。
+- NeoForge 注册窗口：`ARMOR_MATERIAL` 与 `ITEM`
+  两个窗口都调幂等的 `CopperArmorMaterial.touch()`，
+  避免窗口先后导致 holder 未创建；其余沿用项目既有
+  "一个 RegisterEvent 窗口登记对应注册表"的做法。
+- 组卡第 1–4 步（weathering_copper_blocks、copper_chest、
+  copper_golem_statue、copper_golem、shelf）未落地；
+  组级三条轴（置物架链长 3/比较器位或、铜氧化随机刻、
+  容器槽位）尚未联验。未跑游戏内快照差分与专用服务器对拍。

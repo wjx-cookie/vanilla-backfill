@@ -156,7 +156,8 @@ def group_ids(rel, method):
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java"))
-             | set(group_block_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java")))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
@@ -164,8 +165,12 @@ EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/Ve
 # disc. Their item model definitions, textures and lang entries are selected
 # only because the card has landed.
 GHASTS_IDS = group_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java", "itemIds")
+# Cards copper_nugget / copper_tools / copper_armor / copper_horse_armor:
+# 11 exact 26.4 item ids, selected for asset/data injection only now that
+# the cards have landed.
+COPPER_IDS = group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java", "itemIds")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS,
-      "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS)
+      "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS, "copper item ids:", COPPER_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
          "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
@@ -177,7 +182,8 @@ def sound_event_ids():
     out = set()
     for rel in ("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
                 "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java",
-                "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java"):
+                "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java",
+                "common/src/main/java/vanillabackfill/content/copper/CopperIds.java"):
         f = ROOT / rel
         if not f.exists():
             continue
@@ -225,7 +231,7 @@ def asset_paths_for(ident):
 
 
 all_asset_paths = set()
-for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS:
+for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS:
     all_asset_paths |= asset_paths_for(ident)
 
 # Explicitly accounted-for channels that are NOT written.
@@ -434,7 +440,7 @@ extra_lang_keys = [
     "gamerule.locatorBar.description",
 ]
 incremental = pale_garden_convert.lang_entries(
-        lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS, extra_lang_keys)
+        lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS, extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
     print("LANG GAP (26.4 has no such key; additive lang is still complete for the rest): "
@@ -686,6 +692,53 @@ for rel in sorted(LOCATOR_BAR_SPRITES):
     else:
         write("assets/minecraft/" + rel, read_asset(rel))
     stats["assets"] += 1
+
+# ---- 5c. 铜器时代组：第 5 步物品卡的数据通道 -------------------------------
+# 13 copper recipes + their 13 recipe-book unlock advancements, exactly the
+# files 26.4 ships for the landed copper items. convert_recipe lowers the
+# 26.4 result {id} -> 1.21.1 {item} and ingredient strings; convert_advancement
+# lowers display.icon {id} and location predicates.
+COPPER_RECIPES = (
+    "copper_nugget", "copper_nugget_from_blasting", "copper_nugget_from_smelting",
+    "copper_ingot_from_nuggets",
+    "copper_sword", "copper_pickaxe", "copper_shovel", "copper_axe", "copper_hoe",
+    "copper_helmet", "copper_chestplate", "copper_leggings", "copper_boots",
+)
+COPPER_RECIPE_ADVANCEMENTS = (
+    ("misc", "copper_nugget"), ("misc", "copper_nugget_from_blasting"),
+    ("misc", "copper_nugget_from_smelting"), ("misc", "copper_ingot_from_nuggets"),
+    ("combat", "copper_sword"), ("combat", "copper_helmet"),
+    ("combat", "copper_chestplate"), ("combat", "copper_leggings"),
+    ("combat", "copper_boots"),
+    ("tools", "copper_pickaxe"), ("tools", "copper_shovel"),
+    ("tools", "copper_axe"), ("tools", "copper_hoe"),
+)
+for name in COPPER_RECIPES:
+    rel = "recipe/" + name + ".json"
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+    stats["converted_data"] += 1
+for folder, name in COPPER_RECIPE_ADVANCEMENTS:
+    rel = "advancement/recipes/" + folder + "/" + name + ".json"
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, pale_garden_convert.convert_advancement(read_data(rel)))
+    stats["converted_data"] += 1
+
+# 26.4 tags the landed copper items actually consume on 1.21.1:
+# copper_tool_materials is referenced by the tool recipes;
+# incorrect_for_copper_tool is the Tier's incorrect-for-drops tag.
+# Both contain only 1.21.1-existing ids/tags, so write verbatim.
+COPPER_VERBATIM_TAGS = (
+    "tags/item/copper_tool_materials.json",
+    "tags/block/incorrect_for_copper_tool.json",
+)
+for rel in COPPER_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

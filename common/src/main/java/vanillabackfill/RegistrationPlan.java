@@ -47,6 +47,14 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:brown_harness", "minecraft:green_harness",
                         "minecraft:red_harness", "minecraft:black_harness",
                         "minecraft:music_disc_tears",
+                        // copper age items + armour material holder
+                        "minecraft:copper",
+                        "minecraft:copper_nugget", "minecraft:copper_sword",
+                        "minecraft:copper_shovel", "minecraft:copper_pickaxe",
+                        "minecraft:copper_axe", "minecraft:copper_hoe",
+                        "minecraft:copper_helmet", "minecraft:copper_chestplate",
+                        "minecraft:copper_leggings", "minecraft:copper_boots",
+                        "minecraft:copper_horse_armor",
                         // pale garden / vegetation / ghasts group block ids
                         "minecraft:bush", "minecraft:cactus_flower",
                         "minecraft:chiseled_resin_bricks", "minecraft:closed_eyeblossom",
