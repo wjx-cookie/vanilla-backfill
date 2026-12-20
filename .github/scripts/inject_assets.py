@@ -163,7 +163,8 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
              | set(group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
                             "shelfBlockIds"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java"))
-             | set(group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java")))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
@@ -223,11 +224,12 @@ def asset_paths_for(ident):
 all_asset_paths = set()
 for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS:
     all_asset_paths |= asset_paths_for(ident)
-# The "sulfur" landed id prefixes sulfur_spike / potent_sulfur assets in
-# the same channels, but those two behaviour cards have NOT landed. Drop
-# their entire asset name family explicitly instead of letting the prefix
-# overlap silently inject an unlanded card's blockstates/models/textures.
-UNLANDED_ASSET_PREFIXES = ("sulfur_spike", "potent_sulfur")
+# The "sulfur" landed id prefixes sulfur_spike assets in the same
+# channels; sulfur_spike has now landed as a behaviour card, so its asset
+# family is selected by its own id. potent_sulfur has NOT landed and is
+# still explicitly excluded (the "sulfur" prefix would otherwise pull its
+# blockstates/models/textures in as an unlanded card).
+UNLANDED_ASSET_PREFIXES = ("potent_sulfur",)
 all_asset_paths = {p for p in all_asset_paths
                    if not any(p.split("/")[-1].startswith(x) for x in UNLANDED_ASSET_PREFIXES)}
 # The copper-golem-statue item models lower to this 26.4 template parent;
@@ -944,10 +946,10 @@ if data_exists(dnb):
 # recipe id they unlock. This keeps the 90 landed block ids and their 26.4
 # recipe/advancement chains in lockstep.
 SETS_BLOCK_IDS = group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java")
-SETS_RECIPE_BLOCKLIST = {
-    # consumes minecraft:sulfur_spike (unlanded behaviour card)
-    "sulfur_from_sulfur_spikes",
-}
+# sulfur_from_sulfur_spikes used to be blocked here because its ingredient
+# minecraft:sulfur_spike was unlanded; the sulfur_spike behaviour card has
+# now landed, so the recipe and its recipe-book advancement are injected.
+SETS_RECIPE_BLOCKLIST = set()
 SETS_RECIPES = []
 for p in ENTRIES:
     if not p.startswith(DATA + "recipe/") or not p.endswith(".json"):
@@ -982,6 +984,19 @@ SETS_VERBATIM_TAGS = (
     "tags/item/concrete_stairs.json", "tags/item/concrete_slabs.json",
 )
 for rel in SETS_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+# 26.4 speleothem system tags, written verbatim: every value is either a
+# 1.21.1 native id or one of this batch's two landed ids.
+SPELEOTHEM_VERBATIM_TAGS = (
+    "tags/block/speleothems.json",
+    "tags/block/melts_icicle_above.json",
+    "tags/block/large_icicle_replaceable.json",
+    "tags/block/sulfur_spike_replaceable_blocks.json",
+)
+for rel in SPELEOTHEM_VERBATIM_TAGS:
     if not data_exists(rel):
         sys.exit("26.4 data missing: " + rel)
     write("data/minecraft/" + rel, read_data(rel))

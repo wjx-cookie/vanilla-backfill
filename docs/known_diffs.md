@@ -1822,3 +1822,80 @@ group blockIds() 口径 200 个。277 guard ids、51 declared item ids、
 1009 逐字节或结构一致、1186 显式降维、0 mismatches。
 注入器 stats：assets 1297、models_item_converted 175、lang 315、
 loot 209、tags 37、converted_data 654。
+
+# 26.4 洞穴堆积体体系：2 单元落地（行为层硬骨头）
+
+## 清点口径更新
+上一轮剩 **44 个完全未动**；本轮推进 `icicle` 与 `sulfur_spike`
+两个行为卡，剩 **42 个完全未动**。这是第一轮真正落地 26.4
+`SpeleothemBlock` 体系的改动，不是注册/资产层攒量。
+
+## 逐方法行为落地
+- 参考仓 `SpeleothemBlock.txt`（40+ 方法）与 `SpeleothemThickness.txt`
+  全文伪代码、26.4 `SpeleothemBlock.java` 源码逐条承载到 1.21.1
+  原生 `Block` + `Fallable` + `SimpleWaterloggedBlock`：状态属性
+  TIP_DIRECTION / THICKNESS（自建同名同序列化值枚举）/ WATERLOGGED、
+  六个 column 形状（与 1.21.1 `PointedDripstoneBlock` 的 box 逐值相同）、
+  canSurvive / updateShape / getStateForPlacement / 粗细计算 /
+  三叉戟击碎 / tick 生成下落钟乳石 / onBrokenAfterFall /
+  getFallDamageSource / getShape / 随机刻生长链（含 findTip、
+  findBlockVertical、canTipGrow、grow、growStalagmiteBelow、合并尖）、
+  滴水粒子、摔落伤害。概率 0.011377778、生长长 7、石笋搜索 10、
+  伤害 1.0/40、+2.5F/2.0F 均为 26.4 精确值。
+- `IcicleBlock`：ATTACHED、生长长 4、只向下生长、不合并尖、
+  落地事件 1055、滴水概率 0.02 且粒子为 FALLING_DUST+SNOW、
+  canGrow 追加不熔化/是钟乳石、randomTick 熔化链（太亮 >4、
+  下方 1~2 格 magma 标签、WATER_EVAPORATES）、起点判定。
+- `SulfurSpikeBlock`：生长长 2、落地事件 1052，其余继承基类。
+- 双端 BLOCK/ITEM 窗口注册，属性逐值照 26.4 `Blocks.java`；
+  `icicle` 的 blockToGrowOn 借 1.21.1 原生 packed_ice，
+  `sulfur_spike` 的借上批落地的 sulfur。
+
+## 1.21.1 承载与显式近似（逐条留痕）
+- `PointedDripstoneBlock` 是 1.21.1 中同构的原生祖先，所有钩子
+  （onProjectileHit、tick、randomTick、getMaxHorizontalOffset、
+  getOffset、FallingBlockEntity.fall/setHurtsEntities）都是真实原生
+  承载，不是自造机制。
+- 26.4 的 8 参 updateShape(ScheduledTickAccess) → 1.21.1 的 6 参
+  updateShape(LevelAccessor)（同一 getBlockTicks）；
+  fallOnDamage(...double) → fallOn(...float)；
+  Projectile.mayBreak(ServerLevel, BlockPos) → mayBreak(Level)；
+  getPossibleValues() 的 List → Collection（用 List.copyOf）。
+- `EnvironmentAttributes.WATER_EVAPORATES` → 1.21.1
+  `Level.dimensionType().ultraWarm()`。
+- 落地事件 1055/1052 在 1.21.1 客户端无映射：改用注册的两个精确
+  26.4 音效事件 `block.icicle.land` / `block.sulfur_spike.land`
+  直接 playSound（音效门禁 +2 事件），不是相似音替代。
+- `PushReaction.POPPED` → `DESTROY`；`BlockSoundSets.ICICLE` /
+  `SULFUR_SPIKE` → `SoundType.POINTED_DRIPSTONE`；ICICLE 未设
+  offsetType 故保留 1.21.1 默认 NONE（SULFUR_SPIKE 显式 XZ）。
+
+## 资产/数据层
+- 解禁上轮被前缀重叠排除的 sulfur_spike 资产名族，注入
+  icicle/sulfur_spike 的 blockstates、模型、贴图、items 定义、
+  2 个战利品表、2 个 lang 键；`potent_sulfur` 仍显式排除
+  （本地核对 0 个误注入文件）。
+- 解禁 `recipe/sulfur_from_sulfur_spikes` 与其配方书进度（配料
+  sulfur_spike 已落地）；注入 4 个 verbatim 标签：
+  speleothems、melts_icicle_above、large_icicle_replaceable、
+  sulfur_spike_replaceable_blocks，值全为 1.21.1 已有或本批落地 id。
+
+## 显式缺口
+- `potent_sulfur`（5 状态方块实体 + 喷发/毒气链）、sulfur_cube
+  13 原型、硫黄洞穴/硫泉等 26.2 行为与世界生成单元**完全未动**：
+  1.21.1 无 GeyserParticleOptions / forkPositional /
+  BlockEntityTicker.andThen 等承载。
+- `LargeSpeleothemFeature` / `SpeleothemClusterFeature` /
+  `SpeleothemFeature` / `SpeleothemUtils` 未落地：icicle_cluster /
+  large_icicle / sulfur_spike* 的 worldgen feature 与 placed_feature、
+  villager_trade、block_sound_set 一并未注入；
+  `large_icicle_replaceable` 标签虽注入但暂无消费逻辑。
+- 游戏内快照差分、专用服务器对拍仍未跑；编译绿不是完成信号。
+
+## 验收数值（本批后）
+注入器 IDS 口径 214 个落地方块 id（212 + 2）；verify 的
+group blockIds() 口径 202 个。279 guard ids、51 declared item ids、
+13 shelf ids 全部 0 missing；风化 40/40 零漂移；128 个精确音效事件；
+1050 逐字节或结构一致、1196 显式降维、0 mismatches。
+注入器 stats：assets 1340、models_item_converted 175、lang 317、
+loot 211、tags 41、converted_data 656。

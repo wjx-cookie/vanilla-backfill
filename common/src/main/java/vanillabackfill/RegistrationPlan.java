@@ -127,6 +127,8 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:blue_concrete_slab", "minecraft:brown_concrete_stairs", "minecraft:brown_concrete_slab",
                         "minecraft:green_concrete_stairs", "minecraft:green_concrete_slab", "minecraft:red_concrete_stairs",
                         "minecraft:red_concrete_slab", "minecraft:black_concrete_stairs", "minecraft:black_concrete_slab",
+                        // 26.4 speleothem system: 2 behaviour blocks
+                        "minecraft:icicle", "minecraft:sulfur_spike",
                         // 1.21.11 batch: 7 spear tiers, 5 nautilus armours,
                         // netherite horse armour (item-identity layer only)
                         "minecraft:wooden_spear", "minecraft:stone_spear",
