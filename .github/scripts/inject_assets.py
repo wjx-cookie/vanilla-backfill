@@ -1,13 +1,22 @@
 #!/usr/bin/env python3
-"""Compile-time injection of the 26.4 vanilla asset layer.
+"""Local development preparation: inject the 26.4 vanilla asset layer.
 
-The public repository never contains original Minecraft game files. This
-script runs in the cloud build only: it reads the private reference repository
-over the GitHub API, selects exactly the assets the backfilled ids need,
-translates the ones whose format changed between 26.4 and 1.21.1, and writes
-them into the common resources directory before Gradle packages the jars.
+Distribution boundary (deliberate, do not widen):
 
-Everything produced here lives only in the CI workspace; .gitignore excludes it.
+  * This repository contains NO original Minecraft game files. The paths
+    written here are gitignored and exist only in a local/CI workspace.
+  * CI runs this script only to verify that the code builds against the
+    injected layer; no jar or artifact containing vanilla assets is
+    published, and the injected tree is removed at the end of the job.
+  * A developer who wants to launch the game prepares their own workspace
+    with their own access to the private reference repository.
+
+Snapshot identity is pinned twice, never to a moving branch:
+
+  * REF_COMMIT: an exact commit of the reference repository.
+  * JAR_SHA1: the sha1 of the 26.4 client jar that produced the decompiled
+    sources, identical to BackfillSpec.SOURCE_JAR_SHA1. The reference
+    status file is checked against it when present.
 """
 import base64
 import concurrent.futures
@@ -23,10 +32,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "common/src/main/resources"
 REPO = "wjx-cookie/vanilla-backfill-ref"
-BRANCH = os.environ.get("REF_BRANCH", "main")
+REF_COMMIT = "ec42eb71e9c53d19c54e2cd31b27ac50c03fc06f"
 TOKEN = os.environ.get("REF_TOKEN", "")
 if not TOKEN:
     sys.exit("REF_TOKEN is not set; the asset layer cannot be injected")
+
+spec_java = (ROOT / "common/src/main/java/vanillabackfill/BackfillSpec.java").read_text(encoding="utf-8")
+m = re.search(r'SOURCE_JAR_SHA1\s*=\s*"([0-9a-f]+)"', spec_java)
+if not m:
+    sys.exit("BackfillSpec.SOURCE_JAR_SHA1 not found; cannot pin the snapshot")
+JAR_SHA1 = m.group(1)
 
 HEADERS = {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"}
 API = "https://api.github.com/repos/" + REPO
@@ -48,13 +63,29 @@ def api(path):
     return json.load(urlopen(req))
 
 
+print("Snapshot pin: commit=%s jar_sha1=%s" % (REF_COMMIT, JAR_SHA1))
+commit = api("/commits/" + REF_COMMIT)
 print("Fetching reference tree ...")
-tree = api("/git/trees/" + BRANCH + "?recursive=1")
+tree = api("/git/trees/" + REF_COMMIT + "?recursive=1")
 if tree.get("truncated"):
     sys.exit("reference tree is truncated; refusing to inject a partial asset layer")
+if tree.get("sha") != commit["commit"]["tree"]["sha"]:
+    sys.exit("pinned commit and tree disagree; refusing to inject")
 ENTRIES = {e["path"]: e["sha"] for e in tree["tree"]}
 ASSETS = "src/assets/minecraft/"
 DATA = "src/data/minecraft/"
+
+# Explicit snapshot identity check against the reference status file.
+STATUS_FILE = "status/26.4.json"
+if STATUS_FILE in ENTRIES:
+    raw = base64.b64decode(json.load(urlopen(urllib.request.Request(
+        API + "/git/blobs/" + ENTRIES[STATUS_FILE], headers=HEADERS)))["content"]).decode("utf-8", "replace")
+    found = re.findall(r"[0-9a-f]{40}", raw)
+    if JAR_SHA1 not in found:
+        sys.exit("reference status jar_sha1 does not match the pinned BackfillSpec.SOURCE_JAR_SHA1")
+    print("status/26.4.json agrees with the pinned jar_sha1")
+else:
+    print("NOTE: status/26.4.json absent from pinned snapshot; jar_sha1 pin lives in BackfillSpec only")
 
 
 def blob(sha, binary=False):
@@ -99,7 +130,8 @@ particle_java = (ROOT / "common/src/main/java/vanillabackfill/content/BackfillPa
 PARTICLE_IDS = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', particle_java)))
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS)
 
-stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0, "expected_missing": 0}
+stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
+         "expected_missing": 0, "particle_defs_skipped": 0, "sound_channels_missing": 0}
 
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
 # silently dropped and never treated as an injector failure. Remove an entry
@@ -107,12 +139,23 @@ stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 
 EXPECTED_MISSING = {"minecraft:pale_moss_block"}
 unsupported = []
 
+# Asset channels that 1.21.1 actually reads. Nothing outside this list is
+# downloaded, so equipment/ and atlases/ are not even in the selection set.
+CLIENT_CHANNELS = ("blockstates/", "models/block/", "models/item/",
+                   "textures/block/", "textures/item/", "textures/particle/")
+# 26.4 particle definitions are a new format 1.21.1 never reads; declared
+# explicitly so their absence is visible rather than a silent omission.
+PARTICLE_DEF_CHANNEL = "particles/"
+# Sound channel: sounds.json + sounds/*.ogg. Checked explicitly; if the
+# pinned snapshot has no audio files, registered SoundEvents stay silent and
+# that is reported, not hidden.
+SOUND_CHANNELS = ("sounds.json", "sounds/")
+
 
 # ---- 1. client assets ------------------------------------------------------
 def asset_paths_for(ident):
     out = set()
-    for rel in ("blockstates/", "models/block/", "models/item/", "textures/block/", "textures/item/", "particles/", "equipment/", "atlases/"):
-        prefix = rel
+    for prefix in CLIENT_CHANNELS:
         for p in ENTRIES:
             if not p.startswith(ASSETS + prefix):
                 continue
@@ -128,17 +171,23 @@ def asset_paths_for(ident):
 all_asset_paths = set()
 for ident in IDS + PARTICLE_IDS:
     all_asset_paths |= asset_paths_for(ident)
-# particle definitions and particle textures live in separate asset folders
-for ident in PARTICLE_IDS:
-    for rel in ("particles/", "textures/particle/"):
-        for p in ENTRIES:
-            if p.startswith(ASSETS + rel):
-                name = p[len(ASSETS + rel):]
-                if name.startswith(ident) and name.endswith((".json", ".png")):
-                    all_asset_paths.add(rel + name)
 
-# lang is injected as an incremental key file, never a wholesale overwrite
-all_asset_paths.discard("lang/en_us.json")
+# Explicitly accounted-for channels that are NOT written.
+particle_defs = [p for p in ENTRIES
+                 if p.startswith(ASSETS + PARTICLE_DEF_CHANNEL)
+                 and any(p[len(ASSETS + PARTICLE_DEF_CHANNEL):].startswith(i) for i in PARTICLE_IDS)]
+stats["particle_defs_skipped"] = len(particle_defs)
+
+sound_entries = [p for p in ENTRIES
+                 if p == ASSETS + "sounds.json" or p.startswith(ASSETS + "sounds/")]
+if not sound_entries:
+    stats["sound_channels_missing"] = len(SOUND_CHANNELS)
+    print("NOTE: pinned snapshot has no sounds.json / sounds/ channel; "
+          "registered SoundEvents will be silent in this local workspace")
+else:
+    for p in sound_entries:
+        rel = p[len(ASSETS):]
+        all_asset_paths.add(rel)
 
 
 def convert_items_definition(ident, raw):
@@ -158,7 +207,7 @@ def convert_items_definition(ident, raw):
 
 
 def fetch_asset(rel):
-    return rel, read_asset_bin(rel) if rel.endswith(".png") else read_asset(rel)
+    return rel, read_asset_bin(rel) if rel.endswith((".png", ".ogg")) else read_asset(rel)
 
 
 with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
@@ -175,23 +224,25 @@ for rel, content in results:
                 converted["models/item/" + ident + ".json"] = cv
                 stats["models_item_converted"] += 1
         continue
-    if rel.startswith("equipment/") or rel.startswith("atlases/"):
-        continue  # 1.21.1 has no such asset channels
-    write("assets/minecraft/" + rel, content, binary=rel.endswith(".png"))
+    write("assets/minecraft/" + rel, content, binary=rel.endswith((".png", ".ogg")))
     stats["assets"] += 1
 for rel, content in converted.items():
     write("assets/minecraft/" + rel, content)
     stats["assets"] += 1
 
 
-# ---- 2. lang (incremental, compiled from the reference) --------------------
+# ---- 2. lang (mod namespace, additive, no vanilla file overwritten) --------
+# 1.21.1 merges assets/<namespace>/lang/<code>.json across all namespaces into
+# one key map. Writing assets/backfill/lang/en_us.json therefore ADDS these
+# keys; writing assets/minecraft/lang/en_us.json would replace the vanilla
+# language table and erase every other translation.
 lang = json.loads(read_asset("lang/en_us.json"))
 keys = {"block.minecraft." + i for i in IDS}
 incremental = {k: lang[k] for k in sorted(keys) if k in lang}
 missing_lang = sorted(keys - set(incremental))
 if missing_lang:
     unsupported.append("lang keys missing in 26.4: " + ", ".join(missing_lang))
-write("assets/minecraft/lang/en_us.json", json.dumps(incremental, indent=2, ensure_ascii=False))
+write("assets/backfill/lang/en_us.json", json.dumps(incremental, indent=2, ensure_ascii=False))
 stats["lang"] = len(incremental)
 
 

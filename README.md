@@ -41,14 +41,21 @@ mappings, and the loader/API dependencies into the Gradle cache.
 
 The first build needs network access to resolve Minecraft 1.21.1, official
 Mojang mappings and the loader/API dependencies into the Gradle cache. The
-cloud build additionally injects the 26.4 vanilla asset layer at compile time:
-`.github/scripts/inject_assets.py` reads the private reference repository with
-`secrets.SRC_TOKEN`, selects exactly the assets the backfilled ids need,
-translates the formats that changed between 26.4 and 1.21.1, and writes them
-into the common resources before Gradle packages the jars. **No original
-Minecraft game files are ever committed**; the injected paths are gitignored
-and exist only in the CI workspace. Shapes the injector does not understand
-fail the build instead of being silently dropped.
+asset layer is prepared at compile time by `.github/scripts/inject_assets.py`,
+which reads the private reference repository with `secrets.SRC_TOKEN`, selects
+exactly the assets the backfilled ids need, and translates the formats that
+changed between 26.4 and 1.21.1. It pins an exact reference commit and the
+26.4 client `jar_sha1`; a moving branch is never used, so local and CI
+workspaces see the same snapshot.
+
+**Distribution boundary:** no original Minecraft game files are committed, and
+no jar or artifact containing them is published. CI injects only to verify
+that the code builds, then removes the injected tree. A developer who wants
+to launch the game runs the injector in their own workspace with their own
+access to the reference repository. Shapes the injector does not understand
+fail the build instead of being silently dropped. Language keys are written
+under `assets/backfill/lang/`, which 1.21.1 merges additively; the vanilla
+`assets/minecraft/lang/en_us.json` is never replaced.
 
 ## Reference source
 
@@ -60,6 +67,6 @@ each 26.4 method is to be extracted and implemented.
 
 ## Licensing
 
-See `NOTICE` and `LICENSE` (Apache-2.0). This repository does not contain any
-original Minecraft game files; they are fetched at compile time and never
-checked in.
+See `NOTICE` and `LICENSE` (Apache-2.0). This repository neither contains nor
+distributes original Minecraft game files; they are prepared locally at
+compile time and never checked in or published.

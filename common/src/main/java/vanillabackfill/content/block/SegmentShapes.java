@@ -11,8 +11,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Algebraic expansion of 26.4 SegmentableBlock.getShapeCalculator, using
- * 1.21.1 Shapes/Block.box. Equivalent to 1.21.1 PinkPetalsBlock's shape table
- * but keeps the 26.4 segment_amount property and per-block shape height.
+ * 1.21.1 Shapes/Block.box. Index is exactly PinkPetalsBlock's
+ * floorMod(i - direction.get2DDataValue(), 4); direction is constant within
+ * the loop (rotating it per iteration would give floorMod(2i - d0, 4)).
  */
 public final class SegmentShapes {
 
@@ -31,7 +32,6 @@ public final class SegmentShapes {
             int count = state.getValue(amount);
             for (int i = 0; i < count; i++) {
                 shape = Shapes.or(shape, quadrants[Math.floorMod(i - direction.get2DDataValue(), 4)]);
-                direction = direction.getCounterClockWise();
             }
             return shape.singleEncompassing();
         };

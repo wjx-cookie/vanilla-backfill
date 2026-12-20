@@ -7,10 +7,17 @@
 - `Block.column`、`Shapes.rotateHorizontal/rotateAll`：1.21.1 无，用 `Shapes.box`/`Block.box` 代数展开；分段形状用 1.21.1 `PinkPetalsBlock` 同款象限表 + `floorMod(i - direction.get2DDataValue(), 4)`。
 - 属性名坐实：26.4 `FlowerBedBlock` 用 `BlockStateProperties.FLOWER_AMOUNT`（`flower_amount`），`LeafLitterBlock` 用 `SEGMENT_AMOUNT`（`segment_amount`）；两者形状高分别 3.0 / 1.0。已按各自属性名落。
 - `SupportType.CENTER`、`isFaceSturdy`、`Heightmap.Types.MOTION_BLOCKING_NO_LEAVES`、`getMaxLocalRawBrightness`、`playLocalSound`、`getHeight(Heightmap.Types,int,int)`：直接用 1.21.1 原生签名。
+- 分段形状象限表：26.4 `SegmentableBlock` / 1.21.1 `PinkPetalsBlock` 同款 `floorMod(i - direction.get2DDataValue(), 4)`。曾误加 `direction = direction.getCounterClockWise()` 导致步长 2、象限重复（NORTH 正确 `[2,3,0,1]`，错的 `[2,0,2,0]`），已删；该偏差影响 wildflowers/leaf_litter 在 `segment_amount>=3` 的形状。FACING×AMOUNT 全组合形状对拍仍未实测。
 - 骨粉扩散：26.4 `BonemealableBlock.getSpreadableNeighbourPos` = 水平四方向 + `Plane.HORIZONTAL.shuffledCopy(getRandom())` + `isEmptyBlock && canSurvive`，首命中；用 1.21.1 同款 API 逐条还原。
 - 三个 26.4 新增标签按原文落 `data/minecraft/tags/block/`；`substrate_overworld` 因 1.21.1 无 `mud`/`moss_blocks`/`grass_blocks` 标签，展开成等价的具体方块，`pale_moss_block` 待该方块落地后补回。
 - 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
 - lang 15 个键、15 个战利品表、4 个标签、154 个客户端资产由 `.github/scripts/inject_assets.py` 在**编译期**从私仓注入（按已落地 id 自动挑选），不再入库；26.4→1.21.1 语法转换在注入脚本内完成。
+
+## 生命周期与 plan（本轮收敛）
+- `ServiceLoader` 不再指向 `@Mod` 类：拆出 `NeoForgePlatformBridge`（public 无参构造），`@Mod` 类仍由 FML 注入 `IEventBus`；避免 `ServiceConfigurationError` 导致 NeoForge 启动崩。
+- `RegistrationPlan` 不再是死对象：携带 pin 快照身份、104 个真实 `minecraft:` id（guard seed）与 115 单元验收口径，两个 bridge 与 bootstrap 都调 `verify()` fail-fast。
+- `BackfillGuards` 命名空间错位已修：seed 改为 namespaced id，`isBackfillId(ResourceLocation)` 比对 `id.toString()`，不做 path-only 兜底。
+- **仍存**：注册靠静态字段初始化触发（Fabric 官方 `ModBlocks.initialize()` 同款写法），NeoForge 由 `RegisterEvent` 按注册表分派、Fabric 在 `onInitialize`；事件顺序依赖未彻底消除，如实留痕。
 
 ## 待依赖落地（6 条，已从注册中心撤下）
 - 5 个 `POTTED_*`：`FlowerPotBlock` 构造要引用 `CLOSED_EYEBLOSSOM`/`OPEN_EYEBLOSSOM`/`PALE_OAK_SAPLING`/`POPLAR_SAPLING`/`GOLDEN_DANDELION`，其中前四个尚未落地，直接注册会编译失败（云端构建已实证）。
@@ -40,9 +47,19 @@
 - A 组基础方块 8 个（cinnabar / sulfur / resin_block / packed_ice_bricks / snow_bricks / chiseled_resin_bricks / resin_bricks / chiseled_soulshale），属性逐项对应 26.4 注册行；声音集暂借 1.21.1 最接近的 `SoundType` 并留痕。
 - 对应 8 个 lang 键与 8 个 1.21.1 语法战利品表。
 
+## 遮挡谓词（近似，非无损失等价）
+- 26.4 `NEAR_PLANE_INTERSECTS_*` 是 `StateArgumentPredicate<AABB>`，1.21.1 的 `isViewBlocking` 只接 `StatePredicate`，无法表达"与近平面盒相交"；`ofLegacyCopy` 不复制 `isViewBlocking`，`ofFullCopy` 只复制 base 默认值。目前由 1.21.1 `SlabBlock`/`StairBlock` 原生遮挡路径承担，**属于近似，不是逐条等价**，此前归在"无还原度损失"下不严谨，已更正。
+
 ## 注册时机（正常模组方式）
 - Fabric：`ModInitializer.onInitialize` → `BackfillContent.bootstrap()`，官方文档标准做法。
 - NeoForge：`@Mod` 构造器注入 `IEventBus`，`RegisterEvent` 按 `getRegistryKey()` 分派到各注册表的 bootstrap；不在构造器里直调 `Registry.register`（会撞冻结注册表）。
+
+## 资产与分发口径（本轮收敛）
+- 注入器不再跟随 `REF_BRANCH=main`：pin 到固定 commit `ec42eb71e9c53d19c54e2cd31b27ac50c03fc06f`，并校验 commit 与 tree 一致；`jar_sha1` pin 与 `BackfillSpec.SOURCE_JAR_SHA1` 一致，`status/26.4.json` 存在时比对，缺失时明确打印而非静默。本地与 CI 因此同快照。
+- **分发边界**：CI 注入只为验证构建，不再 `Collect jars` / `upload-artifact`，构建后删除注入树。公开仓与发布物都不含原版游戏文件；开发者用自己权限在本地跑注入器准备可启动的工作区。
+- `lang` 改写到 `assets/backfill/lang/en_us.json`（1.21.1 合并各 namespace 的 lang 键），不再整体覆盖 `assets/minecraft/lang/en_us.json` 导致原版键消失。
+- 资产选择集只含 1.21.1 真正读取的通道；`equipment/`、`atlases/` 不再进入选择集；`particles/` 下 26.4 新格式 json 显式跳过并计数留痕（1.21.1 不读该格式，且无 `ParticleProvider`，`firefly` 等粒子仍不可见）。
+- 声音通道（`sounds.json` / `sounds/`）显式检查：pin 快照无音频文件时打印明确说明，`FIREFLY_BUSH_IDLE`、`BRITTLE_ICE_CRACK` 注册了但播放静默，不伪装成已补齐。
 
 ## 需要数据/资源补齐（当前留痕）
 - 26.4 新增声音集（`CACTUS_FLOWER`、`LEAF_LITTER`、`SHELF`、`BRITTLE_ICE` 等 `BlockSoundSet`）：暂借 `SoundType.GRASS`/`SWEET_BERRY_BUSH`/`PINK_PETALS`，待按 26.4 `block_sound_set` 数据重建。
@@ -53,5 +70,5 @@
 - 15 个方块的 blockstate / model / item model / texture 尚未落（当前只有 lang 与数据文件）。
 
 ## 覆盖性改动
-- 注入的 `assets/minecraft/lang/en_us.json` 是增量键文件，只含已落地 id 的键，不覆盖 1.21.1 已有键。
+- 注入的 `assets/backfill/lang/en_us.json` 是增量键文件，只含已落地 id 的键，不覆盖 1.21.1 已有键。
 - `EXPECTED_MISSING` 显式声明 1.21.1 侧尚不存在的 `minecraft:pale_moss_block`（出现 3 次），不静默丢弃也不让注入失败；该方块落地后移除声明。

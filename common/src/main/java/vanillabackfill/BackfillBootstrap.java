@@ -17,6 +17,7 @@ public final class BackfillBootstrap {
         }
         started = true;
         RegistrationPlan plan = RegistrationPlan.current();
+        plan.verify();
         BackfillGuards.installIds(plan.idSet());
         Services.bridge().register(plan);
     }

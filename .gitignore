@@ -13,3 +13,4 @@ run/
 
 __pycache__/
 *.pyc
+/common/src/main/resources/assets/backfill/

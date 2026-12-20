@@ -23,7 +23,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Inject vanilla asset layer
+      - name: Inject vanilla asset layer (verification only)
         env:
           REF_TOKEN: ${{ secrets.SRC_TOKEN }}
         run: python3 .github/scripts/inject_assets.py
@@ -63,16 +63,12 @@ jobs:
             method="POST")
           print(urllib.request.urlopen(req).status)
           PY
-      - name: Collect jars
-        if: success()
+      - name: Drop injected layer, publish nothing
+        if: always()
         run: |
-          mkdir -p artifacts
-          find fabric/build/libs neoforge/build/libs -maxdepth 1 -type f -name '*.jar' \
-            ! -name '*-sources.jar' ! -name '*-dev.jar' ! -name '*-dev-shadow.jar' \
-            -exec cp {} artifacts/ \;
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: vanilla-backfill-jars
-          path: artifacts/
-          retention-days: 30
+          rm -rf common/src/main/resources/assets/minecraft \
+                 common/src/main/resources/assets/backfill \
+                 common/src/main/resources/data/minecraft \
+                 artifacts
+          echo "CI verifies the build only. No jar or artifact containing" \
+               "original Minecraft game files is published."
