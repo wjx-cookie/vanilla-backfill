@@ -8,7 +8,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChainBlock;
-import net.minecraft.world.level.block.IronBarsBlock;
 import net.minecraft.world.level.block.LanternBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -57,7 +56,7 @@ public final class CopperBlocks {
         }
         return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).forceSolidOn()
                 .strength(3.5F).sound(SoundType.LANTERN).lightLevel(state -> 15)
-                .noOcclusion().pushReaction(PushReaction.POPPED);
+                .noOcclusion().pushReaction(PushReaction.DESTROY);
     }
 
     private static Block weathering(String set, net.minecraft.world.level.block.WeatheringCopper.WeatherState age) {
@@ -69,7 +68,7 @@ public final class CopperBlocks {
 
     private static Block waxed(String set) {
         BlockBehaviour.Properties p = properties(set);
-        if (set.equals("copper_bars")) return new IronBarsBlock(p);
+        if (set.equals("copper_bars")) return new CopperWeathering.WaxedBars(p);
         if (set.equals("copper_chain")) return new ChainBlock(p);
         return new LanternBlock(p);
     }

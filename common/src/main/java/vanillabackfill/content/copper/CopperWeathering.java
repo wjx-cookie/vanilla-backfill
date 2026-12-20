@@ -137,13 +137,20 @@ public final class CopperWeathering {
         }
     }
 
-    private static void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random,
-                             WeatheringBody self) {
+    private static void weatherTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random,
+                                   WeatheringBody self) {
         self.changeOverTime(state, level, pos, random);
     }
 
     private static boolean randomlyTicking(WeatheringBody self, BlockState state) {
         return self.getNext(state).isPresent();
+    }
+
+    /** 1.21.1 IronBarsBlock's constructor is protected; 26.4's waxed
+     *  factory calls new IronBarsBlock(p) from the same package. A mod-owned
+     *  subclass is the 1.21.1-native equivalent (codec inherited). */
+    public static final class WaxedBars extends IronBarsBlock {
+        public WaxedBars(BlockBehaviour.Properties properties) { super(properties); }
     }
 
     /** 26.4 WeatheringCopperBarsBlock extends IronBarsBlock. */
@@ -155,7 +162,7 @@ public final class CopperWeathering {
         }
         @Override public WeatheringCopper.WeatherState getAge() { return this.age; }
         @Override protected void randomTick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) {
-            tick(s, l, p, r, this);
+            weatherTick(s, l, p, r, this);
         }
         @Override protected boolean isRandomlyTicking(BlockState s) {
             return randomlyTicking(this, s);
@@ -171,7 +178,7 @@ public final class CopperWeathering {
         }
         @Override public WeatheringCopper.WeatherState getAge() { return this.age; }
         @Override protected void randomTick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) {
-            tick(s, l, p, r, this);
+            weatherTick(s, l, p, r, this);
         }
         @Override protected boolean isRandomlyTicking(BlockState s) {
             return randomlyTicking(this, s);
@@ -187,7 +194,7 @@ public final class CopperWeathering {
         }
         @Override public WeatheringCopper.WeatherState getAge() { return this.age; }
         @Override protected void randomTick(BlockState s, ServerLevel l, BlockPos p, RandomSource r) {
-            tick(s, l, p, r, this);
+            weatherTick(s, l, p, r, this);
         }
         @Override protected boolean isRandomlyTicking(BlockState s) {
             return randomlyTicking(this, s);
