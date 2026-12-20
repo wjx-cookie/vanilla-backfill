@@ -34,7 +34,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public final class FlowerBed extends net.minecraft.world.level.block.BushBlock implements BonemealableBlock {
 
-    public static final MapCodec<FlowerBed> CODEC = simpleCodec(FlowerBed::new);
+    /** 26.4 WILDFLOWERS registers FlowerBedBlock(3); simpleCodec takes a
+     *  Function<Properties, B>, so bind the shape height in the lambda. */
+    public static final MapCodec<FlowerBed> CODEC = simpleCodec(p -> new FlowerBed(p, 3));
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final IntegerProperty AMOUNT = BlockStateProperties.FLOWER_AMOUNT;
 

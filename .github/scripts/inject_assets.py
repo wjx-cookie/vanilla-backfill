@@ -139,7 +139,7 @@ def group_block_ids(rel):
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java")))
-PARTICLE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java")
+PARTICLE_IDS = ["trail", "firefly"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS)
 
@@ -250,12 +250,17 @@ else:
           "| ogg files in channel:", len(ogg_paths))
 
 # 1.21.1 reads sprite lists from assets/<ns>/particles/<id>.json. The 26.4
-# trail definition has the same shape ({"textures":["minecraft:generic_0"]}),
-# so it is written verbatim; the sprites themselves are 1.21.1 vanilla
-# textures that need no injection.
-if asset_exists("particles/trail.json"):
-    write("assets/minecraft/particles/trail.json", read_asset("particles/trail.json"))
-    stats["assets"] += 1
+# trail and firefly definitions have the same shape
+# ({"textures":["minecraft:<sprite>"]}), so they are written verbatim; the
+# firefly sprite itself is injected via CLIENT_CHANNELS above.
+written_particle_defs = 0
+for pid in PARTICLE_IDS:
+    rel = "particles/" + pid + ".json"
+    if asset_exists(rel):
+        write("assets/minecraft/" + rel, read_asset(rel))
+        stats["assets"] += 1
+        written_particle_defs += 1
+stats["particle_defs_skipped"] = len(particle_defs) - written_particle_defs
 
 
 def convert_items_definition(ident, raw):

@@ -13,6 +13,7 @@ public final class Vegetation {
     /** Registration window for loaders that register everything at once. */
     public static void register() {
         vanillabackfill.content.vegetation.VegetationSounds.register();
+        vanillabackfill.content.vegetation.VegetationParticles.register();
         registerBlocks();
         registerItems();
     }

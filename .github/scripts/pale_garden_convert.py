@@ -105,6 +105,16 @@ def convert_feature(raw):
             vf = cfg["vegetation_feature"]
             if "feature" in vf and "placement" in vf:
                 cfg["vegetation_feature"] = vf  # inline placed feature, same shape
+    elif t == "minecraft:block_column":
+        # 26.4 cactus.json: flat {id,properties} layer providers, matching_block_tag
+        # without '#'. 1.21.1 BlockColumnConfiguration takes typed providers and
+        # TagKey-shaped predicates; IntProvider shapes (biased_to_bottom,
+        # weighted_list) are identical in both versions (verified).
+        if "allowed_placement" in cfg:
+            cfg["allowed_placement"] = fix_predicate(cfg["allowed_placement"])
+        for layer in cfg.get("layers", []):
+            if isinstance(layer, dict) and "provider" in layer:
+                layer["provider"] = provider_1211(layer["provider"], t + ".provider")
     elif t == "minecraft:random_selector":
         pass
     else:
@@ -291,7 +301,8 @@ def lang_entries(lang, ids, extra_keys):
 
 FEATURE_NAMES = ["flower_pale_garden", "pale_forest_flower", "pale_garden_vegetation",
                  "pale_moss_patch", "pale_moss_patch_bonemeal", "pale_moss_vegetation",
-                 "pale_oak", "pale_oak_bonemeal", "pale_oak_creaking"]
+                 "pale_oak", "pale_oak_bonemeal", "pale_oak_creaking",
+                 "cactus"]  # card cactus_flower: bonemeal feature-placer target
 PLACED_NAMES = ["flower_pale_garden", "pale_garden_flowers", "pale_garden_vegetation",
                 "pale_moss_patch", "pale_oak_checked", "pale_oak_creaking_checked"]
 RECIPE_NAMES = ["chiseled_resin_bricks", "chiseled_resin_bricks_from_resin_bricks_stonecutting",

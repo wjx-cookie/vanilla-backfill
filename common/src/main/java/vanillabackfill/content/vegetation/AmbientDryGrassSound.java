@@ -1,7 +1,6 @@
 package vanillabackfill.content.vegetation;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.resources.sounds.EntityBoundSoundInstance;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -15,12 +14,12 @@ import net.minecraft.world.level.block.state.BlockState;
  *   if (random.nextInt(200) == 0 && shouldPlayDesertDryVegetationBlockSounds(level, pos.below()))
  *       level.playPlayerSound(SoundEvents.DRY_GRASS, SoundSource.AMBIENT, 1.0F, 1.0F);
  *
- * 1.21.1 has no playPlayerSound, but 26.4's ClientLevel override is exactly
- * an EntityBoundSoundInstance bound to Minecraft.player, and 1.21.1 ships
- * that same class. animateTick only runs on the client, so the client classes
- * are resolved lazily here; a dedicated-server path never enters this method.
- * The seed is the animateTick RandomSource instead of ClientLevel.random
- * (documented in known_diffs.md).
+ * 1.21.1 has no playPlayerSound, but its Level.playLocalSound(Entity, ...)
+ * is the exact native counterpart: ClientLevel overrides it to play an
+ * EntityBoundSoundInstance bound to that entity, seeded with Level.random,
+ * just like 26.4's ClientLevel.playPlayerSound binds Minecraft.player.
+ * animateTick only runs on the client, so a dedicated-server path never
+ * enters this method.
  */
 public final class AmbientDryGrassSound {
     private AmbientDryGrassSound() {}
@@ -32,9 +31,9 @@ public final class AmbientDryGrassSound {
         if (!shouldPlayDesertDryVegetationBlockSounds(level, pos.below())) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null) return;
-        minecraft.getSoundManager().play(new EntityBoundSoundInstance(
+        level.playLocalSound(minecraft.player,
                 VegetationSounds.get("block.dry_grass.ambient"),
-                SoundSource.AMBIENT, 1.0F, 1.0F, minecraft.player, random.nextLong()));
+                SoundSource.AMBIENT, 1.0F, 1.0F);
     }
 
     /** 26.4 shouldPlayDesertDryVegetationBlockSounds: two consecutive layers. */

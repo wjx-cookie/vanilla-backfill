@@ -12,14 +12,16 @@ public final class VegetationIds {
     public static Set<String> blockIds() {
         return new LinkedHashSet<>(java.util.List.of(
             "bush",
-            "leaf_litter", "wildflowers", "short_dry_grass", "tall_dry_grass"
+            "leaf_litter", "wildflowers", "short_dry_grass", "tall_dry_grass",
+            "cactus_flower", "firefly_bush"
         ));
     }
 
     /** Exact 26.4 sound event ids this group registers (SoundEvents.java). */
     public static Set<String> soundIds() {
         return new LinkedHashSet<>(java.util.List.of(
-            "block.dry_grass.ambient"
+            "block.dry_grass.ambient",
+            "block.firefly_bush.idle"
         ));
     }
 }

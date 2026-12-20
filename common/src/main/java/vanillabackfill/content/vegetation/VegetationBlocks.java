@@ -21,6 +21,8 @@ public final class VegetationBlocks {
         register("wildflowers", FlowerBed.create());       // card 2
         register("short_dry_grass", new DryGrass.Short(DryGrass.properties()));  // card 2
         register("tall_dry_grass", new DryGrass.Tall(DryGrass.properties()));    // card 2
+        register("cactus_flower", CactusFlower.create());   // card 3
+        register("firefly_bush", FireflyBush.create());     // card 3
         for (Map.Entry<String, Block> e : BLOCKS.entrySet()) {
             Registry.register(BuiltInRegistries.BLOCK,
                     vanillabackfill.content.Vegetation.vanilla(e.getKey()), e.getValue());

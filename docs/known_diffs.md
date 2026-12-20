@@ -459,3 +459,71 @@ SOUTH→Y180、WEST→Y270（绕 BLOCK_CENTER）；循环从 FACING 起每轮
 - 26.4 `worldgen/feature/dry_grass.json` 与两个 `patch_dry_grass_*`
   placed_feature 未挂载，属第 4 批 `fallen_trees` 同批的地物工作，
   骨粉互转与放置路径不受影响。
+
+---
+
+# 构建失败记录与第 3 批核实（如实）
+
+## 两次真实编译失败
+- `0ff25c7`（bush 卡）：`Bush.java:120 cannot find symbol`。`SoundType` 在
+  `net.minecraft.world.level.block`，不在 `net.minecraft.sounds`；已修 4 处。
+- `810a3a5`（第 2 批）：`FlowerBed.java:37 invalid constructor reference`。
+  `simpleCodec` 要 `Function<Properties,B>`，而 FlowerBed 构造器是
+  `(Properties,int)`；改为 `simpleCodec(p -> new FlowerBed(p, 3))`，
+  与 26.4 `WILDFLOWERS` 注册的 `FlowerBedBlock(3)` 一致。
+  此前把这次失败含糊报成"云端正在检查"，是误报。
+
+## 第 3 批（cactus_flower / firefly_bush）源码核实
+- `CactusFlowerBlock.java`(29 行)：`Block.column(14,0,12)` →
+  `Shapes.box(1,0,1,15,12,15)`；`mayPlaceOn` 为
+  `SUPPORT_OVERRIDE_CACTUS_FLOWER || isFaceSturdy(UP, SupportType.CENTER)`。
+  1.21.1 原生有 `SupportType.CENTER`，此判定**精确等价**。
+- 卡的骨粉期望由共享基座 `BonemealableFeaturePlacerBlock.txt`（26.4 44 行）
+  承载：上方空气判定、恒成功、`getType=NEIGHBOR_SPREADER`、
+  从注册表取地物并在 `pos.above()` 放置。核实 26.4 中**唯一**与仙人掌花
+  关联的地物键是 `VegetationFeatures.CACTUS`（"minecraft:cactus"，
+  `block_column` 两层：cactus 1..3 层 + cactus_flower 尖端），故 FEATURE
+  取 `minecraft:cactus`。26.4 `Registries.FEATURE` 是数据驱动
+  `ResourceKey<Feature>`；1.21.1 对应 `Registries.CONFIGURED_FEATURE`
+  + `ConfiguredFeature.place(level, generator, random, pos)`，与已落地的
+  `PaleMossBlocks.FeaturePlacerMoss` 同一写法。
+- **卡与源码的分歧（明写）**：26.4 的 `CactusFlowerBlock` 本身**不实现**
+  `BonemealableBlock`；"骨粉放置地物"是卡的期望快照要求，按卡实现，
+  不冒充源码等价。
+- `FireflyBushBlock.java`(57 行)：常量 0.7 / 10.0 / 5.0 / 13 / 30 全部按源码。
+  `animateTick` 的随机源消耗顺序逐行落：`nextInt(30)` →
+  （命中才查环境属性与 `MOTION_BLOCKING_NO_LEAVES` 高度）→
+  `nextDouble()` 粒子门 → 命中后 3 次 `nextDouble()` 取 x/y/z；
+  `addParticle` 速度三参全 0.0。1.21.1 `Level.getHeight(Types,int,int)`、
+  `LevelReader.getMaxLocalRawBrightness`、`playLocalSound(BlockPos,...)`、
+  `Heightmap.Types.MOTION_BLOCKING_NO_LEAVES` 逐个核过存在。
+- 26.4 `ParticleTypes.FIREFLY = register("firefly", false)`；1.21.1 无，
+  以 `SimpleParticleType` 子类注册同名 `minecraft:` id，
+  `particles/firefly.json` 与 `textures/particle/firefly.png` 由注入层给。
+  26.4 `SoundEvents.FIREFLY_BUSH_IDLE` = `block.firefly_bush.idle` 已加入
+  精确音效硬门禁清单。
+- 26.4 `FireflyParticle.java`(98 行) 客户端表现以
+  `PARTICLE_SHEET_TRANSLUCENT` + `TextureSheetParticle` 承载（与
+  `TrailParticleClient` 同款映射）：friction 0.96、quadSize×0.75、
+  lifetime 200..300、alpha/light 渐隐、5% 漂移 tick 逐行落；protected
+  成员只在粒子类自身的工厂里访问，避免跨包访问错误。
+
+## 显式近似与缺口
+- **环境属性**：26.4 `EnvironmentAttributes.FIREFLY_BUSH_SOUNDS` 是
+  Boolean/positional/syncable、默认 false；1.21.1 无该体系。
+  `FireflyEnvironment` 保留 26.4 默认值 false，故待机音分支按 26.4 默认
+  保持关闭；群系级覆写属未闭合缺口，**不是**静默改成"恒真"。
+- **萤火亮度渐隐**：26.4 `getLightCoords` 返回 0..255 标量；1.21.1
+  `getLightColor(float)` 只能给打包光照坐标，实现取全亮 15728880。
+- **CACTUS_FLOWER 声音集**：26.4 `BlockSoundSets.CACTUS_FLOWER`，1.21.1
+  `SoundType` 无对应常量，暂借 `GRASS`；仅破坏/放置/脚步音效不同。
+- **地物数据（已闭合）**：`worldgen/feature/cactus.json` 是 26.4 扁平
+  provider 形状，现已加入 `convert_feature` 的 `block_column` 分支：
+  `allowed_placement` 经 `fix_predicate` 补 `#` 前缀（1.21.1
+  `#minecraft:air` 标签存在），两层 provider 转为
+  `simple_state_provider` + `{Name, Properties}`；`biased_to_bottom` 与
+  `weighted_list` 两个 IntProvider 形状经核实两版一致，无需变换。
+  `FEATURE_NAMES` 加 `cactus`，注入器输出
+  `worldgen/configured_feature/cactus.json`，`CactusFlower.performBonemeal`
+  的注册表查找因此能命中。本地以真实 26.4 文件实测输出形状正确、0 条 GAPS。
+- 第 3 批之前各批的差分验收（7 条属性轴同输入序列）、服务端对拍仍未执行。
