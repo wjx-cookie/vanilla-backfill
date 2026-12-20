@@ -13,7 +13,8 @@ public final class VegetationIds {
         return new LinkedHashSet<>(java.util.List.of(
             "bush",
             "leaf_litter", "wildflowers", "short_dry_grass", "tall_dry_grass",
-            "cactus_flower", "firefly_bush"
+            "cactus_flower", "firefly_bush",
+            "test_block", "test_instance_block"
         ));
     }
 

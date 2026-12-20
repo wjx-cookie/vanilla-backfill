@@ -785,3 +785,68 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
   也不支持刷怪蛋/组件指定变体。
 - 与狼音效变体一样，属"用 1.21.1 原生同步字段承载可观测行为"，
   不是数据驱动注册表等价；未做游戏内验证，编译绿不是完成信号。
+
+---
+
+# test_block / test_instance_block 核实与落地
+
+## 主动核实发现：卡的「比较器」措辞与源码不符
+`TestBlock.txt` 期望快照写"`mode=开始` 时比较器输出 15，否则 0"，
+落地注意写"比较器读取自身信号"。核 26.4 `TestBlock.java`(129 行)
+**没有** `getAnalogOutputSignal` / `hasAnalogOutputSignal`，
+只有 `ownSignal(state, level, pos)`：非 START 返 0，
+是 TestBlockEntity 且 isPowered 返 15，否则 0，是**红石自身信号**。
+按源码为准，落地到 1.21.1 原生的
+`getSignal(state, level, pos, direction)`（direction 未用），
+不额外造比较器输出；卡措辞偏差在此留痕。
+
+## 精确/等价部分
+- 26.4 `Blocks.java:4708-4713` 两个方块的属性集逐值落地：
+  `mapColor(COLOR_LIGHT_GRAY)` / `noOcclusion()` /
+  `strength(-1.0F, 3600000.0F)` / `noLootTable()`，id 用
+  `minecraft:` 命名空间，与 1.21.1 求过差无重复。
+- `TestBlockMode` 四值 START/LOG/FAIL/ACCEPT 的序列化名精确；
+  26.4 `BlockStateProperties.TEST_BLOCK_MODE`("mode") 自建同名
+  `EnumProperty`。
+- `getStateForPlacement` 读 `DataComponents.BLOCK_STATE`、
+  `setModeOnStack` 用 `BlockItemStateProperties.with(MODE, mode)`：
+  1.21.1 全部原生，逐行等价。
+- `tick → reset()`、`neighborChanged → hasNeighborSignal /
+  setPowered / trigger`、`getSignal`、`getCloneItemStack、
+  useWithoutItem` 的游戏管理员权限守卫与 PASS/SUCCESS 结果，
+  均按 26.4 分支逻辑；`GameMasterBlock` 接口 1.21.1 原生。
+- `TestBlockEntity`(127 行) 的 mode/message/powered/triggered 字段、
+  updateBlockState、reset/trigger/log、update packet 与
+  save/load 键（mode 回退 FAIL、message ""、powered false）
+  用 1.21.1 的 `CompoundTag + HolderLookup.Provider` 等价承载。
+- `BlockEntityType` 经项目已有的 `BackfillBlockEntityBuilders`
+  正常注册，validBlocks 含对应方块（1.21.1 要求非空）。
+  Fabric 单窗口、NeoForge 按 BLOCK/ITEM/BLOCK_ENTITY_TYPE 分窗口。
+- 注入器选出 13 个 26.4 资产（blockstates、models、textures、
+  items 定义）、2 个 lang 键，本地以 26.4.1 client.jar 实测
+  assets 286→299、IDS 43→45。
+
+## 1.21.1 签名差异（已核实，非跳过）
+- `ownSignal(3 参)` → `getSignal(4 参，带 Direction)`；
+- `neighborChanged` 无 `Orientation`（6 参代 7 参）；
+- `getCloneItemStack` 无 `includeData`（3 参代 4 参）；
+- `BaseEntityBlock` 要求 `codec()`，用原生 `simpleCodec`；
+- `TestBlockEntity` 的 `ValueOutput/ValueInput` → `CompoundTag` 读写。
+
+## 显式降级（卡自己写明「测试框架内容可降级」）
+- 1.21.1 无 `player.openTestBlock` / `openTestInstanceBlock`
+  GUI：保留权限守卫与返回值，**不写假界面**。
+- 26.4 `TestInstanceBlockEntity.java` 498 行依赖
+  `GameTestInstance` 注册表、`StructureTemplate`、
+  `BoundingBoxRenderable`、`BeaconBeamOwner`、错误标记与
+  CLEARED/RUNNING/FINISHED 状态机；1.21.1 全部没有。
+  落地为最小 BE：仅 BE 身份与一个持久化字符串字段，
+  **不写假状态机**；"管理员右键打开/配置测试实例界面"的
+  卡期望未实现。
+- 26.4 `trigger()` 里的
+  `level.getBlockTicks().willTickThisTick(pos, block)` 在 1.21.1
+  无对应方法，未复现；其余 reset/trigger 分支完整。
+- `TestBlockMode` 的 displayName/detailedMessage Component
+  只服务 26.4 测试框架 GUI，未落地。
+- 未跑 FACING 类全组合差分、服务端对拍与游戏内验证；
+  编译绿仍不是完成信号。

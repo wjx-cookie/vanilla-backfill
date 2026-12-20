@@ -40,14 +40,20 @@ public final class BackfillNeoForge {
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK) {
             vanillabackfill.content.Vegetation.registerBlocks();
+            vanillabackfill.content.vegetation.TestBlocks.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
             vanillabackfill.content.StorageBasics.registerItems();
             vanillabackfill.content.Vegetation.registerItems();
             vanillabackfill.content.vegetation.VegetationEggs.register();
+            vanillabackfill.content.vegetation.TestBlocks.registerItems();
+        }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
+            vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
         }
         vanillabackfill.content.StorageBasics.registerTypes();
         vanillabackfill.content.vegetation.VegetationPredicates.register();
+        vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
     }
 }

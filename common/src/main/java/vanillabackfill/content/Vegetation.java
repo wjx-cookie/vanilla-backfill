@@ -19,6 +19,7 @@ public final class Vegetation {
         registerBlocks();
         registerItems();
         vanillabackfill.content.vegetation.VegetationEggs.register();
+        vanillabackfill.content.vegetation.TestBlocks.register();
     }
 
     /** The worldgen FEATURE / TREE_DECORATOR_TYPE windows. */
