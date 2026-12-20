@@ -27,7 +27,8 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                 Set.of("minecraft:consumable", "minecraft:use_cooldown",
                         "minecraft:use_remainder", "minecraft:tooltip_display",
                         "minecraft:field_masoned_banner_pattern",
-                        "minecraft:bordure_indented_banner_pattern"));
+                        "minecraft:bordure_indented_banner_pattern",
+                        "minecraft:salmon_size"));
     }
 
     /** Guard seed: concrete ids, in the same namespace as ResourceLocation. */

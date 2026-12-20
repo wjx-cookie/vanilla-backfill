@@ -20,6 +20,7 @@ public final class StorageBasics {
     /** The four DataComponentType entries (their own built-in registry). */
     public static void registerComponents() {
         vanillabackfill.content.storage.StorageComponents.register();
+        vanillabackfill.content.storage.SalmonSize.register();
     }
 
     public static void registerTypes() {

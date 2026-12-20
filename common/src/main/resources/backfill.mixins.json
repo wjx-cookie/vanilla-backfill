@@ -10,7 +10,10 @@
     "LivingEntityInvoker",
     "ItemConsumableMixin",
     "LivingEntityUseEffectsMixin",
-    "ItemStackSideEffectsMixin"
+    "ItemStackSideEffectsMixin",
+    "SalmonDimensionsMixin",
+    "SalmonSpawnMixin",
+    "SalmonBucketMixin"
   ],
   "server": [],
   "client": [],
