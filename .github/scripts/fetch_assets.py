@@ -51,15 +51,23 @@ def sha1(data):
     return hashlib.sha1(data).hexdigest()
 
 
-def api_get(path, binary=False):
+def api_json(path):
     req = urllib.request.Request("https://api.github.com/repos/wjx-cookie/vanilla-backfill-ref" + path,
                                  headers={"Authorization": "Bearer " + TOKEN,
                                           "Accept": "application/vnd.github+json"})
-    data = urllib.request.urlopen(req, timeout=90).read()
-    obj = json.loads(data)
-    if binary:
-        return base64.b64decode(obj["content"])
-    return obj
+    return json.loads(urllib.request.urlopen(req, timeout=90).read())
+
+
+def api_blob(path):
+    """Read a possibly large file from the private repo through git blobs;
+    the /contents API truncates files over 1 MB."""
+    tree = api_json("/git/trees/main?recursive=1")
+    if tree.get("truncated"):
+        raise RuntimeError("private reference tree is truncated")
+    entry = next((e for e in tree["tree"] if e["path"] == path), None)
+    if entry is None:
+        raise RuntimeError("private reference has no " + path)
+    return base64.b64decode(api_json("/git/blobs/" + entry["sha"])["content"])
 
 
 # ---- 1. complete client jar ------------------------------------------------
@@ -81,7 +89,7 @@ if not JAR.is_file():
         print("Mojang version metadata unavailable:", e, file=sys.stderr)
     if not got and TOKEN:
         try:
-            raw = api_get("/contents/assets/26.4-client.jar", binary=True)
+            raw = api_blob("assets/26.4-client.jar")
             JAR.write_bytes(raw)
             print("client jar supplied by the private reference repository")
             got = True
@@ -112,7 +120,7 @@ except Exception as e:
 
 if index is None and TOKEN:
     try:
-        index = json.loads(api_get("/contents/assets/26.4-asset-index.json", binary=True))
+        index = json.loads(api_blob("assets/26.4-asset-index.json"))
         print("asset index supplied by the private reference repository")
     except Exception as e:
         print("private reference asset index unavailable:", e, file=sys.stderr)
