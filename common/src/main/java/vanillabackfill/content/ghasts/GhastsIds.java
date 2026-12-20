@@ -16,7 +16,9 @@ public final class GhastsIds {
     /** Exact 26.4 sound event ids this group registers.
      *  Verified against 26.4 SoundEvents.java: 5 block.dried_ghast.*,
      *  entity.ghastling.spawn + ambient/death/hurt, and
-     *  entity.happy_ghast.ambient/death/hurt; all 12 are absent from 1.21.1. */
+     *  entity.happy_ghast.ambient/death/hurt, and the two
+     *  harness_goggles sounds used by addPassenger/removePassenger;
+     *  all 14 are absent from 1.21.1. */
     public static Set<String> soundIds() {
         return new LinkedHashSet<>(java.util.List.of(
             "block.dried_ghast.ambient",
@@ -30,7 +32,9 @@ public final class GhastsIds {
             "entity.ghastling.hurt",
             "entity.happy_ghast.ambient",
             "entity.happy_ghast.death",
-            "entity.happy_ghast.hurt"
+            "entity.happy_ghast.hurt",
+            "entity.happy_ghast.harness_goggles_down",
+            "entity.happy_ghast.harness_goggles_up"
         ));
     }
 }

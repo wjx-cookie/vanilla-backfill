@@ -929,7 +929,15 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
 `EntityTypes.HAPPY_GHAST.create(level, BREEDING)` →
 `create(level)`；`snapTo` → `moveTo`；
 `BaseEntityBlock`/`HorizontalDirectionalBlock` 要求的 `codec()`
-用原生 `simpleCodec`。
+用原生 `simpleCodec`；
+`2827436` 构建又报三处 cannot find symbol，逐一核 1.21.1 源码后修：
+- `UseOnContext.getClickedFluidState()` 1.21.1 无，其 26.4 实现
+  恰为 `getLevel().getFluidState(getClickedPos())`，照此展开；
+- `LevelAccessor.setBlockAndUpdate` 1.21.1 无，`LevelWriter` 有
+  `setBlock(BlockPos, BlockState, int)`，26.4 setBlockAndUpdate
+  即 `setBlock(..., Block.UPDATE_ALL == 3)`，照此展开；
+- `Animal.createAnimalAttributes()` 1.21.1 无，改用
+  `Mob.createMobAttributes()`（同一个 AttributeSupplier.Builder 入口）。
 
 ## 显式近似与未落地
 - 26.4 `BlockSoundSets.DRIED_GHAST` 声音集 1.21.1 无，
@@ -948,4 +956,86 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
   `saddle_recipe` / `leash_knot_break_sound` /
   `advancement_stay_hydrated` 等后续卡未落地，
   不写假状态机；组卡顺序里属第 2–5 步。
+- 未跑差分验收、服务端对拍与游戏内验证；编译绿不是完成信号。
+
+---
+
+# ghastling / happy_ghast 卡：逐条 API 核实与边界
+
+## 精确/等价落地（208 行伪代码里的 1.21.1 可承载部分）
+核 26.4 `HappyGhast.java`(662 行) 与 `HappyGhast.txt`：
+- 常量 BABY_SCALE 0.2375 / 64 / 32 / 16 / 20 / 600 / 4 / 60 / 10 /
+  2.0 / 1.0 全部登记；BABY_DIMENSIONS 用
+  `HAPPY_GHAST.getDimensions().scale(0.2375).withEyeHeight(0.46875)`。
+- 同步数据 `IS_LEASH_HOLDER` / `STAYS_STILL` 两布尔、
+  `defineSynchedData`、setLeashHolder/isLeashHolder、
+  syncStayStillFlag/staysStill/isOnStillTimeout、
+  `setServerStillTimeout`、存档键 `still_timeout`。
+- `tick()` 服务端分支（leashHolderTime 自减、静止超时
+  60 刻宽限后自减、扫描上方玩家设 10）、
+  `aiStep()`（super + continuousHeal）、
+  `getHappyGhastRestrictionRadius`（成年且 BODY 空 → 64 否则 32）、
+  `checkRestriction`（1.21.1 `restrictTo` / `hasRestriction` /
+  `getRestrictCenter` / `getRestrictRadius` / `clearRestriction`
+  等价 26.4 setHomeTo/hasHome/getHomePosition/getHomeRadius/clearHome）、
+  `scanPlayerAboveGhast`（检测盒与根载具判定逐值一致）。
+- 骑乘：`mobInteract`（幼体走父类；手持物 interactLivingEntity；
+  穿体甲且非潜行 → doPlayerRide）、`doPlayerRide`、
+  `addPassenger`（护目镜放下音、扫描上方玩家、0/10 静止超时）、
+  `removePassenger`（设 10、清家、护目镜抬起音）、
+  `canAddPassenger < 4`、`getControllingPassenger`、
+  `getRiddenInput`（1.21.1 同款 `getRiddenInput(Player, Vec3)`，
+  `controller.xxa/zza/getXRot` 与 Mth.cos/sin 逐值一致）、
+  `tickRidden`（1.21.1 同款 hook，0.08 插值 + setRot +
+  yRotO/yBodyRot/yHeadRot 用 setter）、`getRiddenRotation`。
+- 基础覆写：`getVoicePitch 1.0`、`getSoundSource NEUTRAL`、
+  `playStepSound` 空、`getAmbientSoundInterval`（载具 ×6）、
+  baby/adult 三音效、`getSoundVolume 1.0/4.0`、
+  `getMaxSpawnClusterSize 1`、`getDefaultDimensions`、
+  `getAgeScale 0.2375`、`canFallInLove false`、
+  `isFood(HAPPY_GHAST_FOOD)`、`canUseSlot(BODY)`、
+  `getBreedOffspring`、`createBodyControl`（客户端载具时头/身偏航跟随）、
+  `canCollideWith`（1.21.1 名，26.4 叫 canBeCollidedWith）、
+  `getDismountLocationForPassenger`（1.21.1 原生同款）。
+- 缩放：`sanitizeScale` 1.21.1 无，用 `getScale()` 覆写
+  `min(super.getScale(), 1.0)` 等价承载；
+  `checkFallDamage` 空操作按 1.21.1 的 4 参签名覆写；
+  `onClimbable false`。
+- 持续治疗：`getBiome().value().getPrecipitationAt(pos)` 精确；
+  1.21.1 无 `isInClouds` / `healNaturally`，用
+  `level.isRainingAt(pos)` 与 `heal(1.0F)` 近似并在此声明。
+- 14 个精确音效 id（含两个 harness_goggles），
+  硬门禁 `REQUIRED_SOUND_EVENTS` 71 → **85**。
+
+## 查证后确认 1.21.1 无法表达（显式留痕，不是跳过）
+- `getRiddenInput` 的 `controller.isJumping()` → `up += 0.5F`：
+  1.21.1 有 `setJumping(boolean)` 但无公开 getter，
+  `jumping` 是 protected；跨加载器给原版字段加 AT 不稳妥，
+  故该分支未复现，飞行上升输入仅由俯仰与 zza 决定。
+- `canBreatheUnderwater`：1.21.1 `LivingEntity` 中为 **final**，
+  26.4 的"幼体可水下呼吸"无法覆写。
+- 26.4 `Leashable` 四角拴绳体系（supportQuadLeashAsHolder、
+  getQuadLeashHolderOffsets、getLeashOffset、leashElasticDistance
+  10.0、leashSnapDistance 16.0、onElasticLeashPull →
+  `moveControl.setWait()`、notifyLeashHolder）：1.21.1
+  `Leashable.java`(242 行) 只有普通拴绳，全组无对应方法，
+  未写假拴绳几何。
+- 26.4 `Ghast.GhastMoveControl`、`FlyingMoveControl` 泛型装配、
+  `BabyFlyingPathNavigation.setCanFloat/setRequiredPathLength`、
+  `HappyGhastLookControl`（`Mth.wrapDegrees90`、
+  `Ghast.faceMovementDirection`）、`TemptGoal.ForNonPathfinders`、
+  `Ghast.RandomFloatAroundGoal`、`registerGoals`、
+  `BRAIN_PROVIDER` / `HappyGhastAi.updateActivity`、
+  `removeAllGoals` / `getBrain().stopAll`、
+  `setRequiresPrecisePosition`、`travelFlying`、
+  `getWalkTargetValue`、`shouldStayCloseToLeashHolder`、
+  `canDispenserEquipIntoSlot`、`isFlyingVehicle`、
+  `ClientboundEntityPositionSyncPacket`（静止超时起始时发位置包）：
+  1.21.1 均无对应类型/钩子，**不写假 AI 与假状态机**。
+- `setServerStillTimeout` 只设数值与同步标志，不发 26.4 位置包。
+- 26.4 的 `HARNESS_GOGGLES_*` 属 `ghast_harness` 卡音效，
+  因 addPassenger/removePassenger 使用而提前精确注册。
+- 组卡第 3–5 步（`ghast_harness`、`saddle_recipe`、
+  `music_disc_tears`、`leash_knot_break_sound`、`locator_bar`、
+  `advancement_stay_hydrated`）未落地。
 - 未跑差分验收、服务端对拍与游戏内验证；编译绿不是完成信号。

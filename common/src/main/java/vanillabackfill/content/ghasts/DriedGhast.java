@@ -182,7 +182,9 @@ public final class DriedGhast extends HorizontalDirectionalBlock implements Simp
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        FluidState replacedFluidState = context.getClickedFluidState();
+        // 26.4 UseOnContext.getClickedFluidState() is exactly
+        // getLevel().getFluidState(getClickedPos()); 1.21.1 lacks the helper.
+        FluidState replacedFluidState = context.getLevel().getFluidState(context.getClickedPos());
         boolean isWaterSource = replacedFluidState.isSourceOfType(Fluids.WATER);
         return super.getStateForPlacement(context)
                 .setValue(WATERLOGGED, isWaterSource)
@@ -198,7 +200,10 @@ public final class DriedGhast extends HorizontalDirectionalBlock implements Simp
     public boolean placeLiquid(LevelAccessor level, BlockPos pos, BlockState state, FluidState fluidState) {
         if (!state.getValue(WATERLOGGED) && fluidState.isSourceOfType(Fluids.WATER)) {
             if (!level.isClientSide()) {
-                level.setBlockAndUpdate(pos, state.setValue(WATERLOGGED, true));
+                // 26.4 setBlockAndUpdate == setBlock(pos, state, 3);
+                // 1.21.1 LevelWriter has setBlock(BlockPos, BlockState, int),
+                // Block.UPDATE_ALL == 3 (UPDATE_NEIGHBORS | UPDATE_CLIENTS).
+                level.setBlock(pos, state.setValue(WATERLOGGED, true), 3);
                 level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
                 level.playSound((Player) null, pos, GhastsSounds.get("block.dried_ghast.place_in_water"),
                         SoundSource.BLOCKS, 1.0F, 1.0F);
