@@ -829,7 +829,10 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
 ## 1.21.1 签名差异（已核实，非跳过）
 - `ownSignal(3 参)` → `getSignal(4 参，带 Direction)`；
 - `neighborChanged` 无 `Orientation`（6 参代 7 参）；
-- `getCloneItemStack` 无 `includeData`（3 参代 4 参）；
+- `getCloneItemStack` 无 `includeData`（3 参代 4 参），
+  且 1.21.1 是 **public**（26.4 为 protected），
+  覆写必须 public；`4ae85a1` 构建因此报
+  "cannot override"，已修。
 - `BaseEntityBlock` 要求 `codec()`，用原生 `simpleCodec`；
 - `TestBlockEntity` 的 `ValueOutput/ValueInput` → `CompoundTag` 读写。
 
@@ -861,3 +864,88 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
   只服务 26.4 测试框架 GUI，未落地。
 - 未跑 FACING 类全组合差分、服务端对拍与游戏内验证；
   编译绿仍不是完成信号。
+
+---
+
+# 恶魂与坐骑组：dried_ghast / ghastling / happy_ghast 基础
+
+## 主动核实发现：卡的状态属性名与源码不符
+`dried_ghast` 卡写 BlockState 属性 `hydration_level`(0..3)，
+核 26.4 `BlockStateProperties.java:128`
+`DRIED_GHAST_HYDRATION_LEVELS = IntegerProperty.create("hydration", 0, 3)`，
+序列化名是 **`hydration`**。以源码为准按 `"hydration"` 落地，
+卡措辞偏差在此留痕（同 `test_block` 的"比较器"措辞）。
+
+## 精确/等价部分
+- 26.4 `DriedGhastBlock.java`(200 行) 逐条落地：
+  MAX_HYDRATION_LEVEL 3、HYDRATION_TICK_DELAY 5000、
+  默认态 北/0/假、三属性状态定义、
+  `updateShape` 含水时排流体刻、
+  `tick` 含水/脱水两分支（-1 等级 + BLOCK_CHANGE 游戏事件）、
+  `tickWaterlogged`（未到 3 播 transition + +1 等级 + 游戏事件，
+  到 3 生成幼体）、`spawnGhastling`、`animateTick`
+  （40 刻环境音 / 6 刻白烟或快乐村民粒子，含水分支独立）、
+  `randomTick`（5000 刻排队）、`getStateForPlacement`、
+  `getFluidState`、`placeLiquid`、`setPlacedBy`、`isPathfindable=false`。
+- 形状：`Block.column(10,10,0,10)` 按 26.4 `Block.column`
+  代数展开为 `Block.box(3,0,3,13,10,13)`，精确。
+- `GameEvent.BLOCK_CHANGE` + `GameEvent.Context.of(state)`、
+  `LevelAccessor.gameEvent(Holder, BlockPos, Context)`、
+  `LevelTicks.hasScheduledTick` 均 1.21.1 原生，逐行等价。
+- 26.4 `Blocks.java:3853-3857` 属性集
+  `mapColor(COLOR_GRAY)/forceSolidOn()/instabreak()/noOcclusion()/randomTicks()`
+  全部 1.21.1 原生并逐值落地。
+- 12 个精确音效 id（5 个 `block.dried_ghast.*`、
+  `entity.ghastling.spawn/ambient/death/hurt`、
+  `entity.happy_ghast.ambient/death/hurt`）注册进
+  `BuiltInRegistries.SOUND_EVENT`；注入器 `sound_event_ids()`
+  读入 `GhastsIds`，硬门禁 `REQUIRED_SOUND_EVENTS` 71 → **83**，
+  仍走"缺一个即硬失败、绝不用相似音频替代"。
+- 26.4 `EntityTypes.HAPPY_GHAST` 的
+  `sized(4.0,4.0)/eyeHeight(2.6)/passengerAttachments(4 个 Vec3)/
+  ridingOffset(0.5)/clientTrackingRange(10)`：1.21.1
+  `EntityType.Builder.passengerAttachments(Vec3...)`(1214 行) 原生，
+  **四人骑乘挂点精确**。
+- `HappyGhast` 基础：`BABY_SCALE 0.2375`、
+  `BABY_DIMENSIONS scale(0.2375).withEyeHeight(0.46875)`、
+  `getAmbientSoundInterval`(载具 *6)、baby/adult 三音效、
+  `getSoundVolume`(1.0/4.0)、`getMaxSpawnClusterSize 1`、
+  `getDefaultDimensions`、`canFallInLove false`、
+  `isFood(HAPPY_GHAST_FOOD)`、`getBreedOffspring`。
+- 注入器：IDS 45→46（dried_ghast），本地以 26.4.1 client.jar
+  实测 assets 300→335、item 模型转换 25→26、lang 81→82、
+  loot 41→42、tags 9→11（`triggers_ambient_dried_ghast_block_sounds`
+  与 `tags/item/happy_ghast_food.json`，内容分别
+  soul_sand/soul_soil、snowball，均为 1.21.1 已有 id）。
+- 双端注册：Fabric 单窗口 + `FabricDefaultAttributeRegistry`，
+  NeoForge 按 SOUND_EVENT / ENTITY_TYPE / BLOCK / ITEM 分窗口
+  与 `EntityAttributeCreationEvent`。
+
+## 1.21.1 签名差异（已核实，非跳过）
+`updateShape` 无 ScheduledTickAccess/RandomSource（用
+`LevelAccessor.scheduleTick`）；`playSound` 4 参→6 参补 1.0F/1.0F
+并显式 `(Player) null` 消歧；`Fluids.WATER.getSource()`
+→ `getSource(false)`；`Direction.getYRot(d)` 静态 → `d.toYRot()`；
+`EntityTypes.HAPPY_GHAST.create(level, BREEDING)` →
+`create(level)`；`snapTo` → `moveTo`；
+`BaseEntityBlock`/`HorizontalDirectionalBlock` 要求的 `codec()`
+用原生 `simpleCodec`。
+
+## 显式近似与未落地
+- 26.4 `BlockSoundSets.DRIED_GHAST` 声音集 1.21.1 无，
+  方块属性暂借 `SoundType.STONE`；6 个方块音效事件本身精确。
+- 26.4 `Attributes.TEMPT_RANGE`(16.0) 与
+  `Attributes.CAMERA_DISTANCE`(8.0) 1.21.1 无，
+  createAttributes 省略这两项；其余 MAX_HEALTH/FLYING_SPEED/
+  MOVEMENT_SPEED/FOLLOW_RANGE 精确。
+- 26.4 `spawnGhastling` 用 `EntitySpawnReason.BREEDING`，
+  1.21.1 `EntityType.create(Level)` 不接 spawn reason；
+  `moveTo` 不产生 26.4 `snapTo` 的
+  `ClientboundEntityPositionSyncPacket` 立即同步。
+- `HappyGhast.java` 662 行里的 Brain/AI、挽具、
+  4 人骑乘控制、装备槽、BODY 护甲、`HappyGhastAi`、
+  以及 `locator_bar` / `ghast_harness` / `music_disc_tears` /
+  `saddle_recipe` / `leash_knot_break_sound` /
+  `advancement_stay_hydrated` 等后续卡未落地，
+  不写假状态机；组卡顺序里属第 2–5 步。
+- 未跑差分验收、服务端对拍与游戏内验证；编译绿不是完成信号。

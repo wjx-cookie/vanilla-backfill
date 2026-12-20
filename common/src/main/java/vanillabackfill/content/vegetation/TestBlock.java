@@ -123,7 +123,7 @@ public final class TestBlock extends BaseEntityBlock implements GameMasterBlock 
     }
 
     @Override
-    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = super.getCloneItemStack(level, pos, state);
         return setModeOnStack(stack, state.getValue(TestBlocks.MODE));
     }

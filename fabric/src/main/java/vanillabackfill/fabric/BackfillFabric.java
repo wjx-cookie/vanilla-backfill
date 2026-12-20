@@ -32,9 +32,13 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
         vanillabackfill.content.PaleGarden.register();
         vanillabackfill.content.StorageBasics.register();
         vanillabackfill.content.Vegetation.register();
+        vanillabackfill.content.Ghasts.register();
         FabricDefaultAttributeRegistry.register(
                 vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
                 vanillabackfill.content.palegarden.CreakingMob.createAttributes());
+        FabricDefaultAttributeRegistry.register(
+                vanillabackfill.content.ghasts.GhastsEntityTypes.HAPPY_GHAST,
+                vanillabackfill.content.ghasts.HappyGhast.createAttributes());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> BackfillBootstrap.onServerStarting());
     }
 }

@@ -138,7 +138,8 @@ def group_block_ids(rel):
 
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
-             | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java")))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
@@ -154,7 +155,8 @@ def sound_event_ids():
     """Exact 26.4 sound event ids registered by every landed content group."""
     out = set()
     for rel in ("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
-                "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java"):
+                "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java",
+                "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java"):
         f = ROOT / rel
         if not f.exists():
             continue
@@ -531,7 +533,8 @@ for ident in IDS:
 # verbatim too: they are 1.21.1 vanilla ids, not injector-invented entries.
 TAGS = ["supports_vegetation", "supports_dry_vegetation", "substrate_overworld",
         "support_override_cactus_flower", "pale_oak_logs",
-        "triggers_ambient_desert_dry_vegetation_block_sounds"]
+        "triggers_ambient_desert_dry_vegetation_block_sounds",
+        "triggers_ambient_dried_ghast_block_sounds"]
 
 
 def expand(values):
@@ -569,6 +572,13 @@ for tag in TAGS:
 ITEM_TAG = "tags/item/gaze_disguise_equipment.json"
 if data_exists(ITEM_TAG):
     write("data/minecraft/" + ITEM_TAG, read_data(ITEM_TAG))
+    stats["tags"] += 1
+
+# Card ghastling / happy_ghast: 26.4 ItemTags.HAPPY_GHAST_FOOD
+# (snowball); 1.21.1 has the item, the tag is written verbatim.
+HAPPY_GHAST_FOOD_TAG = "tags/item/happy_ghast_food.json"
+if data_exists(HAPPY_GHAST_FOOD_TAG):
+    write("data/minecraft/" + HAPPY_GHAST_FOOD_TAG, read_data(HAPPY_GHAST_FOOD_TAG))
     stats["tags"] += 1
 
 # Card sheep_biome_tinting: 26.4 SheepColorSpawnRules reads these two biome

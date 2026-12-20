@@ -24,6 +24,8 @@ public final class BackfillNeoForge {
     private void onAttributes(EntityAttributeCreationEvent event) {
         event.put(vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
                 vanillabackfill.content.palegarden.CreakingMob.createAttributes().build());
+        event.put(vanillabackfill.content.ghasts.GhastsEntityTypes.HAPPY_GHAST,
+                vanillabackfill.content.ghasts.HappyGhast.createAttributes().build());
     }
 
     private void onRegister(RegisterEvent event) {
@@ -34,6 +36,10 @@ public final class BackfillNeoForge {
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.SOUND_EVENT) {
             vanillabackfill.content.vegetation.VegetationSounds.register();
+            vanillabackfill.content.ghasts.GhastsSounds.register();
+        }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ENTITY_TYPE) {
+            vanillabackfill.content.ghasts.GhastsEntityTypes.register();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
             vanillabackfill.content.Vegetation.registerFeatures();
@@ -41,6 +47,7 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK) {
             vanillabackfill.content.Vegetation.registerBlocks();
             vanillabackfill.content.vegetation.TestBlocks.registerBlocks();
+            vanillabackfill.content.Ghasts.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
@@ -48,6 +55,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Vegetation.registerItems();
             vanillabackfill.content.vegetation.VegetationEggs.register();
             vanillabackfill.content.vegetation.TestBlocks.registerItems();
+            vanillabackfill.content.Ghasts.registerItems();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();

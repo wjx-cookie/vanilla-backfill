@@ -36,7 +36,8 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:block.firefly_bush.idle", "minecraft:firefly",
                         "minecraft:fallen_tree", "minecraft:attached_to_logs",
                         "minecraft:blue_egg", "minecraft:brown_egg",
-                        "minecraft:test_block", "minecraft:test_instance_block"));
+                        "minecraft:test_block", "minecraft:test_instance_block",
+                        "minecraft:dried_ghast", "minecraft:happy_ghast"));
     }
 
     /** Guard seed: concrete ids, in the same namespace as ResourceLocation. */
