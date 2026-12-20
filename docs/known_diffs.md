@@ -10,7 +10,7 @@
 - 骨粉扩散：26.4 `BonemealableBlock.getSpreadableNeighbourPos` = 水平四方向 + `Plane.HORIZONTAL.shuffledCopy(getRandom())` + `isEmptyBlock && canSurvive`，首命中；用 1.21.1 同款 API 逐条还原。
 - 三个 26.4 新增标签按原文落 `data/minecraft/tags/block/`；`substrate_overworld` 因 1.21.1 无 `mud`/`moss_blocks`/`grass_blocks` 标签，展开成等价的具体方块，`pale_moss_block` 待该方块落地后补回。
 - 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
-- lang 15 个键按 26.4 `en_us_added_keys.txt` 原文填 `assets/minecraft/lang/en_us.json`（原版 id 命名空间）。
+- lang 15 个键、15 个战利品表、4 个标签、154 个客户端资产由 `.github/scripts/inject_assets.py` 在**编译期**从私仓注入（按已落地 id 自动挑选），不再入库；26.4→1.21.1 语法转换在注入脚本内完成。
 
 ## 本批新增
 - A 组基础方块 8 个（cinnabar / sulfur / resin_block / packed_ice_bricks / snow_bricks / chiseled_resin_bricks / resin_bricks / chiseled_soulshale），属性逐项对应 26.4 注册行；声音集暂借 1.21.1 最接近的 `SoundType` 并留痕。
@@ -29,4 +29,5 @@
 - 15 个方块的 blockstate / model / item model / texture 尚未落（当前只有 lang 与数据文件）。
 
 ## 覆盖性改动
-- `assets/minecraft/lang/en_us.json` 是增量覆盖文件，只加 26.4 新键，不改 1.21.1 已有键。
+- 注入的 `assets/minecraft/lang/en_us.json` 是增量键文件，只含已落地 id 的键，不覆盖 1.21.1 已有键。
+- `EXPECTED_MISSING` 显式声明 1.21.1 侧尚不存在的 `minecraft:pale_moss_block`（出现 3 次），不静默丢弃也不让注入失败；该方块落地后移除声明。

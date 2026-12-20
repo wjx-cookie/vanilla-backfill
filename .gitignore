@@ -5,3 +5,11 @@ build/
 *.iml
 run/
 .DS_Store
+
+# Compile-time injected vanilla asset layer: original game files are
+# never committed; the cloud build fetches them from the private reference repo.
+/common/src/main/resources/assets/minecraft/
+/common/src/main/resources/data/minecraft/
+
+__pycache__/
+*.pyc
