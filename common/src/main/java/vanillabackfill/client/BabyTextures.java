@@ -26,6 +26,9 @@ public final class BabyTextures {
     public static final ResourceLocation TURTLE = of("textures/entity/turtle/turtle_baby.png");
     public static final ResourceLocation DROWNED = of("textures/entity/zombie/drowned_baby.png");
     public static final ResourceLocation DROWNED_OUTER = of("textures/entity/zombie/drowned_outer_layer_baby.png");
+    /** Card sheep_biome_tinting: 26.4 SheepRenderer.getTextureLocation(state)
+     *  uses a dedicated baby texture; 1.21.1 uses the adult one scaled. */
+    public static final ResourceLocation SHEEP_BABY = of("textures/entity/sheep/sheep_baby.png");
 
     /** 26.4 axolotl_<variant>_baby.png for all five variants. */
     public static final Map<Integer, ResourceLocation> AXOLOTL = Map.of(

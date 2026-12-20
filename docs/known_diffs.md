@@ -703,16 +703,37 @@ pant/whine>` = 42 个，加 `BABY_WOLF_SOUND_SET` 的 7 个
 - 核实过 7 个 `wolf_sound_variant/*.json` 的 `adult_sounds` /
   `baby_sounds` 字段值全部落在这 49 个 id 内。
 
+## 已落地：按变体播对应音效（行为链路）
+`WolfSoundSets` 逐行复刻 26.4 `Wolf.java:171-301` 的
+`getSoundSet()`（幼年用 babySounds，否则 adultSounds）与
+`getAmbientSound`（isAngry→growl；`random.nextInt(3)==0` →
+tame 且 health<20 ? whine : pant；否则 ambient）、`getHurtSound`、
+`getDeathSound`、`playStepSound`。`WolfSoundVariantMixin` 用守卫式
+HEAD/RETURN 注入挂在 1.21.1 原生可覆写方法上，无 @Overwrite、
+无全局 redirect，守卫未命中即原版逐字节不变；
+`canArmorAbsorb` 是 1.21.1 私有方法，故受伤音注入放在 RETURN，
+保留原版护甲吸收结果而不去暴露私有成员。
+7 套成年音效 + 7 个幼年音效的 id 与上节 49 个精确清单完全一致。
+
+**近似（明写）**：26.4 在 `finalizeSpawn` 用
+`WolfSoundVariants.pickRandomSoundVariant(registryAccess,
+level.getRandom())` 选一套，经 `DATA_SOUND_VARIANT_ID` 同步并写入
+存档 `sound_variant` 字段。1.21.1 无 `WOLF_SOUND_VARIANT` 注册表、
+无对应 `EntityDataSerializer`；本项目改用**实体 UUID 稳定映射**到
+7 套：每只狼终生固定一套、双端一致、存档后不变，零新增同步字段，
+但同 seed 的随机流少消耗一次 `level.getRandom()`，且不支持
+26.4 的 `WOLF_SOUND_VARIANT` 物品组件与刷怪蛋指定变体。
+因此"按变体播对应音效"可观测行为成立，**不是**注册表级等价。
+
 ## 未落地（结构性缺口，明写不冒充）
 - 26.4 的 `WOLF_SOUND_VARIANT` / `CHICKEN_SOUND_VARIANT` /
   `CHICKEN_VARIANT` 数据驱动注册表依赖 `ClientAsset`、
   `ModelAndTexture`、`SpawnPrioritySelectors`、`RegistryCodecs.holder`、
   `ByteBufCodecs.holderRegistry` 等 1.21.1 完全没有的类，
   且需网络同步与客户端渲染状态配合。因此
-  `wolf_sound_variants` 的"按变体播对应音效"、
   `cold_warm_mob_variants` 的"按群系选变种外观"、
-  `blue/brown_egg` 的"生成对应变种鸡"仍缺；
-  音效 id 与音频资源已经齐全，缺的是选取与同步链路。
+  `blue/brown_egg` 的"生成对应变种鸡"、以及狼变体的
+  注册表/组件/存档字段仍缺；音效 id、音频资源与播放链路已经齐全。
 - `test_block` / `test_instance_block`：26.4 依赖 `TestBlockMode`、
   `BlockItemStateProperties`、测试框架 GUI 与 498 行的
   `TestInstanceBlockEntity`；卡自身留痕写明"测试框架内容可降级"。
@@ -722,6 +743,8 @@ pant/whine>` = 42 个，加 `BABY_WOLF_SOUND_SET` 的 7 个
 已落地卡片：bush、leaf_litter、wildflowers、short/tall_dry_grass、
 cactus_flower、firefly_bush、biome_ambient_sounds（旧方法等价承载）、
 falling_leaf_particles（苍白橡树落叶通道）、fallen_trees（5/6 地物）、
-blue_egg/brown_egg（物品与资源）、sheep_biome_tinting（谓词+群系颜色）。
-未闭合：鸡/狼变体注册表链路、第 6 个倒木地物（poplar）、
-羊客户端 undercoat 渲染层、两个测试方块、全部差分验收与服务端对拍。
+blue_egg/brown_egg（物品与资源）、sheep_biome_tinting（谓词+群系颜色+
+幼年羊贴图）、wolf_sound_variants（49 音效 id + UUID 选取的播放链路）。
+未闭合：鸡/狼变体注册表与组件链路、第 6 个倒木地物（poplar）、
+羊客户端 undercoat 渲染层（`sheep_wool*.png` 因 1.21.1 无消费者
+而不注入，避免死资产冒充进展）、两个测试方块、全部差分验收与服务端对拍。

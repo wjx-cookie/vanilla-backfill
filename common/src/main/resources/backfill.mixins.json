@@ -14,6 +14,7 @@
     "SalmonDimensionsMixin",
     "SalmonSpawnMixin",
     "SheepSpawnMixin",
+    "WolfSoundVariantMixin",
     "SalmonBucketMixin"
   ],
   "server": [],
@@ -23,7 +24,8 @@
     "DolphinBabyTextureMixin",
     "TurtleBabyTextureMixin",
     "AxolotlBabyTextureMixin",
-    "DrownedBabyTextureMixin"
+    "DrownedBabyTextureMixin",
+    "SheepBabyTextureMixin"
   ],
   "injectors": {
     "defaultRequire": 0

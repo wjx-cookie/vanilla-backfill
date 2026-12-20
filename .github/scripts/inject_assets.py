@@ -346,6 +346,16 @@ for rel in BABY_TEXTURES:
     stats["assets"] += 1
 stats["baby_textures"] = len(BABY_TEXTURES)
 
+# Card sheep_biome_tinting: the client-observable baby sheep texture.
+# 26.4's sheep_wool / sheep_wool_baby / sheep_wool_undercoat textures are NOT
+# injected: 1.21.1's SheepFurLayer reads sheep_fur.png and has no undercoat
+# layer, so copying them would be dead assets pretending at progress.
+SHEEP_BABY_TEXTURE = "textures/entity/sheep/sheep_baby.png"
+if not asset_exists(SHEEP_BABY_TEXTURE):
+    sys.exit("26.4 baby sheep texture missing: " + SHEEP_BABY_TEXTURE)
+write("assets/minecraft/" + SHEEP_BABY_TEXTURE, read_asset_bin(SHEEP_BABY_TEXTURE), binary=True)
+stats["assets"] += 1
+
 for rel, content in converted.items():
     write("assets/minecraft/" + rel, content)
     stats["assets"] += 1
