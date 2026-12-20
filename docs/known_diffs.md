@@ -295,12 +295,46 @@ trim_material 的 `item_model_index`/ingredient 为 1.21.1 必填字段；
   ContainerComponent 抽象、TooltipDisplay 与谓词条目差异。
 
 ## 仍未闭合
-- `salmon_size_variants`、`baby_aquatic_mobs`（组内顺序 3/4）未实现：
-  26.4 `Salmon.Variant` 依赖 `SALMON_SIZE` 组件与 `ValueInput/ValueOutput`、
-  `WeightedList` 等 1.21.1 无对应物；客户端幼年模型属表现资源。
+- `baby_aquatic_mobs`（组内顺序 4）的**模型几何**未等价：26.4 用独立
+  `Baby*Model` + `AdultAndBabyModelPair`，1.21.1 只有 `EntityModel.young`
+  缩放。已注入 11 张 26.4 婴儿纹理并通过 6 个 client-only 守卫 mixin 切换
+  `getTextureLocation`（鱿鱼/荧光鱿鱼/海豚/海龟/美西螈 5 色/溺尸）；
+  `drowned_outer_layer_baby.png` 与 `humanoid_baby/` 装备纹理尚未挂载
+  （1.21.1 外层纹理为常量、无幼年装备层），属显式缺口。碰撞箱、行为、
+  掉落按卡要求不变。
 - 期望快照差分（输入序列 → 可观测输出）、服务端对拍未执行；编译绿只是
   弱判据，不被当作完成信号。
 - **BlockItem.use 边界**：26.4 `BlockItem.use` 对带 CONSUMABLE 的栈显式走
   `super.use`；1.21.1 由 `Item.use` 的 HEAD 守卫注入承载，BlockItem 覆写不会
   进入该注入。本组没有带 consumable 的方块物品，无还原度影响；后续内容组若
   出现此类方块物品需单独挂守卫。
+
+## salmon_size_variants：核实与近似
+逐行对 26.4 `net/minecraft/world/entity/animal/fish/Salmon.java`（187 行）
+与 1.21.1 `net/minecraft/world/entity/animal/Salmon.java`（45 行）：
+26.4 把 Salmon 移入 `animal.fish` 包并新增 `Variant` 枚举、
+`DATA_TYPE` 同步数据、`SALMON_SIZE` 组件、权重生成、尺寸缩放、桶装组件。
+1.21.1 全部没有，用正常模组方式承载：
+- 组件类型 `minecraft:salmon_size` + 自建 `SalmonSize.Variant`
+  （`small 0 0.5F` / `medium 1 1.0F` / `large 2 1.5F`，DEFAULT=MEDIUM，
+  `byId` 按 26.4 的 CLAMP 语义）。
+- 守卫注入 `LivingEntity.defineSynchedData` / `getDefaultDimensions` /
+  `addAdditionalSaveData` / `readAdditionalSaveData`，以及
+  `Mob.finalizeSpawn`、`AbstractFish.saveToBucketTag` /
+  `loadFromBucketTag`；`isSalmon` 守卫未命中时原版方法体一字不动。
+- `onSyncedDataUpdated` **未注入**：1.21.1 `Entity.onSyncedDataUpdated(
+  EntityDataAccessor)` 默认就调用 `refreshDimensions()`，与 26.4 覆写等价，
+  属旧方法等价承载。
+
+**显式近似**：
+- `WeightedList` 1.21.1 无；30/50/15 权重用一次 `nextInt(95)` 划分，
+  分布等价但随机源消耗次数不同（26.4 `getRandom` 内部消耗方式未实测）。
+- 26.4 `ValueOutput.store("type", CODEC)` / `ValueInput.read` →
+  `CompoundTag.putString/getString` + 按序列化名查枚举，等价。
+- 26.4 `bucket.copyFrom(DataComponents.SALMON_SIZE, this)` 走实体组件取值器；
+  1.21.1 实体无组件取值器，故同时写 `minecraft:salmon_size` 组件与原生
+  `BUCKET_ENTITY_DATA` 的 `type` 键，放出时经 `loadFromBucketTag` 读回。
+  双写是 1.21.1 可承载的等价路径，不重复注册任何实体。
+- 26.4 SalmonRenderer 按 `getSalmonScale()` 渲染；1.21.1 客户端模型仍按
+  `model.young` 缩放，幼年/成年尺寸差异由实体尺寸同步数据驱动，模型表现
+  差异归入 `baby_aquatic_mobs` 的显式缺口。

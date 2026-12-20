@@ -16,7 +16,14 @@
     "SalmonBucketMixin"
   ],
   "server": [],
-  "client": [],
+  "client": [
+    "SquidBabyTextureMixin",
+    "GlowSquidBabyTextureMixin",
+    "DolphinBabyTextureMixin",
+    "TurtleBabyTextureMixin",
+    "AxolotlBabyTextureMixin",
+    "DrownedBabyTextureMixin"
+  ],
   "injectors": {
     "defaultRequire": 0
   }

@@ -284,6 +284,30 @@ for rel, content in results:
         continue
     write("assets/minecraft/" + rel, content, binary=rel.endswith((".png", ".ogg")))
     stats["assets"] += 1
+# Cards baby_aquatic_mobs: 26.4 uses dedicated baby models and textures;
+# 1.21.1 scales the adult model via model.young. The baby textures are
+# the 26.4-only observable part: they are injected verbatim into the jar,
+# and a client-only guarded mixin in the mod switches getTextureLocation.
+BABY_TEXTURES = (
+    "textures/entity/axolotl/axolotl_blue_baby.png",
+    "textures/entity/axolotl/axolotl_cyan_baby.png",
+    "textures/entity/axolotl/axolotl_gold_baby.png",
+    "textures/entity/axolotl/axolotl_lucy_baby.png",
+    "textures/entity/axolotl/axolotl_wild_baby.png",
+    "textures/entity/dolphin/dolphin_baby.png",
+    "textures/entity/squid/squid_baby.png",
+    "textures/entity/squid/glow_squid_baby.png",
+    "textures/entity/turtle/turtle_baby.png",
+    "textures/entity/zombie/drowned_baby.png",
+    "textures/entity/zombie/drowned_outer_layer_baby.png",
+)
+for rel in BABY_TEXTURES:
+    if not asset_exists(rel):
+        sys.exit("26.4 baby texture missing: " + rel)
+    write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
+    stats["assets"] += 1
+stats["baby_textures"] = len(BABY_TEXTURES)
+
 for rel, content in converted.items():
     write("assets/minecraft/" + rel, content)
     stats["assets"] += 1
