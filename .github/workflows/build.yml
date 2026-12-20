@@ -35,6 +35,19 @@ jobs:
         run: |
           set -o pipefail
           ./gradlew build --stacktrace 2>&1 | tee build.log
+      # Keep the built mod jars as a downloadable artifact on every run.
+      # The runner is destroyed at the end of the job, so without this step
+      # the jars would be discarded and nobody could test the result.
+      - name: Keep build jars for testing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanilla-backfill-jars-${{ github.sha }}
+          path: |
+            fabric/build/libs/*.jar
+            neoforge/build/libs/*.jar
+          if-no-files-found: warn
+          retention-days: 30
       - name: Annotate errors
         if: failure()
         run: |
