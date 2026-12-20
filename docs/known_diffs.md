@@ -12,6 +12,14 @@
 - 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
 - lang 15 个键、15 个战利品表、4 个标签、154 个客户端资产由 `.github/scripts/inject_assets.py` 在**编译期**从私仓注入（按已落地 id 自动挑选），不再入库；26.4→1.21.1 语法转换在注入脚本内完成。
 
+## 本批新增（31 条原生特殊方块注册行）
+- 木种方块 22 条用 1.21.1 原生 `FenceBlock`/`FenceGateBlock`/`StandingSignBlock`/`WallSignBlock`/`CeilingHangingSignBlock`/`WallHangingSignBlock`/`DoorBlock`/`ButtonBlock`/`PressurePlateBlock`/`TrapDoorBlock`，配自建 `BlockSetType`/`WoodType`（1.21.1 public 构造器，不改原版注册表）。
+- 6 个 protected 构造器用 `BackfillNativeBlocks` 里的 public 子类暴露（正常模组做法，零行为覆写）。
+- 26.4 `wallVariant` 的 `overrideLootTable`/`overrideDescription` 在 1.21.1 无对应 builder，用 `ofFullCopy(standing).noLootTable()` 承载，名称走 1.21.1 墙变体原生派生；已留痕。
+- 铜火把、铜墙火把、金蒲公英、铁链、树脂簇、红灌木等 9 条用 `TorchBlock`/`WallTorchBlock`/`FlowerBlock`/`ChainBlock`/`MultifaceBlock`/`BushBlock` 原生类承载；`copper_fire_flame` 粒子按 26.4 原版 id 注册为 1.21.1 `SimpleParticleType`。
+- `偏移类型=XZ`（金蒲公英）1.21.1 无承载，留痕未落；其余属性（`isValidSpawn`/`isSuffocating`/`isRedstoneConductor`/`noLootTable`）在 1.21.1 有 builder，已等价承载。
+- 注入器扩展到 106 个方块 id + 2 个粒子 id：550 assets、78 个物品模型转换、106 lang 键、101 战利品表（5 个墙变体无表）、4 标签，无未支持形状。
+
 ## 本批新增（60 条旧方法可承载的注册行）
 - 从 26.4 `Blocks.java` 注册行与 `registerSlab/Stair/LegacyStair/Wall/logProperties` 工厂原文逐项取属性，落到 1.21.1 原生 `SlabBlock`/`StairBlock`/`WallBlock`/`RotatedPillarBlock`/`Block`；`StairBlock` 构造器 protected，用 `BackfillStairBlock` public 子类暴露，不改原版类。
 - 静态字段按依赖拓扑排序（如 `POLISHED_CALCITE_BRICKS` 依赖 `POLISHED_CALCITE`），避免 null 引用。

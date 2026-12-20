@@ -2,6 +2,17 @@ package vanillabackfill.content;
 
 import net.minecraft.core.Registry;
 import net.minecraft.core.Direction;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.CeilingHangingSignBlock;
+import net.minecraft.world.level.block.ChainBlock;
+import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
+import net.minecraft.world.level.block.MultifaceBlock;
+import net.minecraft.world.level.block.StandingSignBlock;
+import net.minecraft.world.level.block.WallHangingSignBlock;
+import net.minecraft.world.level.block.WallSignBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -213,6 +224,70 @@ public final class BackfillBlocks {
     public static final Block SULFUR_STAIRS = register("sulfur_stairs", new BackfillStairBlock(SULFUR.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(SULFUR)));
 
     public static final Block SULFUR_WALL = register("sulfur_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(SULFUR).forceSolidOn()));
+
+    // ---- 26.4 registration lines carried by 1.21.1 native special blocks ----
+
+    public static final Block COPPER_TORCH = register("copper_torch", new BackfillNativeBlocks.Torch(BackfillParticleTypes.COPPER_FIRE_FLAME, BlockBehaviour.Properties.of().noCollission().instabreak().lightLevel(state -> 14).sound(SoundType.WOOD).pushReaction(PushReaction.DESTROY)));
+
+    public static final Block COPPER_WALL_TORCH = register("copper_wall_torch", new BackfillNativeBlocks.WallTorch(BackfillParticleTypes.COPPER_FIRE_FLAME, BlockBehaviour.Properties.ofFullCopy(COPPER_TORCH).noLootTable()));
+
+    public static final Block GOLDEN_DANDELION = register("golden_dandelion", new FlowerBlock(MobEffects.SATURATION, 0.35F, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).noCollission().instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY)));
+
+    public static final Block IRON_CHAIN = register("iron_chain", new ChainBlock(BlockBehaviour.Properties.of().forceSolidOn().requiresCorrectToolForDrops().strength(5.0F, 6.0F).sound(SoundType.CHAIN).noOcclusion()));
+
+    public static final Block PALE_OAK_BUTTON = register("pale_oak_button", new BackfillNativeBlocks.Button(BackfillWoodTypes.PALE_OAK_SET, 30, BlockBehaviour.Properties.of().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY)));
+
+    public static final Block PALE_OAK_DOOR = register("pale_oak_door", new BackfillNativeBlocks.Door(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block PALE_OAK_FENCE = register("pale_oak_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD)));
+
+    public static final Block PALE_OAK_FENCE_GATE = register("pale_oak_fence_gate", new FenceGateBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava()));
+
+    public static final Block PALE_OAK_HANGING_SIGN = register("pale_oak_hanging_sign", new CeilingHangingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+
+    public static final Block PALE_OAK_PRESSURE_PLATE = register("pale_oak_pressure_plate", new BackfillNativeBlocks.PressurePlate(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block PALE_OAK_SIGN = register("pale_oak_sign", new StandingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+
+    public static final Block PALE_OAK_TRAPDOOR = register("pale_oak_trapdoor", new BackfillNativeBlocks.TrapDoor(BackfillWoodTypes.PALE_OAK_SET, BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false).ignitedByLava()));
+
+    public static final Block PALE_OAK_WALL_HANGING_SIGN = register("pale_oak_wall_hanging_sign", new WallHangingSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.ofFullCopy(PALE_OAK_HANGING_SIGN).noLootTable()));
+
+    public static final Block PALE_OAK_WALL_SIGN = register("pale_oak_wall_sign", new WallSignBlock(BackfillWoodTypes.PALE_OAK, BlockBehaviour.Properties.ofFullCopy(PALE_OAK_SIGN).noLootTable()));
+
+    public static final Block POPLAR_BUTTON = register("poplar_button", new BackfillNativeBlocks.Button(BackfillWoodTypes.POPLAR_SET, 30, BlockBehaviour.Properties.of().noCollission().strength(0.5F).pushReaction(PushReaction.DESTROY)));
+
+    public static final Block POPLAR_DOOR = register("poplar_door", new BackfillNativeBlocks.Door(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block POPLAR_FENCE = register("poplar_fence", new FenceBlock(BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava().sound(SoundType.WOOD)));
+
+    public static final Block POPLAR_FENCE_GATE = register("poplar_fence_gate", new FenceGateBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).ignitedByLava()));
+
+    public static final Block POPLAR_HANGING_SIGN = register("poplar_hanging_sign", new CeilingHangingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+
+    public static final Block POPLAR_PRESSURE_PLATE = register("poplar_pressure_plate", new BackfillNativeBlocks.PressurePlate(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(0.5F).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block POPLAR_SIGN = register("poplar_sign", new StandingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).forceSolidOn().instrument(NoteBlockInstrument.BASS).noCollission().strength(1.0F).ignitedByLava()));
+
+    public static final Block POPLAR_TRAPDOOR = register("poplar_trapdoor", new BackfillNativeBlocks.TrapDoor(BackfillWoodTypes.POPLAR_SET, BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(3.0F).noOcclusion().isValidSpawn((state, level, pos, type) -> false).ignitedByLava()));
+
+    public static final Block POPLAR_WALL_HANGING_SIGN = register("poplar_wall_hanging_sign", new WallHangingSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.ofFullCopy(POPLAR_HANGING_SIGN).noLootTable()));
+
+    public static final Block POPLAR_WALL_SIGN = register("poplar_wall_sign", new WallSignBlock(BackfillWoodTypes.POPLAR, BlockBehaviour.Properties.ofFullCopy(POPLAR_SIGN).noLootTable()));
+
+    public static final Block POTTED_CLOSED_EYEBLOSSOM = register("potted_closed_eyeblossom", new FlowerPotBlock(CLOSED_EYEBLOSSOM, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY).randomTicks()));
+
+    public static final Block POTTED_GOLDEN_DANDELION = register("potted_golden_dandelion", new FlowerPotBlock(GOLDEN_DANDELION, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block POTTED_OPEN_EYEBLOSSOM = register("potted_open_eyeblossom", new FlowerPotBlock(OPEN_EYEBLOSSOM, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY).randomTicks()));
+
+    public static final Block POTTED_PALE_OAK_SAPLING = register("potted_pale_oak_sapling", new FlowerPotBlock(PALE_OAK_SAPLING, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block POTTED_POPLAR_SAPLING = register("potted_poplar_sapling", new FlowerPotBlock(POPLAR_SAPLING, BlockBehaviour.Properties.of().instabreak().noOcclusion().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block RED_SHRUB = register("red_shrub", new BackfillBushBlock(BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).replaceable().noCollission().instabreak().sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+    public static final Block RESIN_CLUMP = register("resin_clump", new MultifaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).replaceable().noCollission().sound(SoundType.STONE).ignitedByLava().pushReaction(PushReaction.DESTROY)));
 
     private BackfillBlocks() {}
 

@@ -10,6 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 public final class BackfillParticleTypes {
 
     public static final SimpleParticleType FIREFLY = register("firefly", false);
+    public static final SimpleParticleType COPPER_FIRE_FLAME = register("copper_fire_flame", false);
 
     private BackfillParticleTypes() {}
 

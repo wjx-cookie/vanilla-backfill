@@ -95,7 +95,9 @@ def write(rel, content, binary=False):
 # ---- ids actually landed in the mod source ---------------------------------
 blocks_java = (ROOT / "common/src/main/java/vanillabackfill/content/BackfillBlocks.java").read_text(encoding="utf-8")
 IDS = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', blocks_java)))
-print("Backfilled block ids:", len(IDS))
+particle_java = (ROOT / "common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java").read_text(encoding="utf-8")
+PARTICLE_IDS = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', particle_java)))
+print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0, "expected_missing": 0}
 
@@ -124,8 +126,16 @@ def asset_paths_for(ident):
 
 
 all_asset_paths = set()
-for ident in IDS:
+for ident in IDS + PARTICLE_IDS:
     all_asset_paths |= asset_paths_for(ident)
+# particle definitions and particle textures live in separate asset folders
+for ident in PARTICLE_IDS:
+    for rel in ("particles/", "textures/particle/"):
+        for p in ENTRIES:
+            if p.startswith(ASSETS + rel):
+                name = p[len(ASSETS + rel):]
+                if name.startswith(ident) and name.endswith((".json", ".png")):
+                    all_asset_paths.add(rel + name)
 
 # lang is injected as an incremental key file, never a wholesale overwrite
 all_asset_paths.discard("lang/en_us.json")
