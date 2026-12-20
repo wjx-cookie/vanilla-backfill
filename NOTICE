@@ -5,8 +5,8 @@ server JARs, mappings, assets, textures, sounds, or decompiled game sources).
 The decompiled 26.4 sources used as the sole behavioural reference are held in
 a private repository and are not redistributed here. A compile-time injector
 may prepare those assets in a local or CI workspace at a pinned reference
-commit; CI publishes no jar or artifact containing them and removes the
-injected tree after the build verification.
+commit and places them in the built jar; CI does not publish that jar as an
+artifact, and the injected tree is not removed after the build.
 
 Derived metadata may be published in a redacted form so that the
 implementation can be independently reviewed; such published metadata

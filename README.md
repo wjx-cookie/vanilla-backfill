@@ -48,13 +48,17 @@ changed between 26.4 and 1.21.1. It pins an exact reference commit and the
 26.4 client `jar_sha1`; a moving branch is never used, so local and CI
 workspaces see the same snapshot.
 
-**Distribution boundary:** no original Minecraft game files are committed, and
-no jar or artifact containing them is published. CI injects only to verify
-that the code builds, then removes the injected tree. A developer who wants
-to launch the game runs the injector in their own workspace with their own
-access to the reference repository. Shapes the injector does not understand
-fail the build instead of being silently dropped. Language keys are written
-under `assets/backfill/lang/`, which 1.21.1 merges additively; the vanilla
+**Asset boundary:** no original Minecraft game files are committed. Before
+gradle runs, the injector copies the selected assets and data (including
+`sounds.json` and `sounds/*.ogg`) into `common/src/main/resources`, so the
+built jar carries the complete asset layer; the injected tree is never
+removed after the build. CI verifies that build but does not publish the
+asset-bearing jar as a public artifact. A developer runs the injector in
+their own workspace with their own access to the reference repository and
+gets the same complete jar. Shapes the injector does not understand fail the
+build instead of being silently dropped; a missing sound channel is reported
+as an explicit asset gap. Language keys are written under
+`assets/backfill/lang/`, which 1.21.1 merges additively; the vanilla
 `assets/minecraft/lang/en_us.json` is never replaced.
 
 ## Reference source
