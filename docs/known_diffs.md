@@ -1072,3 +1072,29 @@ getCloneItemStack 可见性、三处 1.21.1 API 误用）后的首次恢复；
 **边界**：这是清单与资源层的静态差分，不是游戏内行为验收；
 专用服务器对拍、服务端/客户端一致性、游戏内快照差分仍未跑，
 编译绿 + VERIFY OK 也不等于整组完成。
+
+---
+
+# 双端注册窗口差拍（Fabric ↔ NeoForge）
+
+按组卡「专用服务器路径不含客户端类」的完成信号，做了一次
+静态双端差拍：把 `BackfillFabric.register()` 里各组入口展开的
+细粒度注册方法，与 `BackfillNeoForge.onRegister()` 各
+RegisterEvent 窗口 + 末尾兜底调用逐一对照。
+
+**查出真实缺口一处**：Fabric 经 `Vegetation.register()` 会调
+`VegetationParticles.register()`（注册 `minecraft:firefly`
+SimpleParticleType），NeoForge 端此前没有任何窗口调用它，
+即 NeoForge 端萤火虫粒子类型不会注册。已在末尾兜底段补上
+（该方法 `FIREFLY == null` 幂等，RegisterEvent 每窗口触发一次
+不会重复注册）。
+
+其余全部对齐：`Vegetation` 的 sounds/features/blocks/items/eggs/
+predicates、`TestBlocks` 三窗口、`Ghasts` 四窗口、
+`StorageBasics` 三分量、`PaleGarden.register()` 整体，
+以及两端属性注册（CREAKING / HAPPY_GHAST）。
+
+**边界**：这是源码调用的静态对照，不是运行时专用服务器启动验证；
+"专用服务器路径不含客户端类"这一条仍靠
+`BackfillGuards.clientVisuals()` 与 client-only mixin 分组保证，
+尚未做真实专用服务器对拍。

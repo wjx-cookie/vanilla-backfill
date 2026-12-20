@@ -62,6 +62,9 @@ public final class BackfillNeoForge {
         }
         vanillabackfill.content.StorageBasics.registerTypes();
         vanillabackfill.content.vegetation.VegetationPredicates.register();
+        // Fabric calls this through Vegetation.register(); RegisterEvent has
+        // no PARTICLE_TYPE window wired above, so land it here. Idempotent.
+        vanillabackfill.content.vegetation.VegetationParticles.register();
         vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
     }
 }
