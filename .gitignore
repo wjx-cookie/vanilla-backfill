@@ -6,8 +6,11 @@ build/
 run/
 .DS_Store
 
-# Compile-time injected vanilla asset layer: original game files are
-# never committed; the cloud build fetches them from the private reference repo.
+# Player-supplied 26.4 client jar and the compile-time injected vanilla asset
+# layer: original game files are never committed to this public repository.
+26.4.jar
+26.4-client.jar
+minecraft-26.4-client.jar
 /common/src/main/resources/assets/minecraft/
 /common/src/main/resources/data/minecraft/
 

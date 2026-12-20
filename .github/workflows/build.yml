@@ -23,10 +23,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
-      - name: Inject vanilla asset layer (into the built jar)
-        env:
-          REF_TOKEN: ${{ secrets.SRC_TOKEN }}
-        run: python3 .github/scripts/inject_assets.py
+      - name: Inject vanilla asset layer (from root 26.4.jar)
+        run: |
+          if [ -f 26.4.jar ]; then
+            python3 .github/scripts/inject_assets.py
+          else
+            echo "::notice::26.4.jar is not present in CI; compilation is verified without the asset layer. Players place their own jar at the repository root and the injector prepares the complete jar locally."
+          fi
       - name: Build
         run: |
           set -o pipefail

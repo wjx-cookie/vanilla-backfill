@@ -33,44 +33,42 @@ inside the jars. Each loader produces a standalone jar.
 
 ## Building
 
-First build needs network access to resolve Minecraft 1.21.1, official Mojang
-mappings, and the loader/API dependencies into the Gradle cache.
+1. Place your own legally obtained **Minecraft 26.4 client jar** at the
+   repository root as `26.4.jar` (or point `BACKFILL_26_4_JAR` at it).
+2. Run `python3 .github/scripts/inject_assets.py`. It is fully offline: no
+   token, no private repository, no cloning. It verifies the jar's sha1
+   against `BackfillSpec.SOURCE_JAR_SHA1`, selects exactly the assets and
+   data the implemented content ids need, and lowers the formats that changed
+   between 26.4 and 1.21.1.
+3. `./gradlew build` (first run needs network for the 1.21.1 Minecraft,
+   official Mojang mappings and loader/API dependencies).
 
-    ./gradlew :common:compileJava :fabric:compileJava :neoforge:compileJava
-    ./gradlew build
+**Asset boundary:** no original Minecraft game files are committed, and the
+supplied jar is gitignored. Before gradle runs, the injector copies the
+selected assets and data — including `sounds.json` and `sounds/*.ogg` — into
+`common/src/main/resources`, so the built jar carries the complete asset
+layer; the tree is never removed after the build. CI compiles without the
+asset layer when the jar is absent and never publishes an asset-bearing jar.
 
-The first build needs network access to resolve Minecraft 1.21.1, official
-Mojang mappings and the loader/API dependencies into the Gradle cache. The
-asset layer is prepared at compile time by `.github/scripts/inject_assets.py`,
-which reads the private reference repository with `secrets.SRC_TOKEN`, selects
-exactly the assets the backfilled ids need, and translates the formats that
-changed between 26.4 and 1.21.1. It pins an exact reference commit and the
-26.4 client `jar_sha1`; a moving branch is never used, so local and CI
-workspaces see the same snapshot.
-
-**Asset boundary:** no original Minecraft game files are committed. Before
-gradle runs, the injector copies the selected assets and data (including
-`sounds.json` and `sounds/*.ogg`) into `common/src/main/resources`, so the
-built jar carries the complete asset layer; the injected tree is never
-removed after the build. CI verifies that build but does not publish the
-asset-bearing jar as a public artifact. A developer runs the injector in
-their own workspace with their own access to the reference repository and
-gets the same complete jar. Shapes the injector does not understand fail the
-build instead of being silently dropped; a missing sound channel is reported
-as an explicit asset gap. Language keys are written under
-`assets/backfill/lang/`, which 1.21.1 merges additively; the vanilla
-`assets/minecraft/lang/en_us.json` is never replaced.
+Only exact 26.4 sound event ids from the same jar are accepted: a missing
+audio channel is an explicit blocking asset gap, and no 1.21.1 lookalike,
+substitute or silent fallback is ever introduced. Shapes the injector does
+not understand fail the build instead of being silently dropped. Language
+keys are written under `assets/backfill/lang/`, which 1.21.1 merges
+additively; the vanilla `assets/minecraft/lang/en_us.json` is never replaced.
 
 ## Reference source
 
-The **only** source of 26.4 behaviour is the private reference repository,
-which holds nothing but the decompiled 26.4 sources on branch `mc/26.4`. It
-contains no toolchain, emitters, ledgers or gates. `spec_version` and
-`source_branch` in `gradle.properties` pin the snapshot; see `SPEC.md` for how
-each 26.4 method is to be extracted and implemented.
+The **only** source of 26.4 behaviour is its decompiled sources; they are not
+redistributed here. `spec_version` and the `jar_sha1` pin in
+`gradle.properties` / `BackfillSpec` fix the snapshot identity; see `SPEC.md`
+for how each 26.4 method is to be extracted and implemented.
 
 ## Licensing
 
-See `NOTICE` and `LICENSE` (Apache-2.0). This repository neither contains nor
-distributes original Minecraft game files; they are prepared locally at
-compile time and never checked in or published.
+See `NOTICE` and `LICENSE` (Apache-2.0). Apache-2.0 covers **only the
+original code in this repository**. It does not apply to, and does not open-
+source, any Mojang / Microsoft game files, assets, textures, sounds, data
+files, mappings or decompiled sources; those remain under the Minecraft EULA.
+The builder supplies their own 26.4 client jar at the root and the injected
+asset layer stays in their own workspace.

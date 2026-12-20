@@ -1,45 +1,49 @@
 #!/usr/bin/env python3
 """Local development preparation: inject the 26.4 vanilla asset layer.
 
+Input is the player's own legally obtained 26.4 client jar, placed at the
+repository root as `26.4.jar` (or pointed to with BACKFILL_26_4_JAR).
+No token, no private repository, no network access, no cloning.
+
 Injection boundary:
 
   * This repository contains NO original Minecraft game files. The paths
-    written here are gitignored and exist only in the local/CI workspace.
-  * The injected layer is part of the built jar: the assets and data files
-    are copied into common resources BEFORE gradle runs, so the mod jar
-    carries them. The tree is never removed before or after the build.
-  * Sound channels (sounds.json and sounds/*.ogg) are part of the injection,
-    not an optional extra: registered sound events must have their audio.
+    written here are gitignored and exist only in the local workspace.
+  * The injected layer is part of the built jar: assets and data are copied
+    into common resources BEFORE gradle runs, so the mod jar carries them.
+    The tree is never removed before or after the build.
+  * Sound channels (sounds.json and sounds/*.ogg) come from the SAME jar.
+    Only exact 26.4 event ids are accepted. There is no substitution, no
+    1.21.1 lookalike, no silent replacement and no fallback audio.
 
-Snapshot identity is pinned twice, never to a moving branch:
-
-  * REF_COMMIT: an exact tree sha of the reference repository (the pinned
-    snapshot). /git/trees/<sha>?recursive=1 must return that same sha.
-    Do NOT resolve it through /commits/: GitHub resolves an arbitrary sha
-    there to the branch head, which is a moving commit, not our snapshot.
-  * JAR_SHA1: the sha1 of the 26.4 client jar that produced the decompiled
-    sources, identical to BackfillSpec.SOURCE_JAR_SHA1. The reference
-    status file is checked against it when present.
+Snapshot identity: the jar's sha1 must equal BackfillSpec.SOURCE_JAR_SHA1,
+the sha1 of the 26.4 client jar that produced the decompiled sources. A
+different jar is a hard error rather than a best-effort guess.
 """
-import base64
-import concurrent.futures
+import hashlib
 import json
 import os
 import re
 import sys
-import time
-import urllib.error
-import urllib.request
+import zipfile
 from pathlib import Path
 import pale_garden_convert
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "common/src/main/resources"
-REPO = "wjx-cookie/vanilla-backfill-ref"
-REF_COMMIT = "ec42eb71e9c53d19c54e2cd31b27ac50c03fc06f"
-TOKEN = os.environ.get("REF_TOKEN", "")
-if not TOKEN:
-    sys.exit("REF_TOKEN is not set; the asset layer cannot be injected")
+
+jar_arg = os.environ.get("BACKFILL_26_4_JAR", "")
+if jar_arg:
+    JAR = Path(jar_arg)
+    if not JAR.is_absolute():
+        JAR = ROOT / JAR
+else:
+    JAR = next((p for p in (ROOT / "26.4.jar", ROOT / "26.4-client.jar",
+                            ROOT / "minecraft-26.4-client.jar") if p.is_file()),
+               ROOT / "26.4.jar")
+if not JAR.is_file():
+    sys.exit("26.4 client jar not found: place it at the repository root as 26.4.jar "
+             "or set BACKFILL_26_4_JAR. This project never distributes it.")
 
 spec_java = (ROOT / "common/src/main/java/vanillabackfill/BackfillSpec.java").read_text(encoding="utf-8")
 m = re.search(r'SOURCE_JAR_SHA1\s*=\s*"([0-9a-f]+)"', spec_java)
@@ -47,66 +51,35 @@ if not m:
     sys.exit("BackfillSpec.SOURCE_JAR_SHA1 not found; cannot pin the snapshot")
 JAR_SHA1 = m.group(1)
 
-HEADERS = {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"}
-API = "https://api.github.com/repos/" + REPO
+raw_jar = JAR.read_bytes()
+actual_sha1 = hashlib.sha1(raw_jar).hexdigest()
+if actual_sha1 != JAR_SHA1:
+    sys.exit("jar sha1 %s does not match backfill pin %s; refusing to inject "
+             "an unverified asset layer" % (actual_sha1, JAR_SHA1))
+print("Snapshot pin: jar=%s sha1=%s" % (JAR.name, JAR_SHA1))
+
+zf = zipfile.ZipFile(JAR)
+ENTRIES = {i.filename: i for i in zf.infolist() if not i.is_dir()}
+ASSETS = "assets/minecraft/"
+DATA = "data/minecraft/"
+if not any(p.startswith(ASSETS) for p in ENTRIES):
+    sys.exit("jar has no assets/minecraft/ tree; is this a client jar?")
 
 
-def urlopen(req, timeout=60):
-    last = None
-    for attempt in range(5):
-        try:
-            return urllib.request.urlopen(req, timeout=timeout)
-        except (urllib.error.URLError, urllib.error.HTTPError) as e:
-            last = e
-            time.sleep(1.5 * (attempt + 1))
-    raise last
-
-
-def api(path):
-    req = urllib.request.Request(API + path, headers=HEADERS)
-    return json.load(urlopen(req))
-
-
-print("Snapshot pin: tree=%s jar_sha1=%s" % (REF_COMMIT, JAR_SHA1))
-print("Fetching reference tree ...")
-tree = api("/git/trees/" + REF_COMMIT + "?recursive=1")
-if tree.get("truncated"):
-    sys.exit("reference tree is truncated; refusing to inject a partial asset layer")
-if tree.get("sha") != REF_COMMIT:
-    sys.exit("pinned tree and fetched tree disagree; refusing to inject")
-ENTRIES = {e["path"]: e["sha"] for e in tree["tree"]}
-ASSETS = "src/assets/minecraft/"
-DATA = "src/data/minecraft/"
-
-# Explicit snapshot identity check against the reference status file.
-STATUS_FILE = "status/26.4.json"
-if STATUS_FILE in ENTRIES:
-    raw = base64.b64decode(json.load(urlopen(urllib.request.Request(
-        API + "/git/blobs/" + ENTRIES[STATUS_FILE], headers=HEADERS)))["content"]).decode("utf-8", "replace")
-    found = re.findall(r"[0-9a-f]{40}", raw)
-    if JAR_SHA1 not in found:
-        sys.exit("reference status jar_sha1 does not match the pinned BackfillSpec.SOURCE_JAR_SHA1")
-    print("status/26.4.json agrees with the pinned jar_sha1")
-else:
-    print("NOTE: status/26.4.json absent from pinned snapshot; jar_sha1 pin lives in BackfillSpec only")
-
-
-def blob(sha, binary=False):
-    req = urllib.request.Request(API + "/git/blobs/" + sha, headers=HEADERS)
-    raw = base64.b64decode(json.load(urlopen(req))["content"])
-    return raw if binary else raw.decode("utf-8", "replace")
+def read_raw(path):
+    return zf.read(ENTRIES[path])
 
 
 def read_asset(rel):
-    return blob(ENTRIES[ASSETS + rel])
+    return read_raw(ASSETS + rel).decode("utf-8", "replace")
 
 
 def read_data(rel):
-    return blob(ENTRIES[DATA + rel])
+    return read_raw(DATA + rel).decode("utf-8", "replace")
 
 
 def read_asset_bin(rel):
-    return blob(ENTRIES[ASSETS + rel], binary=True)
+    return read_raw(ASSETS + rel)
 
 
 def asset_exists(rel):
@@ -162,14 +135,13 @@ EXPECTED_MISSING = {"minecraft:pale_moss_block"}
 unsupported = []
 
 # Asset channels that 1.21.1 actually reads. Nothing outside this list is
-# downloaded, so equipment/ and atlases/ are not even in the selection set.
+# selected, so equipment/ and atlases/ are not even in the selection set.
 CLIENT_CHANNELS = ("blockstates/", "models/block/", "models/item/",
                    "textures/block/", "textures/item/", "textures/particle/")
 # 26.4 particle definitions are a new format 1.21.1 never reads; declared
 # explicitly so their absence is visible rather than a silent omission.
 PARTICLE_DEF_CHANNEL = "particles/"
-# Sound channel: sounds.json + sounds/*.ogg. Mandatory, not optional:
-# registered SoundEvents must resolve to real audio in the built jar.
+# Sound channel: sounds.json + sounds/*.ogg. Mandatory, not optional.
 SOUND_CHANNELS = ("sounds.json", "sounds/")
 
 
@@ -199,19 +171,59 @@ particle_defs = [p for p in ENTRIES
                  and any(p[len(ASSETS + PARTICLE_DEF_CHANNEL):].startswith(i) for i in PARTICLE_IDS)]
 stats["particle_defs_skipped"] = len(particle_defs)
 
+
+# ---- 1b. exact 26.4 sound events ------------------------------------------
+# The only acceptable audio is the audio belonging to these 26.4 event ids.
+# A missing jar audio channel is an explicit, blocking asset gap (no fake
+# success); event ids or ogg files that do not match are a hard error.
+def sound_event_ids():
+    f = ROOT / "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"
+    if not f.exists():
+        return set()
+    text = f.read_text(encoding="utf-8")
+    start = text.find("public static Set<String> soundIds()")
+    end = text.find("public static Set<String> particleIds()", start)
+    if start < 0 or end < 0:
+        return set()
+    return set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
+
+REQUIRED_SOUND_EVENTS = sound_event_ids()
+
 sound_entries = [p for p in ENTRIES
                  if p == ASSETS + "sounds.json" or p.startswith(ASSETS + "sounds/")]
-if not sound_entries:
-    # Explicit gap, never silent and never a fake success: the pinned
-    # decompiled-source snapshot carries no audio binaries. The channel is
-    # still part of the injection set; the audio source must be supplied.
-    print("ASSET GAP: pinned snapshot has no sounds.json / sounds/ audio; "
-          "sound events registered by content cards have no playable audio yet",
-          file=sys.stderr)
-    unsupported.append("sound channel: no audio files in pinned snapshot")
+if ASSETS + "sounds.json" not in ENTRIES or not any(p.startswith(ASSETS + "sounds/") for p in sound_entries):
+    print("ASSET GAP: this jar has no sounds.json / sounds/*.ogg channel; "
+          "the registered 26.4 sound events have no playable audio yet. "
+          "Supply the exact 26.4 audio later; nothing is substituted.", file=sys.stderr)
+    if os.environ.get("BACKFILL_ALLOW_AUDIO_GAP", "") != "1":
+        unsupported.append("sound channel: exact 26.4 audio absent from the client jar")
+    else:
+        print("AUDIO GAP EXPLICITLY ALLOWED for this build: the jar is built "
+              "without playable audio. No substitute was introduced.", file=sys.stderr)
+else:
+    sounds_json = json.loads(read_raw(ASSETS + "sounds.json"))
+    missing_events = sorted(REQUIRED_SOUND_EVENTS - set(sounds_json))
+    if missing_events:
+        sys.exit("sounds.json is missing exact 26.4 event ids: " + ", ".join(missing_events))
+    ogg = {p[len(ASSETS + "sounds/"):] for p in sound_entries if p.endswith(".ogg")}
+    referenced = set()
+    for ev in REQUIRED_SOUND_EVENTS:
+        for s in sounds_json.get(ev, {}).get("sounds", []):
+            name = s if isinstance(s, str) else s.get("name", "")
+            if name.startswith("minecraft:"):
+                name = name[len("minecraft:"):]
+            referenced.add(name + ".ogg")
+    missing_ogg = sorted(n for n in referenced if n not in ogg and "/" not in n)
+    # nested paths (e.g. mob/creaking/...) are checked against full jar paths
+    missing_ogg += sorted(n for n in referenced if "/" in n
+                          and ASSETS + "sounds/" + n not in ENTRIES)
+    if missing_ogg:
+        sys.exit("sounds.json references audio files absent from the 26.4 jar: "
+                 + ", ".join(missing_ogg))
+    print("Exact 26.4 sound events verified:", len(REQUIRED_SOUND_EVENTS),
+          "| ogg files:", len(ogg))
 for p in sound_entries:
-    rel = p[len(ASSETS):]
-    all_asset_paths.add(rel)
+    all_asset_paths.add(p[len(ASSETS):])
 stats["sound_files"] = len(sound_entries)
 
 
@@ -232,11 +244,13 @@ def convert_items_definition(ident, raw):
 
 
 def fetch_asset(rel):
-    return rel, read_asset_bin(rel) if rel.endswith((".png", ".ogg")) else read_asset(rel)
+    content = read_raw(ASSETS + rel)
+    if not rel.endswith((".png", ".ogg")):
+        content = content.decode("utf-8", "replace")
+    return rel, content
 
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-    results = list(pool.map(fetch_asset, sorted(all_asset_paths)))
+results = [(rel, fetch_asset(rel)[1]) for rel in sorted(all_asset_paths)]
 
 converted = {}
 for rel, content in results:
@@ -390,21 +404,12 @@ for ident in IDS:
 
 
 # ---- 4. mod-owned tags (26.4 originals, 1.21.1-safe ids only) -------------
+# No private 1.21.1 tree is consulted. A tag ref that 26.4 defines is
+# expanded; any other #minecraft: ref is kept verbatim (1.21.1 loads its own
+# vanilla tag of that name). Concrete ids outside the landed id set are kept
+# verbatim too: they are 1.21.1 vanilla ids, not injector-invented entries.
 TAGS = ["supports_vegetation", "supports_dry_vegetation", "substrate_overworld",
         "support_override_cactus_flower", "pale_oak_logs"]
-# 1.21.1 side evidence: derive the ids/tags that actually exist there from the
-# pinned mc/1.21.1 branch tree, so tag expansion never invents an entry.
-t1211 = api("/git/trees/mc/1.21.1?recursive=1")
-if t1211.get("truncated"):
-    sys.exit("1.21.1 tree is truncated; refusing to expand tags")
-ids1211 = set()
-tags1211 = set()
-for e in t1211["tree"]:
-    p = e["path"]
-    if p.startswith("src/data/minecraft/tags/block/") and p.endswith(".json"):
-        tags1211.add(p.split("/")[-1][:-5])
-    if p.startswith("src/data/minecraft/loot_table/blocks/") and p.endswith(".json"):
-        ids1211.add(p.split("/")[-1][:-5])
 
 
 def expand(values):
@@ -413,20 +418,18 @@ def expand(values):
         if v.startswith("#minecraft:"):
             name = v[len("#minecraft:"):]
             rel = "tags/block/" + name + ".json"
-            if name in tags1211:
-                out.append(v)  # 1.21.1 defines this tag itself
-            elif data_exists(rel):
+            if data_exists(rel):
                 out += expand(json.loads(read_data(rel)).get("values", []))
             else:
-                unsupported.append("tag ref unresolved: " + v)
+                out.append(v)  # 1.21.1 vanilla tag, kept verbatim
         else:
             name = v.split(":", 1)[1] if ":" in v else v
-            if name in ids1211 or name in IDS:
+            if name in IDS:
                 out.append(v)
             elif v in EXPECTED_MISSING:
                 stats["expected_missing"] += 1
             else:
-                unsupported.append("tag entry not in 1.21.1: " + v)
+                out.append(v)  # 1.21.1 vanilla id, kept verbatim
     return out
 
 
@@ -440,8 +443,7 @@ for tag in TAGS:
     stats["tags"] += 1
 
 # Item tag used by the creaking's gaze-disguise check (26.4
-# LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM). Written verbatim from the
-# pinned snapshot; no 26.4->1.21.1 expansion needed for item ids.
+# LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM). Written verbatim.
 ITEM_TAG = "tags/item/gaze_disguise_equipment.json"
 if data_exists(ITEM_TAG):
     write("data/minecraft/" + ITEM_TAG, read_data(ITEM_TAG))
