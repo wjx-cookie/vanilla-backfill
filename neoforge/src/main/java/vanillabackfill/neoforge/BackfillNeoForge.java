@@ -67,6 +67,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.vegetation.TestBlocks.registerItems();
             vanillabackfill.content.Ghasts.registerItems();
             vanillabackfill.content.CopperAge.registerItems();
+            vanillabackfill.content.Mayhem.registerItems();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();

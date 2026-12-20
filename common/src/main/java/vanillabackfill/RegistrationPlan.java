@@ -79,6 +79,16 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:oak_shelf", "minecraft:poplar_shelf",
                         "minecraft:spruce_shelf", "minecraft:warped_shelf",
                         "minecraft:shelf",
+                        // 1.21.11 batch: 7 spear tiers, 5 nautilus armours,
+                        // netherite horse armour (item-identity layer only)
+                        "minecraft:wooden_spear", "minecraft:stone_spear",
+                        "minecraft:copper_spear", "minecraft:iron_spear",
+                        "minecraft:golden_spear", "minecraft:diamond_spear",
+                        "minecraft:netherite_spear",
+                        "minecraft:copper_nautilus_armor", "minecraft:iron_nautilus_armor",
+                        "minecraft:golden_nautilus_armor", "minecraft:diamond_nautilus_armor",
+                        "minecraft:netherite_nautilus_armor",
+                        "minecraft:netherite_horse_armor",
                         // pale garden / vegetation / ghasts group block ids
                         "minecraft:bush", "minecraft:cactus_flower",
                         "minecraft:chiseled_resin_bricks", "minecraft:closed_eyeblossom",

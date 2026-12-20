@@ -197,6 +197,13 @@ def convert_recipe(raw):
         out["ingredients"] = ingredient(out["ingredients"])
     if "key" in out:
         out["key"] = {k: ingredient(v) for k, v in out["key"].items()}
+    # 1.21.11 spear/armour smithing_transform recipes: 26.4 writes
+    # base/addition/template as bare id or tag strings; 1.21.1's
+    # Ingredient codec needs {"item": ...} / {"tag": ...}. Same lowering
+    # as crafting keys, no value changes.
+    for field in ("base", "addition", "template"):
+        if field in out:
+            out[field] = ingredient(out[field])
     return dumps(out)
 
 
@@ -323,6 +330,13 @@ def convert_advancement(raw):
             continue
         if "location" in conds:
             conds["location"] = fix_location(conds["location"], name)
+        # 1.21.1 RecipeUnlockedTrigger.TriggerInstance codec reads the
+        # single field "recipe" (ResourceLocation); 26.4 renamed it to
+        # "recipes". EXTRACTION_LIST.md lists conditions.recipes->recipe as
+        # a required positive implementation. Every recipe-book unlock
+        # advancement we inject carries this field, so it must be lowered.
+        if "recipes" in conds and "recipe" not in conds:
+            conds["recipe"] = conds.pop("recipes")
     return dumps(out)
 
 

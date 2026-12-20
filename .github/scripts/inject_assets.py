@@ -173,8 +173,13 @@ GHASTS_IDS = group_ids("common/src/main/java/vanillabackfill/content/ghasts/Ghas
 # 11 exact 26.4 item ids, selected for asset/data injection only now that
 # the cards have landed.
 COPPER_IDS = group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java", "itemIds")
+# 1.21.11 batch: 7 spear tiers, 5 nautilus armours, netherite horse armour.
+# Their models/textures/item definitions are selected only because the
+# item-identity cards have landed; behaviour cards are explicit gaps.
+MAYHEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/mayhem/MayhemIds.java", "itemIds")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS,
-      "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS, "copper item ids:", COPPER_IDS)
+      "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS, "copper item ids:", COPPER_IDS,
+      "1.21.11 item ids:", MAYHEM_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
          "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
@@ -214,7 +219,7 @@ def asset_paths_for(ident):
 
 
 all_asset_paths = set()
-for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS:
+for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS:
     all_asset_paths |= asset_paths_for(ident)
 # The copper-golem-statue item models lower to this 26.4 template parent;
 # it is not id-prefixed by any landed id, so select it explicitly.
@@ -469,9 +474,14 @@ extra_lang_keys = [
     "dataPack.locator_bar.description",
     "gamerule.locatorBar",
     "gamerule.locatorBar.description",
+    # 1.21.11 batch: the spear damage type's death messages. The
+    # spear_many_mobs advancement is NOT injected (26.4-only trigger).
+    "death.attack.spear",
+    "death.attack.spear.item",
 ]
 incremental = pale_garden_convert.lang_entries(
-        lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS, extra_lang_keys)
+        lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS,
+        extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
     print("LANG GAP (26.4 has no such key; additive lang is still complete for the rest): "
@@ -834,6 +844,48 @@ for rel in ("tags/block/wooden_shelves.json", "tags/item/wooden_shelves.json"):
         sys.exit("26.4 data missing: " + rel)
     write("data/minecraft/" + rel, read_data(rel))
     stats["tags"] += 1
+
+# ---- 5e. 1.21.11 batch: spear / nautilus armour / netherite horse armour --
+# 9 recipes (7 spear tiers + 2 smithing upgrades) and their 9 recipe-book
+# unlock advancements, lowered with the same converter as the copper cards.
+MAYHEM_RECIPES = (
+    "wooden_spear", "stone_spear", "copper_spear", "iron_spear",
+    "golden_spear", "diamond_spear", "netherite_spear_smithing",
+    "netherite_horse_armor_smithing", "netherite_nautilus_armor_smithing",
+)
+for name in MAYHEM_RECIPES:
+    rel = "recipe/" + name + ".json"
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+    stats["converted_data"] += 1
+    adv = "advancement/recipes/combat/" + name + ".json"
+    if not data_exists(adv):
+        sys.exit("26.4 data missing: " + adv)
+    write("data/minecraft/" + adv, pale_garden_convert.convert_advancement(read_data(adv)))
+    stats["converted_data"] += 1
+# The 26.4 tool-material tags the lowered recipes reference. Every value is
+# a 1.21.1-native id or an already-existing 1.21.1 tag, so they are verbatim.
+# copper_tool_materials is already written in the copper channel above.
+MAYHEM_TAGS = (
+    "tags/item/wooden_tool_materials.json", "tags/item/stone_tool_materials.json",
+    "tags/item/iron_tool_materials.json", "tags/item/gold_tool_materials.json",
+    "tags/item/diamond_tool_materials.json", "tags/item/netherite_tool_materials.json",
+    "tags/item/spears.json",
+)
+for rel in MAYHEM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+# 26.4 damage_type/spear.json has the same codec fields 1.21.1 reads
+# (exhaustion / message_id / scaling); the type is registrable even though
+# no landed behaviour deals it yet.
+for rel in ("damage_type/spear.json",):
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["converted_data"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

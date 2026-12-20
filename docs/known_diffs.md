@@ -1593,7 +1593,7 @@ tags 13→15、converted_data 95→105。
   无承载，恒发 `ITEM_INTERACT_FINISH`，留为显式近似。
 - `useItemOn` 返回 `ItemInteractionResult`；26.4 的
   `SUCCESS_SERVER.heldItemTransformedTo` 由
-  `inventory.setItem(inventory.getSelectedSlot(), ...)` 在
+  `inventory.setItem(inventory.selected, ...)` 在
   `swapSingleItem` 内完成（1.21.1 手持栈就是该背包槽）。
 - `neighborChanged`、`affectNeighborsAfterRemoval`→`onRemove`、
   8 参→6 参 `updateShape`、`getAnalogOutputSignal(...,Direction)`→
@@ -1608,11 +1608,72 @@ tags 13→15、converted_data 95→105。
   id 精确选取并降维。
 
 ## 验收数值（本轮本地静态）
-本地实测：98 landed block ids（含 13 shelf）/ 150 guard ids /
-38 declared item ids / 13 shelf ids 全部 0 missing；风化集合
+本地实测：98 landed block ids（含 13 shelf）/ 163 guard ids /
+51 declared item ids / 13 shelf ids 全部 0 missing；风化集合
 40 generated / 40 declared，0 漂移；124 个精确音效事件；
-556 逐字节或结构一致、416 显式降维、0 mismatches。
-注入器 stats：assets 720、models_item_converted 62、lang 186、
-loot 95、tags 20、converted_data 139。
+584 逐字节或结构一致、454 显式降维、0 mismatches。
+注入器 stats：assets 760、models_item_converted 62、lang 201、
+loot 95、tags 27、converted_data 158。
 **以上均为静态层**：编译由 CI 验，进游戏与专用服务器对拍仍未跑；
-`check_mixins.py` 是新增的「构建产物能否在运行时应用 mixin」门禁。
+`check_mixins.py` 是「构建产物能否在运行时应用 mixin」门禁。
+
+# 剩余口径与 1.21.11 批第一波（如实清点）
+
+## 还有多少（`logic/UNIT_INDEX.md` 口径）
+参考仓 `UNIT_INDEX.md` 是固定验收范围：**115 个用户可见单元**
+（118 减 3 个引擎层）。按「本仓是否有该单元的落地痕迹」清点：
+
+- 1.21.2（7）、1.21.4 苍白之园（11）、1.21.5（17）、1.21.6（9）、
+  1.21.9 铜器时代（9）：**53 个，全部有落地痕迹**，其中若干是
+  资产层/显式近似，不冒充行为等价。
+- 1.21.11（11）、26.1（7）、26.2（11）、26.3（16）、26.4（17）：
+  **62 个，本轮前仅 5 个有痕迹**（`music_disc_bounce`、
+  `shelf_mushroom`、`dappled_forest`、`block_transformer`、
+  `ice_caves`），其余 57 个完全未动。
+- 合计：**58 个已有痕迹、57 个未开始**。本轮把 1.21.11 批的
+  `spear` / `nautilus_armor`（部分）/ `netherite_horse_armor` 3 个
+  单元从「未开始」推进到「物品/配方/资产层已落地」，剩 **54 个
+  完全未动**，且这 3 个的行为层仍是缺口。
+
+## 本轮落地：1.21.11 批第一波
+- `MayhemIds.itemIds()` 声明 13 个 26.4 物品 id：7 矛材质
+  （26.4 `Items.java:2497-2519`）、5 鹦鹉螺铠（`2622-2628`）、
+  下界合金马铠（`2400`）。`MayhemItems` 在双端 ITEM 窗口注册为
+  `stacksTo(1)` 的原生 `Item`；`RegistrationPlan` guard seed 同步。
+- 注入器选出这些 id 的 `models/item/`、`textures/item/`、
+  `items/` 定义；26.4 的 `items/<spear>.json` 是
+  `minecraft:select(display_context)`，但 `models/item/<id>.json`
+  已存在，按注入器既有规则逐字注入普通物品模型，不做转换。
+  9 配方 + 9 配方书进度、7 个工具材料标签、`spears` 标签、
+  `damage_type/spear.json`、15 个 lang 键同步注入。
+- `convert_recipe` 补 `smithing_transform` 的 base/addition/template
+  字符串 → 1.21.1 `Ingredient` 对象（同样降维，不改值）。
+- **修一个真实全局数据 bug**：1.21.1
+  `RecipeUnlockedTrigger.TriggerInstance` 的 codec 字段是 `recipe`，
+  26.4 改名 `recipes`；此前 47 个配方书进度带着 26.4 字段名注入，
+  在 1.21.1 会缺必需字段。`convert_advancement` 现在逐条降维，
+  核对结果 `recipe: 47 / recipes: 0`，与 `EXTRACTION_LIST.md`
+  的「conditions.recipes→recipe」要求一致。
+
+## 显式缺口（不写假行为）
+- 26.4 `.spear(ToolMaterial, 九个 float)` 组件、
+  `BlocksAttacks` / `AttackRange` / 突刺与冲锋判定、
+  `minecraft:spear_mobs` 进度触发器在 1.21.1 无承载；
+  `advancement/adventure/spear_many_mobs.json` 因此**不注入**。
+- 鹦鹉螺/僵尸鹦鹉螺实体、铠甲穿戴与骑乘效果、
+  `tags/entity_type/can_wear_nautilus_armor.json`（引用未落地实体）、
+  26.4 `nautilusArmor` / `horseArmor` 组件与 `ArmorMaterials` 注册表
+  均未落地；本批只还原物品身份、合成链与外观。
+- 26.4 的 `<id>_in_hand` 模型与 `models/item/spear_in_hand.json`
+  按 id 前缀一并注入，但 1.21.1 无手持模型通道，属死资产（留痕，
+  不冒充渲染完成）。`damage_type/spear.json` 可注册，但当前无
+  行为实际造成该伤害类型。
+- 本组音效事件（矛、鹦鹉螺）未进精确音频门禁，未注册、未剪裁；
+  `MayhemIds` 故意不写 `soundIds()`。
+- 游戏内快照差分、专用服务器对拍仍未跑。
+
+## 验收数值（含本轮）
+注入器 IDS 口径：98 个落地方块 id（含 13 shelf）；verify 的
+group blockIds() 口径：86 个。163 guard ids / 51 declared item ids /
+13 shelf ids 全部 0 missing；风化 40/40 零漂移；124 个精确音效事件；
+584 逐字节或结构一致、454 显式降维、0 mismatches。

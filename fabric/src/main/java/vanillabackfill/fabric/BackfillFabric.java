@@ -34,6 +34,7 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
         vanillabackfill.content.Vegetation.register();
         vanillabackfill.content.Ghasts.register();
         vanillabackfill.content.CopperAge.register();
+        vanillabackfill.content.Mayhem.register();
         FabricDefaultAttributeRegistry.register(
                 vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
                 vanillabackfill.content.palegarden.CreakingMob.createAttributes());
