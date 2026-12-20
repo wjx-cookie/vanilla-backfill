@@ -124,10 +124,15 @@ def write(rel, content, binary=False):
 
 
 # ---- ids actually landed in the mod source ---------------------------------
-blocks_java = (ROOT / "common/src/main/java/vanillabackfill/content/BackfillBlocks.java").read_text(encoding="utf-8")
-IDS = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', blocks_java)))
-particle_java = (ROOT / "common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java").read_text(encoding="utf-8")
-PARTICLE_IDS = sorted(set(re.findall(r'register\("([a-z0-9_]+)"', particle_java)))
+def landed_ids(rel):
+    """Ids of content whose card has actually landed in the mod source."""
+    f = ROOT / rel
+    if not f.exists():
+        return []
+    return sorted(set(re.findall(r'register\("([a-z0-9_]+)"', f.read_text(encoding="utf-8"))))
+
+IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java")
+PARTICLE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
