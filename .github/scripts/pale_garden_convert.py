@@ -64,9 +64,13 @@ def provider_1211(obj, where):
     return {"type": "minecraft:simple_state_provider", "state": s or {"Name": "minecraft:air"}}
 
 
+# pale_moss and creaking_heart are 26.4 types that this mod registers into
+# 1.21.1's TREE_DECORATOR_TYPE registry under their vanilla ids, so their
+# configured-feature entries are kept verbatim, not dropped.
 DECORATOR_TYPES_1211 = {
     "minecraft:trunk_vine", "minecraft:leave_vine", "minecraft:cocoa",
     "minecraft:beehive", "minecraft:alter_ground", "minecraft:attached_to_leaves",
+    "minecraft:pale_moss", "minecraft:creaking_heart",
 }
 
 
@@ -89,9 +93,6 @@ def convert_feature(raw):
         for dec in cfg.get("decorators", []):
             if isinstance(dec, dict) and dec.get("type") not in DECORATOR_TYPES_1211:
                 gap("tree decorator " + str(dec.get("type")) + " absent in 1.21.1")
-                continue
-            if isinstance(dec, dict) and dec.get("type") in ("minecraft:pale_moss", "minecraft:creaking_heart"):
-                gap("tree decorator " + dec["type"] + " absent in 1.21.1 (dropped)")
                 continue
             decs.append(dec)
         cfg["decorators"] = decs

@@ -1,6 +1,5 @@
 package vanillabackfill.content.palegarden;
 
-import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Registry;
@@ -9,14 +8,17 @@ import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * 26.4 TrailParticleOption(target, color, duration), registered under the
- * vanilla id "minecraft:trail". 1.21.1 has no such particle type, so the
- * payload shape is reproduced with the native ParticleType/ParticleOptions
- * contract; the client-side ParticleProvider is recorded as an asset gap in
- * docs/known_diffs.md instead of being silently replaced by dust particles.
+ * vanilla id "minecraft:trail". 1.21.1 has no Vec3.STREAM_CODEC / no
+ * RGB_COLOR_CODEC, so the payload is carried by the native ParticleType
+ * contract with the SAME wire shape: three doubles (target), one INT (color),
+ * one VAR_INT (duration). The codec keeps 26.4's field names ("target",
+ * "color", "duration") with the 1.21.1 ARGB_COLOR_CODEC / POSITIVE_INT.
+ * The client-side ParticleProvider is registered by the loaders.
  */
 public final class Trail {
     public static ParticleType<Options> TYPE;
@@ -39,13 +41,10 @@ public final class Trail {
         @Override
         public MapCodec<Options> codec() {
             return RecordCodecBuilder.mapCodec(instance -> instance.group(
-                    Codec.DOUBLE.fieldOf("x").forGetter(o -> o.target.x),
-                    Codec.DOUBLE.fieldOf("y").forGetter(o -> o.target.y),
-                    Codec.DOUBLE.fieldOf("z").forGetter(o -> o.target.z),
-                    Codec.INT.fieldOf("color").forGetter(Options::color),
-                    Codec.INT.fieldOf("duration").forGetter(Options::duration)
-            ).apply(instance, (x, y, z, color, duration) ->
-                    new Options(new Vec3(x, y, z), color, duration)));
+                    Vec3.CODEC.fieldOf("target").forGetter(Options::target),
+                    ExtraCodecs.ARGB_COLOR_CODEC.fieldOf("color").forGetter(Options::color),
+                    ExtraCodecs.POSITIVE_INT.fieldOf("duration").forGetter(Options::duration)
+            ).apply(instance, Options::new));
         }
 
         @Override
@@ -55,11 +54,11 @@ public final class Trail {
                         buf.writeDouble(o.target.x);
                         buf.writeDouble(o.target.y);
                         buf.writeDouble(o.target.z);
-                        buf.writeVarInt(o.color);
+                        buf.writeInt(o.color);
                         buf.writeVarInt(o.duration);
                     },
                     buf -> new Options(new Vec3(buf.readDouble(), buf.readDouble(), buf.readDouble()),
-                            buf.readVarInt(), buf.readVarInt()));
+                            buf.readInt(), buf.readVarInt()));
         }
     }
 }

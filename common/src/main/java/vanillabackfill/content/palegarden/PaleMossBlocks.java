@@ -77,13 +77,80 @@ public final class PaleMossBlocks {
                 BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) { return SHAPE; }
     }
 
-    /** 26.4 HangingMossBlock: hanging, no collision. */
-    public static final class HangingMoss extends Block {
+    /** 26.4 HangingMossBlock, line-for-line: TIP state, two shapes, ambient
+     *  idle sound, survival, tip update, scheduled destruction and bonemeal
+     *  growth. 1.21.1 updateShape has no ScheduledTickAccess; the same
+     *  scheduleTick(pos, this, 1) is called on its LevelAccessor. */
+    public static final class HangingMoss extends Block implements BonemealableBlock {
         public static final MapCodec<HangingMoss> CODEC = simpleCodec(HangingMoss::new);
-        private static final VoxelShape SHAPE = Shapes.box(0.125, 0.0, 0.125, 0.875, 1.0, 0.875);
-        public HangingMoss(BlockBehaviour.Properties properties) { super(properties); }
+        private static final VoxelShape SHAPE_BASE = Shapes.box(0.0625, 0.0, 0.0625, 0.9375, 1.0, 0.9375);
+        private static final VoxelShape SHAPE_TIP = Shapes.box(0.0625, 0.125, 0.0625, 0.9375, 1.0, 0.9375);
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty TIP =
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.TIP;
+
+        public HangingMoss(BlockBehaviour.Properties properties) {
+            super(properties);
+            this.registerDefaultState(this.stateDefinition.any().setValue(TIP, true));
+        }
         @Override protected MapCodec<? extends Block> codec() { return CODEC; }
+        @Override protected void createBlockStateDefinition(
+                net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(TIP);
+        }
         @Override protected VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
-                BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) { return SHAPE; }
+                BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+            return state.getValue(TIP) ? SHAPE_TIP : SHAPE_BASE;
+        }
+        @Override public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+            if (random.nextInt(500) == 0) {
+                BlockState above = level.getBlockState(pos.above());
+                if (above.is(vanillabackfill.content.palegarden.PaleGardenTags.PALE_OAK_LOGS)
+                        || above.is(PaleGardenBlocks.get("pale_oak_leaves"))) {
+                    level.playLocalSound(pos.getX(), pos.getY(), pos.getZ(),
+                            Sounds.get("block.pale_hanging_moss.idle"),
+                            net.minecraft.sounds.SoundSource.AMBIENT, 1.0F, 1.0F, false);
+                }
+            }
+        }
+        @Override protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+            return canStayAtPosition(level, pos);
+        }
+        private boolean canStayAtPosition(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+            BlockPos neighbourPos = pos.relative(net.minecraft.core.Direction.UP);
+            BlockState neighbour = level.getBlockState(neighbourPos);
+            return net.minecraft.world.level.block.MultifaceBlock.canAttachTo(
+                    level, net.minecraft.core.Direction.UP, neighbourPos, neighbour) || neighbour.is(this);
+        }
+        @Override protected BlockState updateShape(BlockState state, net.minecraft.core.Direction direction,
+                BlockState neighbourState, net.minecraft.world.level.LevelAccessor level,
+                BlockPos pos, BlockPos neighbourPos) {
+            if (!canStayAtPosition(level, pos)) level.scheduleTick(pos, this, 1);
+            return state.setValue(TIP, !level.getBlockState(pos.below()).is(this));
+        }
+        @Override protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (!canStayAtPosition(level, pos)) level.destroyBlock(pos, true);
+        }
+        @Override public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
+            BlockPos growPos = getTip(level, pos).below();
+            return level.getBlockState(growPos).isAir() && level.isInsideBuildHeight(growPos);
+        }
+        public BlockPos getTip(net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+            BlockPos.MutableBlockPos forwardPos = pos.mutable();
+            BlockState forwardState;
+            do {
+                forwardPos.move(net.minecraft.core.Direction.DOWN);
+                forwardState = level.getBlockState(forwardPos);
+            } while (forwardState.is(this));
+            return forwardPos.relative(net.minecraft.core.Direction.UP).immutable();
+        }
+        @Override public boolean isBonemealSuccess(Level level, RandomSource random, BlockPos pos, BlockState state) {
+            return true;
+        }
+        @Override public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+            BlockPos tipPos = getTip(level, pos).below();
+            if (level.getBlockState(tipPos).isAir()) {
+                level.setBlockAndUpdate(tipPos, state.setValue(TIP, true));
+            }
+        }
     }
 }

@@ -16,9 +16,17 @@ Injection boundary:
     Only exact 26.4 event ids are accepted. There is no substitution, no
     1.21.1 lookalike, no silent replacement and no fallback audio.
 
-Snapshot identity: the jar's sha1 must equal BackfillSpec.SOURCE_JAR_SHA1,
-the sha1 of the 26.4 client jar that produced the decompiled sources. A
-different jar is a hard error rather than a best-effort guess.
+Snapshot identity: the jar must be an official 26.4 client jar. Its
+version.json is checked (id 26.4.x, resource pack major 104), and its sha1 is
+printed alongside BackfillSpec.SOURCE_JAR_SHA1 (the jar that produced the
+decompiled sources). Asset jars and source jars are allowed to be different
+builds of the same version; a different game version is a hard error.
+
+The audio channel does NOT live in the client jar: like 1.21.1, 26.4 keeps
+sounds.json and sounds/*.ogg in the asset index. fetch_assets.py downloads
+that complete channel on the build machine into the injected resource layer
+BEFORE this script runs. Only exact 26.4 event ids are accepted here; there
+is no substitution, no 1.21.1 lookalike, no fallback audio.
 """
 import hashlib
 import json
@@ -53,12 +61,16 @@ JAR_SHA1 = m.group(1)
 
 raw_jar = JAR.read_bytes()
 actual_sha1 = hashlib.sha1(raw_jar).hexdigest()
-if actual_sha1 != JAR_SHA1:
-    sys.exit("jar sha1 %s does not match backfill pin %s; refusing to inject "
-             "an unverified asset layer" % (actual_sha1, JAR_SHA1))
-print("Snapshot pin: jar=%s sha1=%s" % (JAR.name, JAR_SHA1))
-
 zf = zipfile.ZipFile(JAR)
+if "version.json" not in zf.namelist():
+    sys.exit("jar has no version.json; refusing an unverified asset layer")
+vjson = json.loads(zf.read("version.json"))
+vid = vjson.get("id", "")
+if not vid.startswith("26.4") or vjson.get("pack_version", {}).get("resource_major") != 104:
+    sys.exit("jar version %s is not a 26.4 client jar (resource major 104); refusing" % vid)
+print("Snapshot pin: jar=%s version=%s sha1=%s | source jar sha1=%s"
+      % (JAR.name, vid, actual_sha1, JAR_SHA1))
+
 ENTRIES = {i.filename: i for i in zf.infolist() if not i.is_dir()}
 ASSETS = "assets/minecraft/"
 DATA = "data/minecraft/"
@@ -128,6 +140,19 @@ stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 
          "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
          "converted_data": 0, "data_gaps": 0}
 
+
+def sound_event_ids():
+    """The exact 26.4 sound event ids this content group registers."""
+    f = ROOT / "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"
+    if not f.exists():
+        return set()
+    text = f.read_text(encoding="utf-8")
+    start = text.find("public static Set<String> soundIds()")
+    end = text.find("public static Set<String> particleIds()", start)
+    if start < 0 or end < 0:
+        return set()
+    return set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
+
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
 # silently dropped and never treated as an injector failure. Remove an entry
 # once the corresponding block is landed in the mod.
@@ -138,11 +163,10 @@ unsupported = []
 # selected, so equipment/ and atlases/ are not even in the selection set.
 CLIENT_CHANNELS = ("blockstates/", "models/block/", "models/item/",
                    "textures/block/", "textures/item/", "textures/particle/")
-# 26.4 particle definitions are a new format 1.21.1 never reads; declared
-# explicitly so their absence is visible rather than a silent omission.
+# 1.21.1 DOES read particles/<id>.json sprite lists; the 26.4 trail
+# definition is written verbatim below. Other 26.4 particle definitions in
+# the new format are accounted for explicitly, not silently omitted.
 PARTICLE_DEF_CHANNEL = "particles/"
-# Sound channel: sounds.json + sounds/*.ogg. Mandatory, not optional.
-SOUND_CHANNELS = ("sounds.json", "sounds/")
 
 
 # ---- 1. client assets ------------------------------------------------------
@@ -172,40 +196,32 @@ particle_defs = [p for p in ENTRIES
 stats["particle_defs_skipped"] = len(particle_defs)
 
 
-# ---- 1b. exact 26.4 sound events ------------------------------------------
-# The only acceptable audio is the audio belonging to these 26.4 event ids.
-# A missing jar audio channel is an explicit, blocking asset gap (no fake
-# success); event ids or ogg files that do not match are a hard error.
-def sound_event_ids():
-    f = ROOT / "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"
-    if not f.exists():
-        return set()
-    text = f.read_text(encoding="utf-8")
-    start = text.find("public static Set<String> soundIds()")
-    end = text.find("public static Set<String> particleIds()", start)
-    if start < 0 or end < 0:
-        return set()
-    return set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
-
+# ---- 1b. exact 26.4 sound events (asset-index channel) ---------------------
+# 26.4, like 1.21.1, keeps sounds.json and sounds/*.ogg OUTSIDE the client
+# jar, in the asset index. fetch_assets.py downloads that complete channel
+# into RES on the build machine. Only exact 26.4 event ids are acceptable:
+# no 1.21.1 lookalike, no substitution, no silent fallback.
+SOUNDS_JSON = RES / "assets/minecraft/sounds.json"
+SOUNDS_DIR = RES / "assets/minecraft/sounds"
 REQUIRED_SOUND_EVENTS = sound_event_ids()
+ogg_paths = sorted(SOUNDS_DIR.rglob("*.ogg")) if SOUNDS_DIR.is_dir() else []
+stats["sound_files"] = len(ogg_paths) + (1 if SOUNDS_JSON.is_file() else 0)
 
-sound_entries = [p for p in ENTRIES
-                 if p == ASSETS + "sounds.json" or p.startswith(ASSETS + "sounds/")]
-if ASSETS + "sounds.json" not in ENTRIES or not any(p.startswith(ASSETS + "sounds/") for p in sound_entries):
-    print("ASSET GAP: this jar has no sounds.json / sounds/*.ogg channel; "
-          "the registered 26.4 sound events have no playable audio yet. "
-          "Supply the exact 26.4 audio later; nothing is substituted.", file=sys.stderr)
+if not SOUNDS_JSON.is_file() or not ogg_paths:
+    print("ASSET GAP: injected sound channel is absent; run fetch_assets.py on "
+          "the build machine to download the complete 26.4 asset index. "
+          "No audio is substituted.", file=sys.stderr)
     if os.environ.get("BACKFILL_ALLOW_AUDIO_GAP", "") != "1":
-        unsupported.append("sound channel: exact 26.4 audio absent from the client jar")
+        unsupported.append("sound channel: exact 26.4 audio not downloaded by fetch_assets.py")
     else:
-        print("AUDIO GAP EXPLICITLY ALLOWED for this build: the jar is built "
-              "without playable audio. No substitute was introduced.", file=sys.stderr)
+        print("AUDIO GAP EXPLICITLY ALLOWED for this build: no playable audio, "
+              "no substitute introduced.", file=sys.stderr)
 else:
-    sounds_json = json.loads(read_raw(ASSETS + "sounds.json"))
+    sounds_json = json.loads(SOUNDS_JSON.read_text(encoding="utf-8"))
     missing_events = sorted(REQUIRED_SOUND_EVENTS - set(sounds_json))
     if missing_events:
         sys.exit("sounds.json is missing exact 26.4 event ids: " + ", ".join(missing_events))
-    ogg = {p[len(ASSETS + "sounds/"):] for p in sound_entries if p.endswith(".ogg")}
+    ogg_rel = {p.relative_to(SOUNDS_DIR).as_posix() for p in ogg_paths}
     referenced = set()
     for ev in REQUIRED_SOUND_EVENTS:
         for s in sounds_json.get(ev, {}).get("sounds", []):
@@ -213,18 +229,20 @@ else:
             if name.startswith("minecraft:"):
                 name = name[len("minecraft:"):]
             referenced.add(name + ".ogg")
-    missing_ogg = sorted(n for n in referenced if n not in ogg and "/" not in n)
-    # nested paths (e.g. mob/creaking/...) are checked against full jar paths
-    missing_ogg += sorted(n for n in referenced if "/" in n
-                          and ASSETS + "sounds/" + n not in ENTRIES)
+    missing_ogg = sorted(n for n in referenced if n not in ogg_rel)
     if missing_ogg:
-        sys.exit("sounds.json references audio files absent from the 26.4 jar: "
-                 + ", ".join(missing_ogg))
+        sys.exit("sounds.json references audio files absent from the downloaded "
+                 "26.4 asset index: " + ", ".join(missing_ogg))
     print("Exact 26.4 sound events verified:", len(REQUIRED_SOUND_EVENTS),
-          "| ogg files:", len(ogg))
-for p in sound_entries:
-    all_asset_paths.add(p[len(ASSETS):])
-stats["sound_files"] = len(sound_entries)
+          "| ogg files in channel:", len(ogg_paths))
+
+# 1.21.1 reads sprite lists from assets/<ns>/particles/<id>.json. The 26.4
+# trail definition has the same shape ({"textures":["minecraft:generic_0"]}),
+# so it is written verbatim; the sprites themselves are 1.21.1 vanilla
+# textures that need no injection.
+if asset_exists("particles/trail.json"):
+    write("assets/minecraft/particles/trail.json", read_asset("particles/trail.json"))
+    stats["assets"] += 1
 
 
 def convert_items_definition(ident, raw):

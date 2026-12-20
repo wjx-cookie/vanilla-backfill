@@ -33,13 +33,19 @@ inside the jars. Each loader produces a standalone jar.
 
 ## Building
 
-1. Place your own legally obtained **Minecraft 26.4 client jar** at the
-   repository root as `26.4.jar` (or point `BACKFILL_26_4_JAR` at it).
-2. Run `python3 .github/scripts/inject_assets.py`. It is fully offline: no
-   token, no private repository, no cloning. It verifies the jar's sha1
-   against `BackfillSpec.SOURCE_JAR_SHA1`, selects exactly the assets and
-   data the implemented content ids need, and lowers the formats that changed
-   between 26.4 and 1.21.1.
+1. `python3 .github/scripts/fetch_assets.py` — let the build machine obtain
+   the **complete 26.4 client jar** (root `26.4.jar`, gitignored) and the
+   **complete asset index**, then download every `minecraft/sounds.json` and
+   `minecraft/sounds/*.ogg` object with sha1 verification. You may also place
+   your own legally obtained jar at the root (or `BACKFILL_26_4_JAR`); with
+   `REF_TOKEN` the jar and index can come from the private reference repo.
+   No game file is ever committed to this public repository, and no
+   reference repo is cloned.
+2. `python3 .github/scripts/inject_assets.py` — offline. Verifies the jar's
+   `version.json` (26.4.x, resource major 104), selects exactly the assets
+   and data the implemented ids need, verifies the exact 26.4 sound event
+   ids against the downloaded `sounds.json`, and lowers the formats that
+   changed between 26.4 and 1.21.1.
 3. `./gradlew build` (first run needs network for the 1.21.1 Minecraft,
    official Mojang mappings and loader/API dependencies).
 
@@ -50,9 +56,12 @@ selected assets and data — including `sounds.json` and `sounds/*.ogg` — into
 layer; the tree is never removed after the build. CI compiles without the
 asset layer when the jar is absent and never publishes an asset-bearing jar.
 
-Only exact 26.4 sound event ids from the same jar are accepted: a missing
-audio channel is an explicit blocking asset gap, and no 1.21.1 lookalike,
-substitute or silent fallback is ever introduced. Shapes the injector does
+Like 1.21.1, 26.4 keeps `sounds.json` and `sounds/*.ogg` outside the client
+jar, in its asset index. Only exact 26.4 sound event ids and their exact ogg
+files from the downloaded index are accepted: a missing audio channel is an
+explicit blocking asset gap (`BACKFILL_ALLOW_AUDIO_GAP=1` tolerates it with a
+loud warning), and no 1.21.1 lookalike, substitute or silent fallback is
+ever introduced. Shapes the injector does
 not understand fail the build instead of being silently dropped. Language
 keys are written under `assets/backfill/lang/`, which 1.21.1 merges
 additively; the vanilla `assets/minecraft/lang/en_us.json` is never replaced.

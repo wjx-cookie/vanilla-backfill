@@ -8,11 +8,12 @@ permission over Mojang Studios' / Microsoft's game files, assets, data files,
 mappings, or decompiled sources: those remain subject to the Minecraft EULA
 and are NOT open-sourced by this project.
 
-A builder supplies their own legally obtained Minecraft 26.4 client jar at the
-repository root. A local preparation step reads that jar, selects exactly the
-assets and data the implemented content ids need, lowers the formats that
-changed between 26.4 and 1.21.1, and places them into the built mod jar in
-the builder's own workspace. Only exact 26.4 sound events are used; no
+A builder's machine fetches the complete Minecraft 26.4 client jar and its
+complete asset index (or the builder supplies their own legally obtained
+ones). A local preparation step selects exactly the assets and data the
+implemented content ids need, lowers the formats that changed between 26.4
+and 1.21.1, and places them into the built mod jar in the builder's own
+workspace. Only exact 26.4 sound events from that asset index are used; no
 substitute, lookalike or fallback audio is ever introduced. The injected tree
 is never committed or published by this repository. CI compiles without the
 asset layer when the jar is absent.

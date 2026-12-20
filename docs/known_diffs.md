@@ -64,15 +64,26 @@
   无该地物，`pale_oak` 生长器名暂借 `TreeFeatures.OAK`，树苗催生的树形不等价。
   **自然生成的树形已精确还原**：注入的 `worldgen/configured_feature/pale_oak.json`
   与 `pale_oak_creaking.json` 按 26.4 原样降维（dark_oak trunk/foliage placer、
-  three_layers_feature_size、pale_oak_log/leaves provider），仅两个 26.4 独占
-  decorator 缺失（见下）。
+  three_layers_feature_size、pale_oak_log/leaves provider），两个 26.4 独占
+  decorator 已由模组注册并原样保留（见「树装饰器」节）。
 
 ## 资产与 API 缺口（不静默）
-- **音效通道**：pinned 快照 `ec42eb7…` 内含 `src/assets/minecraft/` 的 json
-  与 png，但 **0 个 .ogg、无 sounds.json**；注入器已把 `sounds.json` 与
-  `sounds/*.ogg` 列为必需通道，缺失时显式报 `ASSET GAP`，当前仍缺音频来源。
-- **trail 粒子客户端**：`minecraft:trail` 已按 26.4 形状注册并可由服务端发包，
-  1.21.1 客户端无对应 `ParticleProvider`，粒子暂不可见。
+- **音效通道（已闭合）**：26.4 与 1.21.1 一样把 `sounds.json` 与
+  `sounds/*.ogg` 放在客户端 jar 之外的资产索引里，pinned 反编译快照因此
+  只有 0 个 .ogg。`fetch_assets.py` 在构建机上下载**完整资产索引**并逐项
+  sha1 校验全部音效对象，写入注入层；注入器逐条核对
+  `PaleGardenIds.soundIds()` 的 20 个确切 26.4 事件 id 及其引用的 ogg，
+  缺失即硬失败（或 `BACKFILL_ALLOW_AUDIO_GAP=1` 显式放宽）。无替代音频。
+- **trail 粒子客户端（已闭合）**：`Trail.java` 的 codec/发包形状按 26.4
+  `TrailParticleOption` 修正为「三 double target + INT color + VAR_INT
+  duration」与 `target/color/duration` 字段名；`TrailParticleClient` 逐行复刻
+  `TrailParticle` 的 `ARGB.scaleRGB` 三通道随机、`quadSize=0.26`、
+  `lerp(1/(lifetime-age))` 与全亮 15728880，用 1.21.1 原生
+  `TextureSheetParticle` + `PARTICLE_SHEET_OPAQUE` 承载 26.4 的
+  `SingleQuadParticle.Layer.OPAQUE`。Fabric 走 `ClientModInitializer` 的
+  `ParticleFactoryRegistry`，NeoForge 走 `RegisterParticleProvidersEvent`；
+  注入器写入 26.4 原样 `assets/minecraft/particles/trail.json`
+  （`minecraft:generic_0` 是 1.21.1 原生粒子纹理）。
 - **方块声音集**：26.4 `SoundEvents.RESIN.placeSound()` 来自 `BlockSoundSets`
   动态 id；1.21.1 无 `BlockSoundSets`。`扩散树脂` 的放置音在
   `CreakingHeartEntity.creakingHurt()` 里用 `SoundEvents.STONE_PLACE` 承载，
@@ -124,6 +135,24 @@
   用 16545810 / 6250335 两色；`resin_brick` 为普通物品，纹饰材料由注入的
   `trim_material/resin.json` 数据驱动注册表承载。
 
+## 树装饰器（已闭合）
+核实 26.4 `TreeDecoratorType.java`、`TreeDecorator.java`、
+`PaleMossDecorator.java`、`CreakingHeartDecorator.java` 与 1.21.1 对应源码。
+1.21.1 没有 `pale_moss` / `creaking_heart` 类型，且
+`TreeDecoratorType.register` 是 private —— 用 mixin invoker
+（`TreeDecoratorTypeInvoker`）在原版注册表下以 **minecraft: 原版 id** 注册
+这两个 `TreeDecoratorType`，这是双加载器通用的正常模组做法。
+两个 decorator 的 codec 与 `place()` 逐行复刻 26.4：PaleMoss 的
+`ground_probability=0.8` 地面 patch（经 `RegistryAccess` 查注入的
+`minecraft:pale_moss_patch` 配置地物）、`trunk_probability=0.4` /
+`leaves_probability=0.15` 的悬挂苔藓链（`0.5` 停止条件）、tip 属性；
+CreakingHeart 的 `probability=1.0`、洗牌后六向 `LOGS` 检查、DORMANT +
+NATURAL 放置。1.21.1 `Context` 缺 `checkBlock`，用同类
+`LevelSimulatedReader.isStateAtPosition` 承载；`updateShape` 无
+`ScheduledTickAccess`，HangingMoss 用 `LevelAccessor.scheduleTick` 承载。
+转换模块不再丢弃这两个 decorator：`pale_oak` 保留 pale_moss，
+`pale_oak_creaking` 保留 pale_moss + creaking_heart。
+
 ## 群系自然生成：精确等价
 核实 26.4 `OverworldBiomeBuilder.java`（1158 行）与 1.21.1（1069 行）的
 气候格表：`PLATEAU_BIOMES[2][4]` 是两版**唯一**与本组相关的差异——26.4 为
@@ -134,8 +163,9 @@
 `fabric.mod.json` 与 `neoforge.mods.toml` 的 `[[mixins]]` 声明。
 
 ## 注入通道与统计（本地端到端实测）
-`REF_TOKEN` 下的注入器实测：assets 191、items→models/item 23、lang 68、
-loot 34、tags 6、降维数据 48 通道、显式近似 8 条。转换模块
+以真实 26.4.1 客户端 jar（`version.json` id=26.4.1、resource_major=104）
+本地端到端实测：assets 192（含 `particles/trail.json`）、items→models/item
+23、lang 68、loot 34、tags 6、降维数据 48 通道、显式近似 6 条。转换模块
 `.github/scripts/pale_garden_convert.py` 覆盖：
 - 26.4 `worldgen/feature/` → 1.21.1 `worldgen/configured_feature/`（provider
   扁平 `{id,properties}` → `{Name,Properties}` + 类型化 provider；
@@ -149,21 +179,23 @@ loot 34、tags 6、降维数据 48 通道、显式近似 8 条。转换模块
 - 26.4 `lang/en_us.json` 的 68 个相关键增量写入
   `assets/backfill/lang/en_us.json`（不覆盖原版语言表）
 
-**8 条显式数据近似**（注入器打印为 `DATA GAPS`，不静默）：
+**6 条显式数据近似**（注入器打印为 `DATA GAPS`，不静默）：
 trim_material 的 `item_model_index`/ingredient 为 1.21.1 必填字段；
 `place_pale_oak_log` 进度的 any_of/all_of 与 offset 无 1.21.1 对应，
 用 `#minecraft:pale_oak_logs` 位置检查承载；`dry_foliage_color` 为 26.4 独占；
 `music_volume 0.0` 无对应字段；`schedule_tick` 无对应；
-`soil_beneath_tree` provider 用 `dirt` + `force_dirt=false`；
-`pale_moss` 与 `creaking_heart` 两个树 decorator 无 1.21.1 类型，
-自然生成的树上因此不挂苍白苔藓与嘎吱之心（嘎吱之心改由配方/放置获得）。
+`soil_beneath_tree` provider 用 `dirt` + `force_dirt=false`。
 
 ## 仍未闭合的缺口
-- **音效通道**：pinned 快照 0 个 `.ogg`、无 `sounds.json`，注入器仍以
-  `ASSET GAP` + `UNSUPPORTED` 显式失败收尾；这是当前唯一的注入器失败项。
-- **trail 粒子客户端**：服务端发包形状已还原，1.21.1 无对应
-  `ParticleProvider`，粒子暂不可见。
-- **树装饰器**：`pale_moss` / `creaking_heart` 需要 1.21.1 侧新增
-  `TreeDecoratorType` 才能完全等价。
-- **注视判定、PathType、遮挡谓词、蜜蜂判定、盆栽随机刻**：见上文
-  「显式近似」，均为 1.21.1 API 表达力所限，未做静默降级。
+本组三项硬缺口（音效通道、trail 粒子客户端、两个树装饰器）本轮已闭合；
+注入器在受限网络（无资产索引）下仍会以 `ASSET GAP` 显式失败或按
+`BACKFILL_ALLOW_AUDIO_GAP=1` 明确标注，绝不静默替代。
+
+- **注视判定、PathType、遮挡谓词、蜜蜂判定、拆解粒子、盆栽随机刻、
+  环境属性逐层查询**：见上文「显式近似」与「资产与 API 缺口」，均为
+  1.21.1 API 表达力所限，未做静默降级。
+- **树苗骨粉催生树形**：1.21.1 无 `TreeGrowers.PALE_OAK`，暂借
+  `TreeFeatures.OAK`；自然生成的树形不受影响。
+- **6 条数据近似**：见上文，注入器每次构建都打印为 `DATA GAPS`。
+- **差分验收**：7 条属性轴同输入序列差分、FACING×AMOUNT 形状组合、
+  服务端对拍均未执行；编译绿不被当作完成信号。

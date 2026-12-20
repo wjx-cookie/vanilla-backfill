@@ -14,6 +14,7 @@ public final class PaleGarden {
     public static void register() {
         vanillabackfill.content.palegarden.Sounds.register();
         vanillabackfill.content.palegarden.Particles.register();
+        vanillabackfill.content.palegarden.PaleGardenTreeDecorators.register();
         vanillabackfill.content.palegarden.PaleGardenEntityTypes.register();
         vanillabackfill.content.palegarden.PaleGardenBlocks.register();
         vanillabackfill.content.palegarden.PaleGardenBlockEntityTypes.register();
