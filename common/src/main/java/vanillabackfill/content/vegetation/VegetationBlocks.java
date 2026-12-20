@@ -16,7 +16,11 @@ public final class VegetationBlocks {
      *  side effect of static field initialisation. */
     public static void register() {
         if (registered) return;
-        register("bush", Bush.create());   // card 1 (dependency base)
+        register("bush", Bush.create());                    // card 1 (dependency base)
+        register("leaf_litter", LeafLitter.create());      // card 2
+        register("wildflowers", FlowerBed.create());       // card 2
+        register("short_dry_grass", new DryGrass.Short(DryGrass.properties()));  // card 2
+        register("tall_dry_grass", new DryGrass.Tall(DryGrass.properties()));    // card 2
         for (Map.Entry<String, Block> e : BLOCKS.entrySet()) {
             Registry.register(BuiltInRegistries.BLOCK,
                     vanillabackfill.content.Vegetation.vanilla(e.getKey()), e.getValue());

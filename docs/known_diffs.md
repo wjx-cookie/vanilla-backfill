@@ -388,3 +388,74 @@ trim_material 的 `item_model_index`/ingredient 为 1.21.1 必填字段；
   loot_table/blocks（26.4→1.21.1 语法）、lang 增量、4 个自建支撑标签。
 - 差分验收（7 条属性轴同输入序列）、FACING×AMOUNT 形状组合、服务端对拍
   未执行；编译绿只是弱判据。
+
+---
+
+# 植被与地表组 · 第 2 批（4 卡）核实与留痕
+
+## 已修的构建失败（不是伪代码错）
+`0ff25c7` 云端构建失败：Bush.java:120 `cannot find symbol`。核实
+1.21.1 `SoundType` 在 `net.minecraft.world.level.block.SoundType`，
+**不在** `net.minecraft.sounds.SoundType`。Bush / LeafLitter / FlowerBed /
+DryGrass 四处构造属性已统一改为前者；`SoundType.GRASS`、
+`SoundType.PINK_PETALS`、`MapColor.PLANT/COLOR_BROWN/COLOR_YELLOW`、
+`PushReaction.DESTROY`、`Block.animateTick`(public)、
+`Block.popResource`(public static)、`Mirror.getRotation`、
+`Direction.get2DDataValue` 逐个核过 1.21.1 源码存在。
+`Properties.sound/replaceable/noCollission/instabreak/ignitedByLava/
+pushReaction/of` 链式方法亦核过。
+
+## 分段形状：两版公式等价核实
+26.4 `SegmentableBlock.getShapeCalculator` 用
+`Shapes.rotateHorizontal(Block.box(0,0,0,8,height,8))`，26.4
+`Shapes.java` 的 `rotateHorizontal` 映射 NORTH→IDENTITY、EAST→Y90、
+SOUTH→Y180、WEST→Y270（绕 BLOCK_CENTER）；循环从 FACING 起每轮
+`getCounterClockWise()`。换算到 1.21.1 Direction 的 `get2DDataValue()`
+(NORTH=2/SOUTH=0/WEST=1/EAST=3) 后，象限序号恰为
+`floorMod(i - d0, 4)`，与 1.21.1 `PinkPetalsBlock` 自带的
+`SHAPE_BY_PROPERTIES` 完全一致（其象限表 [SE,NE,NW,SW]）。
+`SegmentShapes.calculator(height)` 按此落地，4 FACING × 4 AMOUNT 全部
+组合等价；**索引本身承担旋转，循环内不再额外 getCounterClockWise()**，
+避免此前出现过的 `floorMod(2i - d0, 4)` 错误（步长 2、象限重复）。
+`singleEncompassing()` 与 `Util.memoize(BiFunction)` 1.21.1 原生。
+
+## 逐卡核实结论
+- `leaf_litter`：26.4 `LeafLitterBlock`(66 行) 用
+  `SegmentableBlock.AMOUNT = BlockStateProperties.SEGMENT_AMOUNT`，
+  1.21.1 无该属性，自建 `IntegerProperty.create("segment_amount",1,4)`；
+  `canSurvive` 按下位 `isFaceSturdy(UP)`（**不是** mayPlaceOn 的植被标签），
+  按源码保留。`getShapeCalculator` 高用 SegmentableBlock 默认 1.0。
+- `wildflowers`：26.4 `FlowerBedBlock`(98 行) 用
+  `FLOWER_AMOUNT` + `HORIZONTAL_FACING`（1.21.1 原生属性，
+  `PinkPetalsBlock` 同款），注册传形状高 3；骨粉**原地自增**（setBlock
+  标记 2）或 `popResource` 掉 1 个自身物品栈，不向邻位扩散，与
+  26.4 源码及卡期望一致。
+- `short_dry_grass` / `tall_dry_grass`：26.4 46/47 行两文件均继承
+  `DryVegetationBlock`（`mayPlaceOn` 用 `SUPPORTS_DRY_VEGETATION`）；
+  `Block.column(12,0,10)` → `Shapes.box(2,0,2,14,10,14)`、
+  `column(14,0,16)` → `box(1,0,1,15,16,15)`，按 26.4 `Block.column`
+  的 `box(8-halfX, minY, 8-halfZ, 8+halfX, maxY, 8+halfZ)` 精确展开。
+  短→高用 `setBlockAndUpdate`；高→短用
+  `BonemealSpread.findSpreadableNeighbourPos`（洗牌水平四方向、目标态
+  为短干草默认态），与 `TallDryGrassBlock` 逐行一致。
+- 骨粉扩散三方法从 Bush 抽出为共享 `BonemealSpread`，语义与 26.4
+  `BonemealableBlock` 的三个静态辅助逐行相同，避免各卡各自发明。
+
+## 显式近似（有还原度损失）
+- **LEAF_LITTER 声音集**：26.4 `Blocks.txt [38]` 指定 `LEAF_LITTER` 声音集，
+  1.21.1 `SoundType` 无该常量，暂借 `GRASS`；方块行为/骨粉/形状不受影响，
+  仅破坏/放置/脚步音效不同。
+- **playPlayerSound**：26.4 `Level.playPlayerSound` 为空，
+  `ClientLevel` 覆写为绑定 `Minecraft.player` 的
+  `EntityBoundSoundInstance`（1.21.1 同类存在、构造器逐字段核过）。
+  `AmbientDryGrassSound` 复刻 `playAmbientDryGrassSounds` 的
+  `nextInt(200)==0` + 下两层 `TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS`
+  标签判定 + `SoundEvents.DRY_GRASS` / AMBIENT / 1.0F / 1.0F。
+  **种子差异**：26.4 `ClientLevel` 用 `this.random.nextLong()`，
+  实现用 animateTick 传入的 RandomSource（服务端不进入该路径，
+  common 模块仅在客户端链路加载这些类）。
+- **偏移类型 XYZ**：`Blocks.txt [116][136]` 的 `偏移类型=XYZ` 在 1.21.1
+  无对应 `Properties` 方法，未表达；只影响视觉抖动，不影响期望快照。
+- 26.4 `worldgen/feature/dry_grass.json` 与两个 `patch_dry_grass_*`
+  placed_feature 未挂载，属第 4 批 `fallen_trees` 同批的地物工作，
+  骨粉互转与放置路径不受影响。

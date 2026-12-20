@@ -16,6 +16,8 @@ public final class VegetationTags {
     public static final TagKey<Block> SUPPORTS_DRY_VEGETATION = create("supports_dry_vegetation");
     public static final TagKey<Block> SUPPORT_OVERRIDE_CACTUS_FLOWER = create("support_override_cactus_flower");
     public static final TagKey<Block> SUBSTRATE_OVERWORLD = create("substrate_overworld");
+    public static final TagKey<Block> TRIGGERS_AMBIENT_DESERT_DRY_VEGETATION_BLOCK_SOUNDS =
+            create("triggers_ambient_desert_dry_vegetation_block_sounds");
 
     private static TagKey<Block> create(String path) {
         return TagKey.create(Registries.BLOCK, vanillabackfill.content.Vegetation.vanilla(path));

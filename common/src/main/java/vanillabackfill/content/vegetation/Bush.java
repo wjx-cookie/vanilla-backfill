@@ -1,9 +1,7 @@
 package vanillabackfill.content.vegetation;
 
 import com.mojang.serialization.MapCodec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
@@ -73,7 +71,7 @@ public final class Bush extends net.minecraft.world.level.block.BushBlock implem
 
     @Override
     public boolean isValidBonemealTarget(LevelReader level, BlockPos pos, BlockState state) {
-        return hasSpreadableNeighbourPos(Direction.Plane.HORIZONTAL, level, pos, state).isPresent();
+        return BonemealSpread.hasSpreadableNeighbourPos(level, pos, state);
     }
 
     @Override
@@ -83,31 +81,8 @@ public final class Bush extends net.minecraft.world.level.block.BushBlock implem
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
-        findSpreadableNeighbourPos(level, pos, state)
+        BonemealSpread.findSpreadableNeighbourPos(level, pos, state)
                 .ifPresent(target -> level.setBlockAndUpdate(target, this.defaultBlockState()));
-    }
-
-    /** 26.4 BonemealableBlock.hasSpreadableNeighbourPos (unshuffled plane). */
-    private static Optional<BlockPos> hasSpreadableNeighbourPos(Iterable<Direction> directions,
-                                                                LevelReader level, BlockPos pos, BlockState toPlace) {
-        return getSpreadableNeighbourPos(directions, level, pos, toPlace);
-    }
-
-    /** 26.4 BonemealableBlock.findSpreadableNeighbourPos (shuffled plane). */
-    private static Optional<BlockPos> findSpreadableNeighbourPos(Level level, BlockPos pos, BlockState toPlace) {
-        return getSpreadableNeighbourPos(Direction.Plane.HORIZONTAL.shuffledCopy(level.getRandom()), level, pos, toPlace);
-    }
-
-    /** 26.4 getSpreadableNeighbourPos, first hit wins, in iteration order. */
-    private static Optional<BlockPos> getSpreadableNeighbourPos(Iterable<Direction> directions,
-                                                                LevelReader level, BlockPos pos, BlockState toPlace) {
-        for (Direction direction : directions) {
-            BlockPos neighbour = pos.relative(direction);
-            if (level.isEmptyBlock(neighbour) && toPlace.canSurvive(level, neighbour)) {
-                return Optional.of(neighbour);
-            }
-        }
-        return Optional.empty();
     }
 
     /** Factory used by the registry: Blocks.txt [5] properties. */
@@ -117,7 +92,7 @@ public final class Bush extends net.minecraft.world.level.block.BushBlock implem
                 .replaceable()
                 .noCollission()
                 .instabreak()
-                .sound(net.minecraft.sounds.SoundType.GRASS)
+                .sound(net.minecraft.world.level.block.SoundType.GRASS)
                 .ignitedByLava()
                 .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY));
     }

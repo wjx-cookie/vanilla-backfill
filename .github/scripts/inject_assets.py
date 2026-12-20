@@ -128,7 +128,9 @@ def group_block_ids(rel):
     start = text.find("public static Set<String> blockIds()")
     if start < 0:
         return []
-    end = text.find("public static Set<String> itemIds()", start)
+    # Stop at the method's closing brace, so later lists (soundIds, itemIds)
+    # cannot leak their ids into the block selection set.
+    end = text.find("\n    }", start)
     if end < 0:
         end = len(text)
     return sorted(set(re.findall(r'"([a-z0-9_]+)"', text[start:end])))
@@ -147,16 +149,22 @@ stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 
 
 
 def sound_event_ids():
-    """The exact 26.4 sound event ids this content group registers."""
-    f = ROOT / "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"
-    if not f.exists():
-        return set()
-    text = f.read_text(encoding="utf-8")
-    start = text.find("public static Set<String> soundIds()")
-    end = text.find("public static Set<String> particleIds()", start)
-    if start < 0 or end < 0:
-        return set()
-    return set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
+    """Exact 26.4 sound event ids registered by every landed content group."""
+    out = set()
+    for rel in ("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
+                "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java"):
+        f = ROOT / rel
+        if not f.exists():
+            continue
+        text = f.read_text(encoding="utf-8")
+        start = text.find("public static Set<String> soundIds()")
+        if start < 0:
+            continue
+        end = text.find("\n    }", start)
+        if end < 0:
+            end = len(text)
+        out |= set(re.findall(r'"([a-z0-9_.]+)"', text[start:end]))
+    return out
 
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
 # silently dropped and never treated as an injector failure. Remove an entry
@@ -458,7 +466,8 @@ for ident in IDS:
 # vanilla tag of that name). Concrete ids outside the landed id set are kept
 # verbatim too: they are 1.21.1 vanilla ids, not injector-invented entries.
 TAGS = ["supports_vegetation", "supports_dry_vegetation", "substrate_overworld",
-        "support_override_cactus_flower", "pale_oak_logs"]
+        "support_override_cactus_flower", "pale_oak_logs",
+        "triggers_ambient_desert_dry_vegetation_block_sounds"]
 
 
 def expand(values):

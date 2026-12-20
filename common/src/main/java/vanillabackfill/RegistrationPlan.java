@@ -29,7 +29,9 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:field_masoned_banner_pattern",
                         "minecraft:bordure_indented_banner_pattern",
                         "minecraft:salmon_size",
-                        "minecraft:bush"));
+                        "minecraft:bush", "minecraft:leaf_litter", "minecraft:wildflowers",
+                        "minecraft:short_dry_grass", "minecraft:tall_dry_grass",
+                        "minecraft:block.dry_grass.ambient"));
     }
 
     /** Guard seed: concrete ids, in the same namespace as ResourceLocation. */
