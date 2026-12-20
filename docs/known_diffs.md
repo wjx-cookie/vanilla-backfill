@@ -848,6 +848,15 @@ temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
   **1.21.1 原生存在**（`LevelTickAccess.java:6`），已精确复现；
   先前留痕写"无对应方法、未复现"是误判，在此更正。
   reset/trigger 其余分支完整。
+- 26.4 `items/test_block.json` 是 `minecraft:select` 物品模型
+  （按 `minecraft:block_state` 组件的 `mode` 在 log/fail/accept/start
+  四个模型间选择），1.21.1 的物品模型解析器无此驱动：
+  注入器取其 `fallback`（`minecraft:block/test_block_start`）
+  生成单一 `models/item/test_block.json`，放置后的方块仍读
+  注入的 `blockstates/test_block.json` 四个 variants。
+  因此**物品栏里的图标不随物品上的 block_state 组件变化**，
+  这是 1.21.1 承载能力限制，不是静默丢弃；该 select 曾导致
+  `0fe9033` 注入步骤硬失败，已修（转为显式降维）。
 - `TestBlockMode` 的 displayName/detailedMessage Component
   只服务 26.4 测试框架 GUI，未落地。
 - 未跑 FACING 类全组合差分、服务端对拍与游戏内验证；

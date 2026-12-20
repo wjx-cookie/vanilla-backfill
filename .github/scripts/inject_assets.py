@@ -287,6 +287,19 @@ stats["particle_defs_skipped"] = len(particle_defs) - written_particle_defs
 def convert_items_definition(ident, raw):
     d = json.loads(raw)
     model = d.get("model", {})
+    if model.get("type") == "minecraft:select":
+        # 26.4 item-model select (e.g. items/test_block.json): chooses a
+        # model by the item's minecraft:block_state component property.
+        # 1.21.1's item model resolver has no such driver, so the exact
+        # 26.4 fallback model becomes the single 1.21.1 item model. The
+        # placed block still uses the injected blockstates/<id>.json
+        # variants, which is where 1.21.1 reads the mode. Documented in
+        # known_diffs.md; nothing is silently dropped.
+        fallback = model.get("fallback", {}).get("model", "")
+        if fallback.startswith("minecraft:block/"):
+            return json.dumps({"parent": fallback}, indent=2, ensure_ascii=False)
+        unsupported.append("items/%s.json: select fallback %s" % (ident, fallback))
+        return None
     if model.get("type") != "minecraft:model":
         unsupported.append("items/%s.json: model type %s" % (ident, model.get("type")))
         return None
