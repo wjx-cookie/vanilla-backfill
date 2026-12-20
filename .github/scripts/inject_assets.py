@@ -354,7 +354,7 @@ for ident in IDS:
 
 # ---- 4. mod-owned tags (26.4 originals, 1.21.1-safe ids only) -------------
 TAGS = ["supports_vegetation", "supports_dry_vegetation", "substrate_overworld",
-        "support_override_cactus_flower"]
+        "support_override_cactus_flower", "pale_oak_logs"]
 # 1.21.1 side evidence: derive the ids/tags that actually exist there from the
 # pinned mc/1.21.1 branch tree, so tag expansion never invents an entry.
 t1211 = api("/git/trees/mc/1.21.1?recursive=1")
@@ -400,6 +400,14 @@ for tag in TAGS:
     d = json.loads(read_data(rel))
     d["values"] = expand(d.get("values", []))
     write("data/minecraft/" + rel, json.dumps(d, indent=2, ensure_ascii=False))
+    stats["tags"] += 1
+
+# Item tag used by the creaking's gaze-disguise check (26.4
+# LivingEntity.PLAYER_NOT_WEARING_DISGUISE_ITEM). Written verbatim from the
+# pinned snapshot; no 26.4->1.21.1 expansion needed for item ids.
+ITEM_TAG = "tags/item/gaze_disguise_equipment.json"
+if data_exists(ITEM_TAG):
+    write("data/minecraft/" + ITEM_TAG, read_data(ITEM_TAG))
     stats["tags"] += 1
 
 
