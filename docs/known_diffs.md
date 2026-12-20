@@ -748,3 +748,40 @@ blue_egg/brown_egg（物品与资源）、sheep_biome_tinting（谓词+群系颜
 未闭合：鸡/狼变体注册表与组件链路、第 6 个倒木地物（poplar）、
 羊客户端 undercoat 渲染层（`sheep_wool*.png` 因 1.21.1 无消费者
 而不注入，避免死资产冒充进展）、两个测试方块、全部差分验收与服务端对拍。
+
+---
+
+# cold_warm_mob_variants 落地（近似，明写边界）
+
+## 已落地：群系变体外观可观测
+逐值核 26.4 `cow_variant`/`pig_variant`/`chicken_variant` 三个数据目录：
+每类 3 个变体（temperate/warm/cold），warm 与 cold 的
+`spawn_conditions` 分别用 `#minecraft:spawns_warm_variant_farm_animals`
+与 `#minecraft:spawns_cold_variant_farm_animals`，priority 1，
+temperate 为 fallback；`asset_id`/`baby_asset_id` 指向
+`textures/entity/<animal>/<animal>_<variant>[_baby].png`。
+- 18 张 26.4-only 贴图经注入器写入（本地以 26.4.1 client.jar 实测
+  18/18 存在），每张都有客户端消费者。
+- 1.21.1 无这三个注册表，改用**原生 INT EntityDataAccessor**
+  （每类一个，`EntityDataSerializers.INT`）：守卫式
+  `defineSynchedData` RETURN 注入定义，`finalizeSpawn` RETURN 注入按
+  `level.getBiome(blockPosition())` 的两个标签设值（0/1/2），
+  三个客户端 `getTextureLocation` HEAD 注入按"是否幼体"取对应贴图。
+  双端同步、终生固定、存档实体重新加载仍由同步数据恢复，
+  卡的"在冷/暖群系生成 → 外观按群系变种切换"可观测成立。
+- 复用 `SheepColorSpawnRules` 已定义的两个原版 TagKey 与注入器已写的
+  两个群系标签，不新增标签口径。
+
+## 未复现（不是注册表级等价）
+- 26.4 的 `Registries.COW_VARIANT` / `PIG_VARIANT` / `CHICKEN_VARIANT`、
+  `ModelAndTexture`、变体 `DataComponent`、存档 variant 键、
+  `SpawnPrioritySelectors`、以及 cow/chicken 的 `model` 字段
+  （cold 专用模型几何）全部未落地；1.21.1 的模型仍按
+  `EntityModel.young` 缩放幼体，没有 26.4 的独立幼年模型。
+- `Mooshroom extends Cow` 会被 `instanceof Cow` 命中并写入
+  `DATA_COW`，但 `MooshroomRenderer` 不读该值，无可见影响。
+- 变体由生成时群系决定但不消耗 26.4 那次
+  `SpawnPrioritySelectors` 的随机取样，同 seed 随机流不同；
+  也不支持刷怪蛋/组件指定变体。
+- 与狼音效变体一样，属"用 1.21.1 原生同步字段承载可观测行为"，
+  不是数据驱动注册表等价；未做游戏内验证，编译绿不是完成信号。

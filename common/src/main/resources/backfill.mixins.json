@@ -15,6 +15,10 @@
     "SalmonSpawnMixin",
     "SheepSpawnMixin",
     "WolfSoundVariantMixin",
+    "TemperatureVariantSpawnMixin",
+    "CowVariantDataMixin",
+    "PigVariantDataMixin",
+    "ChickenVariantDataMixin",
     "SalmonBucketMixin"
   ],
   "server": [],
@@ -25,7 +29,10 @@
     "TurtleBabyTextureMixin",
     "AxolotlBabyTextureMixin",
     "DrownedBabyTextureMixin",
-    "SheepBabyTextureMixin"
+    "SheepBabyTextureMixin",
+    "CowVariantTextureMixin",
+    "PigVariantTextureMixin",
+    "ChickenVariantTextureMixin"
   ],
   "injectors": {
     "defaultRequire": 0

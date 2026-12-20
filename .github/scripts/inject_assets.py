@@ -356,6 +356,21 @@ if not asset_exists(SHEEP_BABY_TEXTURE):
 write("assets/minecraft/" + SHEEP_BABY_TEXTURE, read_asset_bin(SHEEP_BABY_TEXTURE), binary=True)
 stats["assets"] += 1
 
+# Card cold_warm_mob_variants: 26.4 cow/pig/chicken temperate/warm/cold
+# textures (adult + baby). Every one has a consumer in the three guarded
+# client-side getTextureLocation mixins, so these are live assets.
+TEMPERATURE_TEXTURES = tuple(
+    "textures/entity/%s/%s_%s%s.png" % (animal, animal, variant, baby)
+    for animal in ("cow", "pig", "chicken")
+    for variant in ("temperate", "warm", "cold")
+    for baby in ("", "_baby"))
+for rel in TEMPERATURE_TEXTURES:
+    if not asset_exists(rel):
+        sys.exit("26.4 temperature variant texture missing: " + rel)
+    write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
+    stats["assets"] += 1
+stats["temperature_textures"] = len(TEMPERATURE_TEXTURES)
+
 for rel, content in converted.items():
     write("assets/minecraft/" + rel, content)
     stats["assets"] += 1
