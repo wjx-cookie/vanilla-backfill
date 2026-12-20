@@ -208,6 +208,25 @@ def convert_biome(raw):
             gap("effects.dry_foliage_color is 26.4-only")
         elif field in effects:
             effects[field] = color_to_int(effects[field])
+    # Card biome_ambient_sounds: 26.4 audio/ambient_sounds is a struct
+    # {loop, mood, additions}; 1.21.1 BiomeSpecialEffects has the same three
+    # values as ambient_sound / mood_sound / additions_sound with IDENTICAL
+    # inner field names (verified in both versions' codecs). This is the old
+    # method carrying 26.4's job, not an approximation.
+    amb = attrs.get("minecraft:audio/ambient_sounds")
+    if isinstance(amb, dict):
+        if "loop" in amb:
+            effects["ambient_sound"] = amb["loop"]
+        if "mood" in amb:
+            effects["mood_sound"] = amb["mood"]
+        additions = amb.get("additions")
+        if isinstance(additions, dict):
+            effects["additions_sound"] = additions
+        elif isinstance(additions, list) and len(additions) == 1 and isinstance(additions[0], dict):
+            effects["additions_sound"] = additions[0]
+            gap("ambient additions compact list collapsed to single settings")
+        elif additions:
+            gap("ambient additions shape has no 1.21.1 effects counterpart")
     out["effects"] = effects
     if isinstance(out.get("carvers"), list):
         out["carvers"] = {"air": out["carvers"]}

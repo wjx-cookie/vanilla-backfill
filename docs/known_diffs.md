@@ -527,3 +527,30 @@ SOUTH→Y180、WEST→Y270（绕 BLOCK_CENTER）；循环从 FACING 起每轮
   `worldgen/configured_feature/cactus.json`，`CactusFlower.performBonemeal`
   的注册表查找因此能命中。本地以真实 26.4 文件实测输出形状正确、0 条 GAPS。
 - 第 3 批之前各批的差分验收（7 条属性轴同输入序列）、服务端对拍仍未执行。
+
+---
+
+# 第 4 批核实进度（如实）
+
+## biome_ambient_sounds：旧方法等价承载，无需注入
+逐值比对 26.4 `attributes["minecraft:audio/ambient_sounds"]` 与
+1.21.1 `effects`：5 个下界群系（basalt_deltas / crimson_forest /
+nether_wastes / soul_sand_valley / warped_forest）的
+`loop`→`ambient_sound`、`mood`→`mood_sound`、`additions`→`additions_sound`
+**逐字段逐值相同**（含 tick_delay=6000、block_search_extent=8、
+offset=2.0、tick_chance=0.0111）。两版 `AmbientMoodSettings` /
+`AmbientAdditionsSettings` 的 codec 字段名也完全一致。
+`convert_biome` 已加该属性降维，本地以真实 26.4 basalt_deltas.json 实测
+输出与 1.21.1 原版一致；当前注入只转 pale_garden，这 5 群系走 1.21.1
+原生 effects，**不写覆盖文件**以免用 26.4 的 spawners/features 破坏原版。
+26.4 `AmbientSounds.txt` 说 additions 是紧凑列表，但 5 个数据文件里均为
+单对象；转换器对单列表元素做折叠并报 gap，不静默丢弃。
+
+## 尚未落地
+- `fallen_trees`：26.4 `FallenTreeFeature.txt`（树桩高 1/含空位 2/落差 5/
+  空隙 2/起点 2..3 格、设块标志 19、AXIS 变换）的 Feature 类型注册与
+  地物降维未做；1.21.1 无 `FallenTreeFeature` 与对应类型。
+- `falling_leaf_particles`：`ChickenSoundVariant` 注册表/编解码、
+  `minecraft:` 落叶粒子 id 与客户端表现未做。
+- 第 3 批 `c52a91c` 云端构建：21 步全绿（注入层 + Build 均 success），
+  已实际查证；但差分/服务端对拍仍未执行，编译绿不是完成信号。
