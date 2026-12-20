@@ -571,3 +571,56 @@ PaleOakProvider 六常量 0.07F / 10.0F / swirl true / flowAway false /
 `cherry_leaves` 为 1.21.1 原生粒子，不重复注册；`tinted_leaves`、
 红/橙/黄杨木落叶粒子属后续组，未在本组冒充完成。
 `ChickenSoundVariant` 注册表与编解码（卡的另一半查证索引）仍未落地。
+
+---
+
+# fallen_trees 卡核实与留痕
+
+## 落地内容
+26.4 `FallenTreeFeature.java`(183 行) 以 1.21.1 原生
+`Feature<FC>` + `FeatureConfiguration` + `Codec<FC>` 承载，注册进
+`BuiltInRegistries.FEATURE` 的 `minecraft:fallen_tree`：
+- 常量 STUMP_HEIGHT=1 / STUMP_HEIGHT_PLUS_EMPTY_SPACE=2 /
+  FALLEN_LOG_MAX_FALL_HEIGHT_TO_GROUND=5 / FALLEN_LOG_MAX_GROUND_GAP=2 /
+  FALLEN_LOG_MAX_SPACE_FROM_STUMP=2 按源码保留。
+- `placeFallenTree`：水平随机方向、`logLength = log_length.sample(random) - 2`、
+  起点 `origin.relative(direction, 2 + random.nextInt(2))`、6 次落地校正、
+  整根可放置判定（validTreePos + 连续空隙 >2 即否）、
+  `getSidewaysStateModifier` 用 `RotatedPillarBlock.AXIS`（1.21.1 原生）、
+  装饰设块标志 19，逐行照源码。
+- `FallenTreeFeatureConfig` 四字段用 26.4 原名，
+  `IntProvider.codec(0,16)` 对应 26.4 `IntProviders.codec(0,16)`；
+  `TreeDecorator.CODEC.listOf()` 两版同名。
+- 26.4 `WorldGenLevel.setBlockAndUpdate` 在 1.21.1 无对应接口方法，
+  改用 `level.setBlock(pos, state, 3)`（1.21.1 `Level.java:297` 的
+  `setBlockAndUpdate` 正是该标志），语义等价、已核实。
+- `TreeDecorator.Context` 六参构造两版一致（`level, decoratorSetter,
+  random, logs, leaves, roots`），故 `decorateLogs` 精确承载；
+  `Feature.markAboveForPostProcessing` 是 1.21.1 Feature 的 protected 原生方法。
+
+## 数据降维（本地实测 6 个真实 26.4 文件）
+`convert_feature` 加 `fallen_tree` 分支：`trunk_provider` 经
+`provider_1211` 转 `simple_state_provider` + `{Name, Properties}`；
+`log_length` 的 `uniform` IntProvider 两版形状一致，原样保留；
+两个装饰器列表按 1.21.1 实有类型过滤并逐条报 gap。
+`DECORATOR_TYPES_1211` 加 `minecraft:attached_to_logs`，
+对应新落地的 `AttachedToLogsDecorator`（26.4 51 行，经
+`TreeDecoratorTypeInvoker` 注册到 TREE_DECORATOR_TYPE），
+其 `block_provider` 同样降维；`Holder<BlockStateProvider>` →
+1.21.1 `BlockStateProvider`，`getState(level,random,pos)` →
+`getState(random,pos)` 为 1.21.1 原生签名降级。
+`FEATURE_NAMES` / `PLACED_NAMES` 各加 5 个倒木项，输出
+`configured_feature/` 与 `placed_feature/` 共 10 个 1.21.1 数据文件。
+
+## 显式缺口（未闭合，不冒充完成）
+- **fallen_poplar_tree** 未纳入：其 `trunk_provider` 为
+  `minecraft:poplar_log`、placed 的 `would_survive` 引用
+  `minecraft:poplar_sapling`、log_decorators 含 `shelf_mushroom`，
+  这三项在 1.21.1 均不存在；写入会使数据包解析失败。
+  `ShelfMushroomDecorator` 还依赖 26.4 `shelf_mushroom` 方块与
+  `Context.checkBlock/isReplaceable/isWaterOrWaterNearby`（1.21.1 无），
+  待方块与装饰器落地后再补。
+- 项目组入口、Fabric/NeoForge 注册窗口已接线，但**尚未跑云端构建**，
+  编译/数据加载结论未取得。
+- `ChickenSoundVariant` 注册表与编解码（falling_leaf_particles 卡的
+  另一半查证索引）仍未落地；差分验收、服务端对拍仍未执行。

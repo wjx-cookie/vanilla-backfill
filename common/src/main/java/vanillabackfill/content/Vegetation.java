@@ -14,8 +14,15 @@ public final class Vegetation {
     public static void register() {
         vanillabackfill.content.vegetation.VegetationSounds.register();
         vanillabackfill.content.vegetation.VegetationParticles.register();
+        registerFeatures();
         registerBlocks();
         registerItems();
+    }
+
+    /** The worldgen FEATURE / TREE_DECORATOR_TYPE windows. */
+    public static void registerFeatures() {
+        vanillabackfill.content.vegetation.VegetationTreeDecorators.register();
+        vanillabackfill.content.vegetation.FallenTreeFeature.register();
     }
 
     /** The BLOCK registry window (one event per registry on NeoForge). */

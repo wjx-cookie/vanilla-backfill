@@ -35,6 +35,9 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.SOUND_EVENT) {
             vanillabackfill.content.vegetation.VegetationSounds.register();
         }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
+            vanillabackfill.content.Vegetation.registerFeatures();
+        }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK) {
             vanillabackfill.content.Vegetation.registerBlocks();
         }

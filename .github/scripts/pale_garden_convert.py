@@ -71,6 +71,7 @@ DECORATOR_TYPES_1211 = {
     "minecraft:trunk_vine", "minecraft:leave_vine", "minecraft:cocoa",
     "minecraft:beehive", "minecraft:alter_ground", "minecraft:attached_to_leaves",
     "minecraft:pale_moss", "minecraft:creaking_heart",
+    "minecraft:attached_to_logs",  # registered by VegetationTreeDecorators
 }
 
 
@@ -105,6 +106,25 @@ def convert_feature(raw):
             vf = cfg["vegetation_feature"]
             if "feature" in vf and "placement" in vf:
                 cfg["vegetation_feature"] = vf  # inline placed feature, same shape
+    elif t == "minecraft:fallen_tree":
+        # 26.4 FallenTreeFeature record: flat trunk_provider, IntProvider
+        # log_length (identical shape in 1.21.1), two decorator lists.
+        if "trunk_provider" in cfg:
+            cfg["trunk_provider"] = provider_1211(cfg["trunk_provider"], t + ".trunk_provider")
+        for key in ("stump_decorators", "log_decorators"):
+            kept = []
+            for dec in cfg.get(key, []):
+                if not isinstance(dec, dict):
+                    gap("fallen_tree decorator shape in " + key + " not a dict")
+                    continue
+                dtype = dec.get("type")
+                if dtype not in DECORATOR_TYPES_1211:
+                    gap("fallen_tree decorator " + str(dtype) + " absent in 1.21.1")
+                    continue
+                if dtype == "minecraft:attached_to_logs" and isinstance(dec.get("block_provider"), dict):
+                    dec["block_provider"] = provider_1211(dec["block_provider"], key + ".block_provider")
+                kept.append(dec)
+            cfg[key] = kept
     elif t == "minecraft:block_column":
         # 26.4 cactus.json: flat {id,properties} layer providers, matching_block_tag
         # without '#'. 1.21.1 BlockColumnConfiguration takes typed providers and
@@ -321,9 +341,13 @@ def lang_entries(lang, ids, extra_keys):
 FEATURE_NAMES = ["flower_pale_garden", "pale_forest_flower", "pale_garden_vegetation",
                  "pale_moss_patch", "pale_moss_patch_bonemeal", "pale_moss_vegetation",
                  "pale_oak", "pale_oak_bonemeal", "pale_oak_creaking",
-                 "cactus"]  # card cactus_flower: bonemeal feature-placer target
+                 "cactus",  # card cactus_flower: bonemeal feature-placer target
+                 "fallen_birch_tree", "fallen_jungle_tree", "fallen_oak_tree",
+                 "fallen_spruce_tree", "fallen_super_birch_tree"]
 PLACED_NAMES = ["flower_pale_garden", "pale_garden_flowers", "pale_garden_vegetation",
-                "pale_moss_patch", "pale_oak_checked", "pale_oak_creaking_checked"]
+                "pale_moss_patch", "pale_oak_checked", "pale_oak_creaking_checked",
+                "fallen_birch_tree", "fallen_jungle_tree", "fallen_oak_tree",
+                "fallen_spruce_tree", "fallen_super_birch_tree"]
 RECIPE_NAMES = ["chiseled_resin_bricks", "chiseled_resin_bricks_from_resin_bricks_stonecutting",
                 "creaking_heart", "pale_moss_carpet", "pale_oak_boat", "pale_oak_button",
                 "pale_oak_chest_boat", "pale_oak_door", "pale_oak_fence", "pale_oak_fence_gate",
