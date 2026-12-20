@@ -92,7 +92,7 @@ public final class BrittleIceBlock extends IceBlock {
         }
         return entity instanceof Player player
                 ? !level.getServer().isUnderSpawnProtection(level, pos, player)
-                : level.getGameRules().get(GameRules.RULE_MOBGRIEFING).get();
+                : level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
     }
 
     protected int getTickDelay(RandomSource random) {

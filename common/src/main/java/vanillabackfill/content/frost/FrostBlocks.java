@@ -52,7 +52,7 @@ public final class FrostBlocks {
                 .sound(SoundType.GLASS).noOcclusion()
                 .instrument(NoteBlockInstrument.CHIME)
                 .isValidSpawn((state, getter, pos, type) -> type == EntityType.POLAR_BEAR)
-                .isRedstoneConductor(state -> false)
+                .isRedstoneConductor((state, getter, pos) -> false)
                 .pushReaction(PushReaction.DESTROY)));
 
         // ---- ice_crystal ---------------------------------------------------
@@ -60,7 +60,7 @@ public final class FrostBlocks {
                 .mapColor(MapColor.ICE).sound(SoundType.AMETHYST_CLUSTER)
                 .instrument(NoteBlockInstrument.CHIME).strength(1.5F, 1.5F)
                 .lightLevel(state -> 4).pushReaction(PushReaction.DESTROY)
-                .isRedstoneConductor(state -> false).noOcclusion()));
+                .isRedstoneConductor((state, getter, pos) -> false).noOcclusion()));
 
         // ---- packed_ice_bricks --------------------------------------------
         BlockBehaviour.Properties packed = BlockBehaviour.Properties.of()
