@@ -136,6 +136,23 @@ def group_block_ids(rel):
     return sorted(set(re.findall(r'"([a-z0-9_]+)"', text[start:end])))
 
 
+def group_ids(rel, method):
+    """String literals declared inside a group's Ids.<method>() body."""
+    f = ROOT / rel
+    if not f.exists():
+        return []
+    text = f.read_text(encoding="utf-8")
+    start = text.find("public static Set<String> " + method + "()")
+    if start < 0:
+        return []
+    # Stop at the method's closing brace, so later lists cannot leak ids
+    # into this selection set.
+    end = text.find("\n    }", start)
+    if end < 0:
+        end = len(text)
+    return sorted(set(re.findall(r'"([a-z0-9_]+)"', text[start:end])))
+
+
 IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java"))
@@ -143,8 +160,12 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
+# Cards ghast_harness + music_disc_tears: 16 dyed harnesses and the Tears
+# disc. Their item model definitions, textures and lang entries are selected
+# only because the card has landed.
+GHASTS_IDS = group_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java", "itemIds")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS,
-      "egg item ids:", EGG_IDS)
+      "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
          "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
@@ -204,7 +225,7 @@ def asset_paths_for(ident):
 
 
 all_asset_paths = set()
-for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS:
+for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS:
     all_asset_paths |= asset_paths_for(ident)
 
 # Explicitly accounted-for channels that are NOT written.
@@ -403,8 +424,17 @@ extra_lang_keys = [
     "trim_material.minecraft.resin",
     "item.minecraft.field_masoned_banner_pattern.desc",
     "item.minecraft.bordure_indented_banner_pattern.desc",
+    # cards music_disc_tears / advancement_stay_hydrated / locator_bar
+    "jukebox_song.minecraft.tears",
+    "advancements.husbandry.place_dried_ghast_in_water.title",
+    "advancements.husbandry.place_dried_ghast_in_water.description",
+    "dataPack.locator_bar.name",
+    "dataPack.locator_bar.description",
+    "gamerule.locatorBar",
+    "gamerule.locatorBar.description",
 ]
-incremental = pale_garden_convert.lang_entries(lang, IDS + STORAGE_IDS + EGG_IDS, extra_lang_keys)
+incremental = pale_garden_convert.lang_entries(
+        lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS, extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
     print("LANG GAP (26.4 has no such key; additive lang is still complete for the rest): "
@@ -617,6 +647,45 @@ if pale_garden_convert.GAPS:
     for g in pale_garden_convert.GAPS:
         print("  - " + g, file=sys.stderr)
 
+
+# ---- 5b. 恶魂与坐骑组的数据通道 ---------------------------------------------
+# music_disc_tears: 1.21.1 DOES read data/minecraft/jukebox_song/*.json via
+# Registries.JUKEBOX_SONG (RegistryDataLoader.java:98/114), so the 26.4
+# tears.json is written verbatim. JukeboxSong.txt's 落地注意 claiming 1.21.1
+# has no such registry was checked against 1.21.1 source and is wrong.
+GHASTS_VERBATIM = ("jukebox_song/tears.json",)
+for rel in GHASTS_VERBATIM:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["converted_data"] += 1
+
+# saddle_recipe: 26.4 recipe/saddle.json + recipe-book unlock advancement.
+# advancement_stay_hydrated: the "Stay Hydrated!" advancement is
+# husbandry/place_dried_ghast_in_water.json (26.4 lang confirms the title).
+GHASTS_CONVERTED = (
+    ("recipe/saddle.json", pale_garden_convert.convert_recipe),
+    ("advancement/recipes/combat/saddle.json", pale_garden_convert.convert_advancement),
+    ("advancement/husbandry/place_dried_ghast_in_water.json", pale_garden_convert.convert_advancement),
+)
+for rel, fn in GHASTS_CONVERTED:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, fn(read_data(rel)))
+    stats["converted_data"] += 1
+
+# locator_bar: the 12 HUD sprites are 26.4 original assets. 1.21.1 has no
+# locator bar renderer, so they are additive assets in the jar (never
+# overwriting a vanilla file); the client-side bar logic is an explicit gap.
+LOCATOR_BAR_SPRITES = [p[len(ASSETS):] for p in ENTRIES
+                       if p.startswith(ASSETS + "textures/gui/sprites/hud/")
+                       and "locator_bar" in p and not p.endswith('/')]
+for rel in sorted(LOCATOR_BAR_SPRITES):
+    if rel.endswith(".png"):
+        write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
+    else:
+        write("assets/minecraft/" + rel, read_asset(rel))
+    stats["assets"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

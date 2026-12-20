@@ -26,5 +26,6 @@ public final class Ghasts {
     /** The ITEM registry window: BlockItems for the landed blocks. */
     public static void registerItems() {
         vanillabackfill.content.ghasts.GhastsBlocks.registerItems();
+        vanillabackfill.content.ghasts.GhastsItems.register();
     }
 }

@@ -19,7 +19,9 @@
     "CowVariantDataMixin",
     "PigVariantDataMixin",
     "ChickenVariantDataMixin",
-    "SalmonBucketMixin"
+    "SalmonBucketMixin",
+    "LeashKnotSoundMixin",
+    "LeashBreakSoundMixin"
   ],
   "server": [],
   "client": [

@@ -1098,3 +1098,125 @@ predicates、`TestBlocks` 三窗口、`Ghasts` 四窗口、
 "专用服务器路径不含客户端类"这一条仍靠
 `BackfillGuards.clientVisuals()` 与 client-only mixin 分组保证，
 尚未做真实专用服务器对拍。
+
+---
+
+# 恶魂与坐骑组：第 3–5 步六张卡
+
+## 主动核实发现：伪代码落地注意写错（两处）
+`JukeboxSong.txt` / `JukeboxPlayable.txt` 落地注意称
+"1.21.1 无 JUKEBOX_SONG 注册表 / JukeboxPlayable 组件"。
+逐行核 1.21.1 源码后确认**恰恰相反**：
+- `Registries.JUKEBOX_SONG`（Registries.java:158）存在；
+- `RegistryDataLoader.WORLDGEN_REGISTRIES`/`SYNCHRONIZED_REGISTRIES`
+  第 98/114 行用 `JukeboxSong.DIRECT_CODEC` 读
+  `data/<ns>/jukebox_song/<id>.json`；
+- `Item.Properties.jukeboxPlayable(ResourceKey<JukeboxSong>)`
+  （Item.java:378）写 `DataComponents.JUKEBOX_PLAYABLE`；
+- `JukeboxSong.java` 的编解码、lengthInTicks、hasFinished(+20 刻)、
+  fromStack 与 26.4 伪代码逐行一致；`JukeboxSongs.java` 有
+  bootstrap 内置曲目。
+因此 `music_disc_tears` 走的是**原生精确承载**，不是"硬编码映射"；
+按你定的规则以源码为准，卡片与伪代码措辞偏差在此留痕。
+
+## music_disc_tears（精确）
+- 26.4 `data/minecraft/jukebox_song/tears.json` 逐字注入：
+  comparator_output 10、length_in_seconds 175.0、
+  sound_event `minecraft:music_disc.tears`、
+  description `jukebox_song.minecraft.tears`。
+- `minecraft:music_disc_tears` 用 `stacksTo(1)/Rarity.UNCOMMON/
+  jukeboxPlayable(tears)` 注册，与 26.4 Items.java:2606-2608 一致。
+- `minecraft:music_disc.tears` 进精确音效清单；比较器输出、
+  播放/停止、时长全部由 1.21.1 原生唱片机链路消费。
+- 模型 `models/item/music_disc_tears.json`、贴图
+  `textures/item/music_disc_tears.png`、items 定义经
+  `GhastsIds.itemIds()` 选中注入。
+
+## saddle_recipe（精确）
+- 26.4 `recipe/saddle.json`（" X "/"X#X"，# 铁锭、X 皮革，
+  category equipment）经 `convert_recipe` 降到 1.21.1 的
+  `result: {"item": ...}` / `key: {"item": ...}` 形状写入；
+  1.21.1 本无鞍配方，26.4 新增。
+- 配方书展示条目 `advancement/recipes/combat/saddle.json`
+  经 `convert_advancement` 写入（has_leather + has_the_recipe
+  两条件、requirements、rewards.recipes）。
+- 26.4 `villager_trade/leatherworker/5/emerald_saddle.json`
+  **未写入**：1.21.1 村民交易硬编码在代码里，无
+  VILLAGER_TRADE 注册表（VillagerTrade.txt 落地注意已写明），
+  复制该文件只会是死数据；此差异显式记录。
+
+## ghast_harness（等价承载 + 显式缺口）
+- 26.4 Items.java:1511-1520 的 16 色 `ColorCollection`
+  逐色注册 `minecraft:<color>_harness`，stacksTo(1)，
+  与 26.4 的 id 集一致；物品模型/贴图/items 定义注入。
+- 玩家右键装备：1.21.1 无 `Equippable` 组件与
+  `DispenseBehaviorIds`，改由模组自有 `HarnessItem`
+  覆写 `Item.interactLivingEntity`（Item.java:211），
+  用 `EquipmentSlot.BODY`（EquipmentSlot.java:13）、
+  `consumeAndReturn(1, player)`、`Mob.setItemSlot` 承载，
+  并播精确音效 `entity.happy_ghast.equip`；守卫未激活时
+  完全走原版分支。
+- 发射器装备：`EquipDispenseBehavior.txt` 八步落到模组自有
+  `EquipDispenseBehavior extends OptionalDispenseItemBehavior`，
+  经 `DispenserBlock.registerBehavior`（DispenserBlock.java:58）
+  注册；目标盒取发射器朝向 +1 格，首个可装备的
+  HappyGhast，`split(1)` 后装 BODY。
+- **26.4 的 `canDispenserEquipIntoSlot(stack)` 在 1.21.1 无**，
+  用 `HappyGhast && canUseSlot(BODY) && BODY 为空` 近似；
+  26.4 第 [8] 步"目标是 Monster 时标记必定掉落与持久"
+  对 Animal 型快乐恶魂本就不触发，故不写假标志。
+- **装备渲染缺口**：26.4 `assets/minecraft/equipment/
+  <color>_harness.json` 与 16 张 happy_ghast_body 贴图由
+  `equipment/` 通道读取；1.21.1 完全不读该通道，
+  快乐恶魂本身也没有客户端渲染器注册，
+  故"外观变化"这条期望未实现，不复制死资产假装完成。
+
+## leash_knot_break_sound（精确 id + 守卫 mixin）
+- 核 26.4 `LeashFenceKnotEntity.java`：dropItem 播
+  `LEAD_UNTIED`("item.lead.untied")、放置播
+  `LEAD_TIED`("item.lead.tied")；`Leashable.java:161`
+  在 `leashSnapDistance` 超距时于拴绳持有者位置播
+  `LEAD_BREAK`("item.lead.break")，SoundSource.NEUTRAL。
+  1.21.1 用 `LEASH_KNOT_BREAK`/`LEASH_KNOT_PLACE` 且超距静默。
+- 3 个精确 id 注册并进硬门禁；`LeashKnotSoundMixin`
+  与 `LeashBreakSoundMixin` 为守卫式 HEAD 注入
+  （无 @Overwrite、无全局 Redirect），守卫未激活即原版。
+- 拴绳物品掉落由 1.21.1 原生 `dropLeash` 处理，未改。
+
+## locator_bar（仅资产层，逻辑显式未落地）
+- 核 26.4 有 `ClientboundTrackedWaypointPacket`、
+  `ServerWaypointManager`、`TrackedWaypoint`、`WaypointStyle`、
+  `LocatorBar` 等完整链路，1.21.1 无对应类/包/包类型。
+- 12 个 HUD 资源（background/arrow_up/arrow_down 的
+  png + .png.mcmeta 及 5 张 dot）按 26.4 原样注入进 jar，
+  全部是 1.21.1 不存在的新增资源，不覆盖任何原版文件。
+- **未实现**：服务端路标连接与独立同步包、客户端
+  ±60 度角度映射/9 圆点/7×5 箭头/173÷2 条长半值/
+  图标哈希提亮 0.9、连接移除时圆点消失。
+  这些依赖 1.21.1 不存在的网络包与 HUD 上下文栏体系，
+  不写假同步包、不写假渲染器；组卡的 HUD 期望未达成。
+
+## advancement_stay_hydrated（精确）
+- 核 26.4 lang：`advancements.husbandry.
+  place_dried_ghast_in_water.title = "Stay Hydrated!"`，
+  即本卡对应的进度是
+  `data/minecraft/advancement/husbandry/place_dried_ghast_in_water.json`
+  （仓库里没有名为 stay_hydrated 的文件）。
+- 该进度经 `convert_advancement` + `fix_location` 落地：
+  26.4 的 `type: minecraft:match_block` +
+  `blocks: minecraft:dried_ghast` +
+  `state: {waterlogged: "true"}` 精确转成 1.21.1
+  `LocationPredicate.block`（BlockPredicate + state），
+  display.icon 的 `id` 转成 `item`；
+  `placed_block` 触发器、requirements、telemetry 均 1.21.1 原生。
+- title/description 两个翻译键进 `assets/backfill/lang/`
+  的增量表，不覆盖原版语言表。
+
+## 验收数值
+`verify_backfill.py` 本地实测：46 blocks / 83 guard ids /
+26 declared item ids 全部 0 missing；92 个精确音效事件；
+注入资源层 320 逐字节或结构一致、181 个显式降维通道、
+0 mod-only extras、0 mismatches。
+注入器 stats：assets 380、lang 106、converted_data 69。
+未跑游戏内快照差分、专用服务器对拍；编译绿与
+VERIFY OK 仍不等于整组完成。

@@ -105,6 +105,17 @@ if missing_guard:
 print("Landed-id coherence: %d blocks, %d guard ids, %d missing"
       % (len(ids), len(guard), len(missing_guard)))
 
+# Card-declared item ids must also be guarded: a landed item whose id is not
+# in the plan's seed cannot be recognised by BackfillGuards.
+item_ids = set()
+for f in ID_FILES:
+    item_ids |= set(method_strings(f, "itemIds"))
+missing_item_guard = sorted("minecraft:" + i for i in item_ids if i not in guard)
+if missing_item_guard:
+    errors.append("landed item ids absent from guard seed: " + ", ".join(missing_item_guard))
+print("Landed-item coherence: %d declared ids, %d missing"
+      % (len(item_ids), len(missing_item_guard)))
+
 
 # ---- 2. sound-gate coherence -----------------------------------------------
 sound_ids = set()
