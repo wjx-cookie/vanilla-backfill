@@ -1,8 +1,13 @@
 package vanillabackfill.content;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -86,6 +91,128 @@ public final class BackfillBlocks {
     public static final Block CHISELED_SOULSHALE = register("chiseled_soulshale", new Block(
             BlockBehaviour.Properties.of().mapColor(MapColor.WARPED_STEM).strength(2.0F, 6.0F)
                     .sound(SoundType.STONE)));
+
+    // ---- 26.4 registration lines carried by 1.21.1 native block classes ----
+
+    public static final Block CALCITE_PILLAR = register("calcite_pillar", new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE)));
+
+    public static final Block CALCITE_SLAB = register("calcite_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.CALCITE)));
+
+    public static final Block CALCITE_STAIRS = register("calcite_stairs", new BackfillStairBlock(Blocks.CALCITE.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE)));
+
+    public static final Block CALCITE_WALL = register("calcite_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(Blocks.CALCITE).forceSolidOn()));
+
+    public static final Block CHISELED_CINNABAR = register("chiseled_cinnabar", new Block(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR)));
+
+    public static final Block CHISELED_PACKED_ICE = register("chiseled_packed_ice", new Block(BlockBehaviour.Properties.ofFullCopy(PACKED_ICE_BRICKS)));
+
+    public static final Block CHISELED_SULFUR = register("chiseled_sulfur", new Block(BlockBehaviour.Properties.ofLegacyCopy(SULFUR)));
+
+    public static final Block CINNABAR_BRICKS = register("cinnabar_bricks", new Block(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR)));
+
+    public static final Block CINNABAR_BRICK_SLAB = register("cinnabar_brick_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR_BRICKS)));
+
+    public static final Block CINNABAR_BRICK_STAIRS = register("cinnabar_brick_stairs", new BackfillStairBlock(CINNABAR_BRICKS.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(CINNABAR_BRICKS)));
+
+    public static final Block CINNABAR_BRICK_WALL = register("cinnabar_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR_BRICKS).forceSolidOn()));
+
+    public static final Block CINNABAR_SLAB = register("cinnabar_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR)));
+
+    public static final Block CINNABAR_STAIRS = register("cinnabar_stairs", new BackfillStairBlock(CINNABAR.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(CINNABAR)));
+
+    public static final Block CINNABAR_WALL = register("cinnabar_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR).forceSolidOn()));
+
+    public static final Block PACKED_ICE_BRICK_SLAB = register("packed_ice_brick_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(PACKED_ICE_BRICKS)));
+
+    public static final Block PACKED_ICE_BRICK_STAIRS = register("packed_ice_brick_stairs", new BackfillStairBlock(PACKED_ICE_BRICKS.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(PACKED_ICE_BRICKS)));
+
+    public static final Block PACKED_ICE_BRICK_WALL = register("packed_ice_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(PACKED_ICE_BRICKS).forceSolidOn()));
+
+    public static final Block PALE_OAK_LOG = register("pale_oak_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? PALE_OAK_PLANKS.defaultMapColor() : PALE_OAK_WOOD.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block PALE_OAK_PLANKS = register("pale_oak_planks", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block PALE_OAK_SLAB = register("pale_oak_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(PALE_OAK_PLANKS)));
+
+    public static final Block PALE_OAK_STAIRS = register("pale_oak_stairs", new BackfillStairBlock(PALE_OAK_PLANKS.defaultBlockState(), BlockBehaviour.Properties.ofLegacyCopy(PALE_OAK_PLANKS)));
+
+    public static final Block PALE_OAK_WOOD = register("pale_oak_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block POLISHED_CALCITE = register("polished_calcite", new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.CALCITE)));
+
+    public static final Block POLISHED_CALCITE_BRICKS = register("polished_calcite_bricks", new Block(BlockBehaviour.Properties.ofFullCopy(POLISHED_CALCITE)));
+
+    public static final Block POLISHED_CALCITE_BRICK_SLAB = register("polished_calcite_brick_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_CALCITE_BRICKS)));
+
+    public static final Block POLISHED_CALCITE_BRICK_STAIRS = register("polished_calcite_brick_stairs", new BackfillStairBlock(POLISHED_CALCITE_BRICKS.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(POLISHED_CALCITE_BRICKS)));
+
+    public static final Block POLISHED_CALCITE_BRICK_WALL = register("polished_calcite_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_CALCITE_BRICKS).forceSolidOn()));
+
+    public static final Block POLISHED_CALCITE_SLAB = register("polished_calcite_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_CALCITE)));
+
+    public static final Block POLISHED_CALCITE_STAIRS = register("polished_calcite_stairs", new BackfillStairBlock(POLISHED_CALCITE.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(POLISHED_CALCITE)));
+
+    public static final Block POLISHED_CALCITE_WALL = register("polished_calcite_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_CALCITE).forceSolidOn()));
+
+    public static final Block POLISHED_CINNABAR = register("polished_cinnabar", new Block(BlockBehaviour.Properties.ofLegacyCopy(CINNABAR)));
+
+    public static final Block POLISHED_CINNABAR_SLAB = register("polished_cinnabar_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_CINNABAR)));
+
+    public static final Block POLISHED_CINNABAR_STAIRS = register("polished_cinnabar_stairs", new BackfillStairBlock(POLISHED_CINNABAR.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(POLISHED_CINNABAR)));
+
+    public static final Block POLISHED_CINNABAR_WALL = register("polished_cinnabar_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_CINNABAR).forceSolidOn()));
+
+    public static final Block POLISHED_SULFUR = register("polished_sulfur", new Block(BlockBehaviour.Properties.ofLegacyCopy(SULFUR)));
+
+    public static final Block POLISHED_SULFUR_SLAB = register("polished_sulfur_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_SULFUR)));
+
+    public static final Block POLISHED_SULFUR_STAIRS = register("polished_sulfur_stairs", new BackfillStairBlock(POLISHED_SULFUR.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(POLISHED_SULFUR)));
+
+    public static final Block POLISHED_SULFUR_WALL = register("polished_sulfur_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(POLISHED_SULFUR).forceSolidOn()));
+
+    public static final Block POPLAR_LOG = register("poplar_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? MapColor.COLOR_LIGHT_GRAY : MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block POPLAR_PLANKS = register("poplar_planks", new Block(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_LIGHT_GRAY).instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block POPLAR_SLAB = register("poplar_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(POPLAR_PLANKS)));
+
+    public static final Block POPLAR_STAIRS = register("poplar_stairs", new BackfillStairBlock(POPLAR_PLANKS.defaultBlockState(), BlockBehaviour.Properties.ofLegacyCopy(POPLAR_PLANKS)));
+
+    public static final Block POPLAR_WOOD = register("poplar_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PODZOL).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block RESIN_BRICK_SLAB = register("resin_brick_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(RESIN_BRICKS)));
+
+    public static final Block RESIN_BRICK_STAIRS = register("resin_brick_stairs", new BackfillStairBlock(RESIN_BRICKS.defaultBlockState(), BlockBehaviour.Properties.ofLegacyCopy(RESIN_BRICKS)));
+
+    public static final Block RESIN_BRICK_WALL = register("resin_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(RESIN_BRICKS).forceSolidOn()));
+
+    public static final Block SNOW_BRICK_SLAB = register("snow_brick_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(SNOW_BRICKS)));
+
+    public static final Block SNOW_BRICK_STAIRS = register("snow_brick_stairs", new BackfillStairBlock(SNOW_BRICKS.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(SNOW_BRICKS)));
+
+    public static final Block SNOW_BRICK_WALL = register("snow_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(SNOW_BRICKS).forceSolidOn()));
+
+    public static final Block STRIPPED_PALE_OAK_LOG = register("stripped_pale_oak_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? PALE_OAK_PLANKS.defaultMapColor() : PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block STRIPPED_PALE_OAK_WOOD = register("stripped_pale_oak_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(PALE_OAK_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block STRIPPED_POPLAR_LOG = register("stripped_poplar_log", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(state -> state.getValue(RotatedPillarBlock.AXIS) == Direction.Axis.Y ? POPLAR_PLANKS.defaultMapColor() : POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block STRIPPED_POPLAR_WOOD = register("stripped_poplar_wood", new RotatedPillarBlock(BlockBehaviour.Properties.of().mapColor(POPLAR_PLANKS.defaultMapColor()).instrument(NoteBlockInstrument.BASS).strength(2.0F).sound(SoundType.WOOD).ignitedByLava()));
+
+    public static final Block SULFUR_BRICKS = register("sulfur_bricks", new Block(BlockBehaviour.Properties.ofLegacyCopy(SULFUR)));
+
+    public static final Block SULFUR_BRICK_SLAB = register("sulfur_brick_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(SULFUR_BRICKS)));
+
+    public static final Block SULFUR_BRICK_STAIRS = register("sulfur_brick_stairs", new BackfillStairBlock(SULFUR_BRICKS.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(SULFUR_BRICKS)));
+
+    public static final Block SULFUR_BRICK_WALL = register("sulfur_brick_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(SULFUR_BRICKS).forceSolidOn()));
+
+    public static final Block SULFUR_SLAB = register("sulfur_slab", new SlabBlock(BlockBehaviour.Properties.ofLegacyCopy(SULFUR)));
+
+    public static final Block SULFUR_STAIRS = register("sulfur_stairs", new BackfillStairBlock(SULFUR.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(SULFUR)));
+
+    public static final Block SULFUR_WALL = register("sulfur_wall", new WallBlock(BlockBehaviour.Properties.ofLegacyCopy(SULFUR).forceSolidOn()));
 
     private BackfillBlocks() {}
 

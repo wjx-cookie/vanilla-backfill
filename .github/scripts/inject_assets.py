@@ -15,6 +15,8 @@ import json
 import os
 import re
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -30,9 +32,20 @@ HEADERS = {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github
 API = "https://api.github.com/repos/" + REPO
 
 
+def urlopen(req, timeout=60):
+    last = None
+    for attempt in range(5):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout)
+        except (urllib.error.URLError, urllib.error.HTTPError) as e:
+            last = e
+            time.sleep(1.5 * (attempt + 1))
+    raise last
+
+
 def api(path):
     req = urllib.request.Request(API + path, headers=HEADERS)
-    return json.load(urllib.request.urlopen(req, timeout=60))
+    return json.load(urlopen(req))
 
 
 print("Fetching reference tree ...")
@@ -46,7 +59,7 @@ DATA = "src/data/minecraft/"
 
 def blob(sha, binary=False):
     req = urllib.request.Request(API + "/git/blobs/" + sha, headers=HEADERS)
-    raw = base64.b64decode(json.load(urllib.request.urlopen(req, timeout=60))["content"])
+    raw = base64.b64decode(json.load(urlopen(req))["content"])
     return raw if binary else raw.decode("utf-8", "replace")
 
 
@@ -138,7 +151,7 @@ def fetch_asset(rel):
     return rel, read_asset_bin(rel) if rel.endswith(".png") else read_asset(rel)
 
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
     results = list(pool.map(fetch_asset, sorted(all_asset_paths)))
 
 converted = {}

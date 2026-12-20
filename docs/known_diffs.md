@@ -12,7 +12,13 @@
 - 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
 - lang 15 个键、15 个战利品表、4 个标签、154 个客户端资产由 `.github/scripts/inject_assets.py` 在**编译期**从私仓注入（按已落地 id 自动挑选），不再入库；26.4→1.21.1 语法转换在注入脚本内完成。
 
-## 本批新增
+## 本批新增（60 条旧方法可承载的注册行）
+- 从 26.4 `Blocks.java` 注册行与 `registerSlab/Stair/LegacyStair/Wall/logProperties` 工厂原文逐项取属性，落到 1.21.1 原生 `SlabBlock`/`StairBlock`/`WallBlock`/`RotatedPillarBlock`/`Block`；`StairBlock` 构造器 protected，用 `BackfillStairBlock` public 子类暴露，不改原版类。
+- 静态字段按依赖拓扑排序（如 `POLISHED_CALCITE_BRICKS` 依赖 `POLISHED_CALCITE`），避免 null 引用。
+- 26.4 `isViewBlocking(NEAR_PLANE_INTERSECTS_*)` 是 `StateArgumentPredicate<AABB>`，1.21.1 只有 `StatePredicate` 版；由 1.21.1 `SlabBlock`/`StairBlock` 原生遮挡路径承担，已在注入器与此处留痕。
+- 75 个 id 的资产/数据/语言/战利品表由编译期注入器自动覆盖，注入验证：386 assets、68 个 `items/`→`models/item/` 转换、75 lang 键、75 loot、4 tags，无未支持形状。
+
+## 早前本批新增
 - A 组基础方块 8 个（cinnabar / sulfur / resin_block / packed_ice_bricks / snow_bricks / chiseled_resin_bricks / resin_bricks / chiseled_soulshale），属性逐项对应 26.4 注册行；声音集暂借 1.21.1 最接近的 `SoundType` 并留痕。
 - 对应 8 个 lang 键与 8 个 1.21.1 语法战利品表。
 
