@@ -107,7 +107,9 @@ public interface ShelfChain {
     default void setPart(LevelAccessor level, BlockPos pos, ShelfPart newPart) {
         BlockState state = level.getBlockState(pos);
         if (this.getSideChainPart(state) != newPart) {
-            level.setBlockAndUpdate(pos, this.setSideChainPart(state, newPart));
+            // 26.4 LevelAccessor.setBlockAndUpdate == 1.21.1 setBlock(..., 3)
+            // (UPDATE_NEIGHBORS | UPDATE_CLIENTS).
+            level.setBlock(pos, this.setSideChainPart(state, newPart), 3);
         }
     }
 

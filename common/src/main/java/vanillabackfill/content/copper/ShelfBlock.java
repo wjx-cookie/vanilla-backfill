@@ -1,5 +1,6 @@
 package vanillabackfill.content.copper;
 
+import com.mojang.serialization.MapCodec;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -57,6 +58,11 @@ public class ShelfBlock extends BaseEntityBlock implements ShelfSlots, ShelfChai
             EnumProperty.create("side_chain_part", ShelfPart.class);
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
+    /** 1.21.1 BaseEntityBlock re-declares codec() abstract; every
+     *  vanilla BaseEntityBlock subclass supplies simpleCodec(...). */
+    public static final MapCodec<ShelfBlock> CODEC =
+            net.minecraft.world.level.block.state.BlockBehaviour.simpleCodec(ShelfBlock::new);
+
     private static final double[][] BOXES = {
         {0.0, 12.0, 11.0, 16.0, 16.0, 13.0},
         {0.0, 0.0, 13.0, 16.0, 16.0, 16.0},
@@ -106,6 +112,11 @@ public class ShelfBlock extends BaseEntityBlock implements ShelfSlots, ShelfChai
                 .setValue(POWERED, false)
                 .setValue(SIDE_CHAIN_PART, ShelfPart.UNCONNECTED)
                 .setValue(WATERLOGGED, false));
+    }
+
+    @Override
+    public MapCodec<ShelfBlock> codec() {
+        return CODEC;
     }
 
     @Override
@@ -169,7 +180,11 @@ public class ShelfBlock extends BaseEntityBlock implements ShelfSlots, ShelfChai
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        FluidState replacedFluidState = context.getClickedFluidState();
+        // 26.4 UseOnContext.getClickedFluidState() == 1.21.1
+        // getLevel().getFluidState(getClickedPos()); the helper
+        // itself is absent in 1.21.1 (same lowering as DriedGhast).
+        FluidState replacedFluidState =
+                context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite())
                 .setValue(POWERED, context.getLevel().hasNeighborSignal(context.getClickedPos()))
@@ -215,7 +230,7 @@ public class ShelfBlock extends BaseEntityBlock implements ShelfSlots, ShelfChai
         }
         Inventory inventory = player.getInventory();
         if (level.isClientSide()) {
-            return inventory.getSelectedItem().isEmpty()
+            return inventory.getSelected().isEmpty()
                     ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
                     : ItemInteractionResult.CONSUME;
         }
@@ -234,13 +249,13 @@ public class ShelfBlock extends BaseEntityBlock implements ShelfSlots, ShelfChai
             }
             return ItemInteractionResult.SUCCESS;
         } else {
-            ItemStack previousItem = inventory.getSelectedItem();
+            ItemStack previousItem = inventory.getSelected();
             boolean anySwapped = this.swapHotbar(level, pos, inventory);
             if (!anySwapped) {
                 return ItemInteractionResult.CONSUME;
             }
             this.playSound(level, pos, CopperSounds.get("block.shelf.multi_swap"));
-            return previousItem == inventory.getSelectedItem()
+            return previousItem == inventory.getSelected()
                     ? ItemInteractionResult.SUCCESS : ItemInteractionResult.SUCCESS;
         }
     }
@@ -254,7 +269,7 @@ public class ShelfBlock extends BaseEntityBlock implements ShelfSlots, ShelfChai
         ItemStack removedItem = shelfBlockEntity.swapItemNoUpdate(hitSlot, itemStack);
         ItemStack newInventoryItem = player.hasInfiniteMaterials() && removedItem.isEmpty()
                 ? itemStack.copy() : removedItem;
-        inventory.setItem(inventory.getSelectedSlot(), newInventoryItem);
+        inventory.setItem(inventory.selected, newInventoryItem);
         inventory.setChanged();
         boolean suppressesVibrations = suppressesInteractVibrations(newInventoryItem);
         shelfBlockEntity.setChanged(suppressesVibrations ? null : GameEvent.ITEM_INTERACT_FINISH);
