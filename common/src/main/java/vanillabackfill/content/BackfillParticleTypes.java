@@ -11,6 +11,10 @@ public final class BackfillParticleTypes {
 
     public static final SimpleParticleType FIREFLY = register("firefly", false);
     public static final SimpleParticleType COPPER_FIRE_FLAME = register("copper_fire_flame", false);
+    public static final SimpleParticleType PALE_OAK_LEAVES = register("pale_oak_leaves", false);
+    public static final SimpleParticleType RED_POPLAR_LEAVES = register("red_poplar_leaves", false);
+    public static final SimpleParticleType ORANGE_POPLAR_LEAVES = register("orange_poplar_leaves", false);
+    public static final SimpleParticleType YELLOW_POPLAR_LEAVES = register("yellow_poplar_leaves", false);
 
     private BackfillParticleTypes() {}
 

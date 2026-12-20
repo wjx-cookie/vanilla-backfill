@@ -1,6 +1,7 @@
 package vanillabackfill.content;
 
 import net.minecraft.core.Registry;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.Direction;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.CeilingHangingSignBlock;
@@ -25,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import vanillabackfill.content.block.BackfillBushBlock;
+import vanillabackfill.content.block.BackfillParticleLeavesBlock;
 import vanillabackfill.content.block.BackfillStairBlock;
 import vanillabackfill.content.block.BackfillCactusFlowerBlock;
 import vanillabackfill.content.block.BackfillFireflyBushBlock;
@@ -289,6 +291,18 @@ public final class BackfillBlocks {
     public static final Block RED_SHRUB = register("red_shrub", new BackfillBushBlock(BlockBehaviour.Properties.of().mapColor(MapColor.CRIMSON_NYLIUM).replaceable().noCollission().instabreak().sound(SoundType.GRASS).ignitedByLava().pushReaction(PushReaction.DESTROY)));
 
     public static final Block RESIN_CLUMP = register("resin_clump", new MultifaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).replaceable().noCollission().sound(SoundType.STONE).ignitedByLava().pushReaction(PushReaction.DESTROY)));
+
+
+
+    // ---- 26.4 particle leaves carried by 1.21.1 LeavesBlock ----
+
+    public static final Block ORANGE_POPLAR_LEAVES = register("orange_poplar_leaves", new BackfillParticleLeavesBlock(0.01F, BackfillParticleTypes.ORANGE_POPLAR_LEAVES, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT).isSuffocating((state, level, pos) -> false).ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, level, pos) -> false).mapColor(MapColor.COLOR_ORANGE)));
+
+    public static final Block RED_POPLAR_LEAVES = register("red_poplar_leaves", new BackfillParticleLeavesBlock(0.01F, BackfillParticleTypes.RED_POPLAR_LEAVES, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT).isSuffocating((state, level, pos) -> false).ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, level, pos) -> false).mapColor(MapColor.COLOR_RED)));
+
+    public static final Block YELLOW_POPLAR_LEAVES = register("yellow_poplar_leaves", new BackfillParticleLeavesBlock(0.01F, BackfillParticleTypes.YELLOW_POPLAR_LEAVES, BlockBehaviour.Properties.of().mapColor(MapColor.PLANT).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT).isSuffocating((state, level, pos) -> false).ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, level, pos) -> false).mapColor(MapColor.COLOR_YELLOW)));
+
+    public static final Block PALE_OAK_LEAVES = register("pale_oak_leaves", new BackfillParticleLeavesBlock(0.02F, BackfillParticleTypes.PALE_OAK_LEAVES, BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.2F).randomTicks().sound(SoundType.GRASS).noOcclusion().isValidSpawn((state, level, pos, type) -> type == EntityType.OCELOT || type == EntityType.PARROT).isSuffocating((state, level, pos) -> false).ignitedByLava().pushReaction(PushReaction.DESTROY).isRedstoneConductor((state, level, pos) -> false)));
 
     private BackfillBlocks() {}
 

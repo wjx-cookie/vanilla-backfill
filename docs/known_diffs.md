@@ -12,6 +12,11 @@
 - 15 个战利品表按 **1.21.1 JSON 语法** 重写（26.4 用 `"modifier"`/`"type"`，1.21.1 用 `"functions"`/`"conditions"`/`"condition"`），语义逐项对齐：剪刀或精准采集才掉（`any_of[match_tool]`）、按段数 `set_count`、爆炸衰减 `explosion_decay`。
 - lang 15 个键、15 个战利品表、4 个标签、154 个客户端资产由 `.github/scripts/inject_assets.py` 在**编译期**从私仓注入（按已落地 id 自动挑选），不再入库；26.4→1.21.1 语法转换在注入脚本内完成。
 
+## 本批新增（4 个粒子树叶方块）
+- 26.4 `UntintedParticleLeavesBlock`/`FallingParticlesLeavesBlock` 无 1.21.1 对应类，用原生 `LeavesBlock` 子类 `BackfillParticleLeavesBlock` 承载：飘落粒子逻辑逐行照 26.4 `FallingParticlesLeavesBlock.animateTick`（`nextFloat() < chance`、下方非完整面、`ParticleUtils.spawnParticleBelow`），1.21.1 这三个 API 全有，零还原度损失。
+- 属性逐项对应 26.4 `leavesProperties` 与 `PALE_OAK_LEAVES` 注册行；private 的 `Blocks::ocelotOrParrot` / `Blocks::never` 用等价 lambda 复刻。
+- 4 个叶粒子按 26.4 原版 id 注册；杨叶环境音 `AmbientLeavesBlockSoundPlayer` 与 26.4 `BlockSoundSets.POPLAR_LEAVES` 无 1.21.1 承载，暂借 `SoundType.GRASS` 并留痕。
+
 ## 本批新增（31 条原生特殊方块注册行）
 - 木种方块 22 条用 1.21.1 原生 `FenceBlock`/`FenceGateBlock`/`StandingSignBlock`/`WallSignBlock`/`CeilingHangingSignBlock`/`WallHangingSignBlock`/`DoorBlock`/`ButtonBlock`/`PressurePlateBlock`/`TrapDoorBlock`，配自建 `BlockSetType`/`WoodType`（1.21.1 public 构造器，不改原版注册表）。
 - 6 个 protected 构造器用 `BackfillNativeBlocks` 里的 public 子类暴露（正常模组做法，零行为覆写）。
