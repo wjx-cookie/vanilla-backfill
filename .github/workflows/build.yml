@@ -46,6 +46,9 @@ jobs:
           path: |
             fabric/build/libs/*.jar
             neoforge/build/libs/*.jar
+            !**/*-sources.jar
+            !**/*-dev.jar
+            !**/*-javadoc.jar
           if-no-files-found: warn
           retention-days: 30
       - name: Annotate errors

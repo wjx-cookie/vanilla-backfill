@@ -24,9 +24,10 @@ builds of the same version; a different game version is a hard error.
 
 The audio channel does NOT live in the client jar: like 1.21.1, 26.4 keeps
 sounds.json and sounds/*.ogg in the asset index. fetch_assets.py downloads
-that complete channel on the build machine into the injected resource layer
-BEFORE this script runs. Only exact 26.4 event ids are accepted here; there
-is no substitution, no 1.21.1 lookalike, no fallback audio.
+that complete channel on the build machine, sha1-verifies it, then prunes it
+to the exact ids the landed cards need BEFORE this script runs. Only exact
+26.4 event ids are accepted here and the channel must contain nothing else;
+there is no substitution, no 1.21.1 lookalike, no fallback audio.
 """
 import hashlib
 import json
@@ -36,6 +37,7 @@ import sys
 import zipfile
 from pathlib import Path
 import pale_garden_convert
+from sound_gate import required_sound_events, referenced_ogg
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "common/src/main/resources"
@@ -177,27 +179,6 @@ stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 
          "converted_data": 0, "data_gaps": 0}
 
 
-def sound_event_ids():
-    """Exact 26.4 sound event ids registered by every landed content group."""
-    out = set()
-    for rel in ("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
-                "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java",
-                "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java",
-                "common/src/main/java/vanillabackfill/content/copper/CopperIds.java"):
-        f = ROOT / rel
-        if not f.exists():
-            continue
-        text = f.read_text(encoding="utf-8")
-        for method in ("soundIds", "audioIds"):
-            start = text.find("public static Set<String> " + method + "()")
-            if start < 0:
-                continue
-            end = text.find("\n    }", start)
-            if end < 0:
-                end = len(text)
-            out |= {s for s in re.findall(r'"([a-z0-9_.]+)"', text[start:end]) if "." in s}
-    return out
-
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
 # silently dropped and never treated as an injector failure. Remove an entry
 # once the corresponding block is landed in the mod.
@@ -251,7 +232,7 @@ stats["particle_defs_skipped"] = len(particle_defs)
 # no 1.21.1 lookalike, no substitution, no silent fallback.
 SOUNDS_JSON = RES / "assets/minecraft/sounds.json"
 SOUNDS_DIR = RES / "assets/minecraft/sounds"
-REQUIRED_SOUND_EVENTS = sound_event_ids()
+REQUIRED_SOUND_EVENTS = required_sound_events()
 ogg_paths = sorted(SOUNDS_DIR.rglob("*.ogg")) if SOUNDS_DIR.is_dir() else []
 stats["sound_files"] = len(ogg_paths) + (1 if SOUNDS_JSON.is_file() else 0)
 
@@ -267,22 +248,28 @@ if not SOUNDS_JSON.is_file() or not ogg_paths:
 else:
     sounds_json = json.loads(SOUNDS_JSON.read_text(encoding="utf-8"))
     missing_events = sorted(REQUIRED_SOUND_EVENTS - set(sounds_json))
+    extra_events = sorted(set(sounds_json) - REQUIRED_SOUND_EVENTS)
     if missing_events:
         sys.exit("sounds.json is missing exact 26.4 event ids: " + ", ".join(missing_events))
+    # The gate is an equality check, not a presence check. fetch_assets.py
+    # prunes the downloaded channel to these keys; a whole-library
+    # sounds.json would overwrite 1.21.1 registrations of shared event ids
+    # and drag hundreds of unrelated Mojang sounds into the artifact.
+    if extra_events:
+        sys.exit("sounds.json carries event ids the landed cards do not need "
+                 "(%d extras, first: %s)" % (len(extra_events), ", ".join(extra_events[:8])))
+    referenced = referenced_ogg(sounds_json, REQUIRED_SOUND_EVENTS)
     ogg_rel = {p.relative_to(SOUNDS_DIR).as_posix() for p in ogg_paths}
-    referenced = set()
-    for ev in REQUIRED_SOUND_EVENTS:
-        for s in sounds_json.get(ev, {}).get("sounds", []):
-            name = s if isinstance(s, str) else s.get("name", "")
-            if name.startswith("minecraft:"):
-                name = name[len("minecraft:"):]
-            referenced.add(name + ".ogg")
     missing_ogg = sorted(n for n in referenced if n not in ogg_rel)
     if missing_ogg:
         sys.exit("sounds.json references audio files absent from the downloaded "
                  "26.4 asset index: " + ", ".join(missing_ogg))
+    extra_ogg = sorted(ogg_rel - referenced)
+    if extra_ogg:
+        sys.exit("sound channel carries ogg files no landed card references "
+                 "(%d extras, first: %s)" % (len(extra_ogg), ", ".join(extra_ogg[:8])))
     print("Exact 26.4 sound events verified:", len(REQUIRED_SOUND_EVENTS),
-          "| ogg files in channel:", len(ogg_paths))
+          "| ogg files:", len(ogg_rel), "| pruned by fetch_assets.py before injection")
 
 # 1.21.1 reads sprite lists from assets/<ns>/particles/<id>.json. The 26.4
 # trail and firefly definitions have the same shape

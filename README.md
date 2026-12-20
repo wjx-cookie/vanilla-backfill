@@ -36,29 +36,36 @@ inside the jars. Each loader produces a standalone jar.
 1. `python3 .github/scripts/fetch_assets.py` — let the build machine obtain
    the **complete 26.4 client jar** (root `26.4.jar`, gitignored) and the
    **complete asset index**, then download every `minecraft/sounds.json` and
-   `minecraft/sounds/*.ogg` object with sha1 verification. You may also place
+   `minecraft/sounds/*.ogg` object with sha1 verification and prune the sound
+   channel to the exact ids the landed cards reference. You may also place
    your own legally obtained jar at the root (or `BACKFILL_26_4_JAR`); with
    `REF_TOKEN` the jar and index can come from the private reference repo.
    No game file is ever committed to this public repository, and no
    reference repo is cloned.
 2. `python3 .github/scripts/inject_assets.py` — offline. Verifies the jar's
    `version.json` (26.4.x, resource major 104), selects exactly the assets
-   and data the implemented ids need, verifies the exact 26.4 sound event
-   ids against the downloaded `sounds.json`, and lowers the formats that
+   and data the implemented ids need, and checks that the sound channel
+   contains **exactly** the required event keys and their ogg files — no
+   whole-library audio, no extra keys — then lowers the formats that
    changed between 26.4 and 1.21.1.
 3. `./gradlew build` (first run needs network for the 1.21.1 Minecraft,
    official Mojang mappings and loader/API dependencies).
 
 **Asset boundary:** no original Minecraft game files are committed, and the
 supplied jar is gitignored. Before gradle runs, the injector copies the
-selected assets and data — including `sounds.json` and `sounds/*.ogg` — into
-`common/src/main/resources`, so the built jar carries the complete asset
-layer; the tree is never removed after the build. CI compiles without the
-asset layer when the jar is absent and never publishes an asset-bearing jar.
+selected assets and data — including the pruned `sounds.json` and only the
+`sounds/*.ogg` the new events reference — into `common/src/main/resources`,
+so the built jar carries exactly the needed asset layer; the tree is never
+removed after the build. CI keeps the two playable mod jars as a downloadable
+workflow artifact (30 days, sources/dev jars excluded); no game file is ever
+committed to this repository.
 
 Like 1.21.1, 26.4 keeps `sounds.json` and `sounds/*.ogg` outside the client
 jar, in its asset index. Only exact 26.4 sound event ids and their exact ogg
-files from the downloaded index are accepted: a missing audio channel is an
+files from the downloaded index are accepted, and the channel is trimmed to
+them before packaging: 1.21.1's `SoundManager` registers `sounds.json` keys
+one by one via `getResourceStack`, so the trimmed table adds the new events
+to the vanilla table instead of replacing it. A missing audio channel is an
 explicit blocking asset gap (`BACKFILL_ALLOW_AUDIO_GAP=1` tolerates it with a
 loud warning), and no 1.21.1 lookalike, substitute or silent fallback is
 ever introduced. Shapes the injector does

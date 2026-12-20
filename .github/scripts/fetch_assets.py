@@ -9,7 +9,8 @@ runner), not in a restricted sandbox. It obtains:
     reference repository via REF_TOKEN;
   * the complete asset index for that version, from which EVERY
     `minecraft/sounds.json` and `minecraft/sounds/*.ogg` object is downloaded
-    and sha1-verified into the injected resource layer.
+    and sha1-verified, then pruned to the exact ids the landed cards
+    reference before gradle sees the resources.
 
 Nothing here is committed to the public repository. The asset files exist
 only in the builder's workspace and end up inside the built mod jar, which
@@ -25,6 +26,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+from sound_gate import prune_sound_channel
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "common/src/main/resources/assets/minecraft"
@@ -171,3 +173,18 @@ if failures:
         print("  - " + f, file=sys.stderr)
     if os.environ.get("BACKFILL_ALLOW_AUDIO_GAP", "") != "1":
         sys.exit("incomplete exact 26.4 audio; refusing to build a jar with fake or silent audio")
+
+# The complete channel above exists for exact sha1 verification only.
+# Prune it to the event ids and ogg files the landed cards actually need
+# BEFORE gradle packages the resources: 1.21.1's SoundManager registers
+# sounds.json keys one by one via getResourceStack, so a trimmed
+# assets/minecraft/sounds.json adds the new events to the vanilla table
+# without replacing it, and vanilla keeps its own audio. Without this step
+# every 26.4 sound (hundreds of unrelated Mojang files) landed in both mod
+# jars, producing a ~717 MiB artifact.
+result = prune_sound_channel()
+if result is not None:
+    events_kept, ogg_kept, ogg_pruned, keys_pruned = result
+    print("Sound channel pruned to landed cards: %d events, %d ogg kept, "
+          "%d ogg removed, %d sounds.json keys removed"
+          % (events_kept, ogg_kept, ogg_pruned, keys_pruned))

@@ -1,0 +1,101 @@
+"""Single source of truth for the exact-26.4-audio gate.
+
+Shared by fetch_assets.py (prune the downloaded channel down to the ids the
+landed cards actually need) and inject_assets.py / verify_backfill.py (assert
+that precision). This module contains no game assets and no loader logic.
+
+Previously fetch_assets.py downloaded the COMPLETE 26.4 sound channel into
+the resources directory, and inject_assets.py only checked that the required
+ogg files were present. The result was two ~358 MB mod jars carrying hundreds
+of unrelated Mojang sounds. The gate is now an equality check: the injected
+channel must contain exactly the required event keys and exactly the ogg
+files those events reference, nothing more.
+"""
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+ID_FILES = (
+    "common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java",
+    "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java",
+    "common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java",
+    "common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
+)
+
+
+def required_sound_events(root=ROOT):
+    """Exact 26.4 sound event ids registered by every landed content group.
+
+    Identical to the former inject_assets.sound_event_ids(): read the string
+    literals of soundIds()/audioIds() in the group id classes.
+    """
+    out = set()
+    for rel in ID_FILES:
+        f = Path(root) / rel
+        if not f.exists():
+            continue
+        text = f.read_text(encoding="utf-8")
+        for method in ("soundIds", "audioIds"):
+            start = text.find("public static Set<String> " + method + "()")
+            if start < 0:
+                continue
+            end = text.find("\n    }", start)
+            if end < 0:
+                end = len(text)
+            out |= {s for s in re.findall(r'"([a-z0-9_.]+)"', text[start:end]) if "." in s}
+    return out
+
+
+def referenced_ogg(sounds_json, events):
+    """ogg paths (relative to assets/minecraft/sounds/) referenced by events."""
+    out = set()
+    for ev in events:
+        for s in sounds_json.get(ev, {}).get("sounds", []):
+            name = s if isinstance(s, str) else s.get("name", "")
+            if name.startswith("minecraft:"):
+                name = name[len("minecraft:"):]
+            if name:
+                out.add(name + ".ogg")
+    return out
+
+
+def prune_sound_channel(root=ROOT, events=None):
+    """Keep only the events and ogg files the landed cards need.
+
+    Called by fetch_assets.py after the complete channel has been sha1-
+    verified. 1.21.1's SoundManager reads sounds.json per namespace via
+    getResourceStack and registers keys one by one, so a trimmed
+    assets/minecraft/sounds.json ADDS the new events to the vanilla table
+    instead of replacing it; vanilla sounds keep their own ogg files.
+    Returns (events_kept, ogg_kept, ogg_pruned, json_keys_pruned), or None
+    when no sound channel was downloaded.
+    """
+    root = Path(root)
+    sounds_json = root / "common/src/main/resources/assets/minecraft/sounds.json"
+    sounds_dir = root / "common/src/main/resources/assets/minecraft/sounds"
+    if not sounds_json.is_file():
+        return None
+    events = required_sound_events(root) if events is None else events
+    full = json.loads(sounds_json.read_text(encoding="utf-8"))
+    keep_ogg = referenced_ogg(full, events)
+
+    ogg_pruned = 0
+    if sounds_dir.is_dir():
+        for p in sorted(sounds_dir.rglob("*.ogg")):
+            if p.relative_to(sounds_dir).as_posix() not in keep_ogg:
+                p.unlink()
+                ogg_pruned += 1
+        for d in sorted((x for x in sounds_dir.rglob("*") if x.is_dir()),
+                        key=lambda x: -len(x.parts)):
+            try:
+                d.rmdir()
+            except OSError:
+                pass
+
+    keep_json = {k: v for k, v in full.items() if k in events}
+    if set(keep_json) != set(full):
+        sounds_json.write_text(json.dumps(keep_json, indent=2, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+    return (len(keep_json), len(keep_ogg), ogg_pruned, len(full) - len(keep_json))

@@ -141,6 +141,29 @@ for f in ID_FILES:
         sound_ids |= {s for s in method_strings(f, m) if "." in s}
 print("Sound-gate coherence: %d exact event ids" % len(sound_ids))
 
+# The injected sound channel must be exactly what those events reference.
+# A whole-library sounds.json / sounds/*.ogg drop previously slipped through
+# axis 3 as "mod-only extras" (the client jar has no audio channel), producing
+# a 717 MiB artifact full of unrelated Mojang sounds.
+from sound_gate import referenced_ogg
+sounds_json = RES / "assets/minecraft/sounds.json"
+sounds_dir = RES / "assets/minecraft/sounds"
+if sounds_json.is_file():
+    full = json.loads(sounds_json.read_text(encoding="utf-8"))
+    want = referenced_ogg(full, sound_ids)
+    got = {p.relative_to(sounds_dir).as_posix()
+           for p in sounds_dir.rglob("*.ogg")} if sounds_dir.is_dir() else set()
+    extra_keys = set(full) - sound_ids
+    missing_keys = sound_ids - set(full)
+    if extra_keys or missing_keys:
+        errors.append("sounds.json keys != landed event ids (extra %d, missing %d)"
+                      % (len(extra_keys), len(missing_keys)))
+    if got != want:
+        errors.append("sound ogg set != referenced set (extra %d, missing %d)"
+                      % (len(got - want), len(want - got)))
+    print("Sound-channel precision: %d keys, %d ogg, 0 drift"
+          % (len(full), len(got)))
+
 
 # ---- 3. injected-layer fidelity --------------------------------------------
 jar_arg = os.environ.get("BACKFILL_26_4_JAR", "")
