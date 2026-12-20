@@ -117,6 +117,16 @@ if missing_item_guard:
 print("Landed-item coherence: %d declared ids, %d missing"
       % (len(item_ids), len(missing_item_guard)))
 
+# Card shelf declares its blocks in shelfBlockIds() (not in the weathering
+# collection's blockIds()); they must be guarded too.
+shelf_ids = method_strings("common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
+                           "shelfBlockIds")
+missing_shelf_guard = sorted("minecraft:" + i for i in shelf_ids if i not in guard)
+if missing_shelf_guard:
+    errors.append("shelf ids absent from guard seed: " + ", ".join(missing_shelf_guard))
+print("Shelf-id coherence: %d declared ids, %d missing"
+      % (len(shelf_ids), len(missing_shelf_guard)))
+
 # Card weathering_copper_blocks: the 26.4 collection prefixes in
 # CopperWeathering must generate exactly the ids declared in CopperIds,
 # otherwise the injector selects channels the mod does not register.

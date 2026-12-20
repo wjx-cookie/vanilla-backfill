@@ -159,7 +159,9 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/ghasts/GhastsIds.java"))
-             | set(group_block_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java")))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java"))
+             | set(group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
+                            "shelfBlockIds")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
@@ -217,6 +219,22 @@ for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_ID
 # The copper-golem-statue item models lower to this 26.4 template parent;
 # it is not id-prefixed by any landed id, so select it explicitly.
 all_asset_paths.add("models/item/template_copper_golem_statue.json")
+# Card shelf: the 7 shared template_shelf_* block models are the parents of
+# every <wood>_shelf_* model; no landed id prefixes them, so select them
+# explicitly. Without these the injected shelf blockstates render as missing
+# models even though every <wood>_shelf_* model is selected by prefix.
+SHELF_TEMPLATES = ("models/block/template_shelf_body.json",
+                   "models/block/template_shelf_center.json",
+                   "models/block/template_shelf_inventory.json",
+                   "models/block/template_shelf_left.json",
+                   "models/block/template_shelf_right.json",
+                   "models/block/template_shelf_unconnected.json",
+                   "models/block/template_shelf_unpowered.json")
+for rel in SHELF_TEMPLATES:
+    if asset_exists(rel):
+        all_asset_paths.add(rel)
+    else:
+        sys.exit("26.4 shelf template missing: " + rel)
 
 # Explicitly accounted-for channels that are NOT written.
 particle_defs = [p for p in ENTRIES
@@ -786,6 +804,32 @@ COPPER_VERBATIM_TAGS = (
     "tags/item/shearable_from_copper_golem.json",
 )
 for rel in COPPER_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+
+# ---- 5d. shelf card (铜器时代 step 4) -------------------------------------
+# 13 shelf recipes, their 13 recipe-book unlock advancements, and the two
+# wooden_shelves tags that ShelfBlock.isConnectable / chain logic reads.
+# Loot tables, lang keys, blockstates, models, textures and item definitions
+# are selected through IDS above.
+SHELF_IDS = group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
+                      "shelfBlockIds")
+for ident in SHELF_IDS:
+    rel = "recipe/" + ident + ".json"
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+    stats["converted_data"] += 1
+    adv = "advancement/recipes/decorations/" + ident + ".json"
+    if not data_exists(adv):
+        sys.exit("26.4 data missing: " + adv)
+    write("data/minecraft/" + adv, pale_garden_convert.convert_advancement(read_data(adv)))
+    stats["converted_data"] += 1
+# 26.4 BlockTags.WOODEN_SHELVES / BlockItemTags.WOODEN_SHELVES, 13 ids.
+# Written verbatim: every id is landed by this card or pale_oak_set.
+for rel in ("tags/block/wooden_shelves.json", "tags/item/wooden_shelves.json"):
     if not data_exists(rel):
         sys.exit("26.4 data missing: " + rel)
     write("data/minecraft/" + rel, read_data(rel))

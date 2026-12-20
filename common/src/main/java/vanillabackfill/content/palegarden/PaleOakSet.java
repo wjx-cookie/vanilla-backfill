@@ -105,9 +105,10 @@ public final class PaleOakSet {
                 BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noCollission().randomTicks()
                         .instabreak().sound(SoundType.GRASS).pushReaction(PushReaction.DESTROY));
         // ShelfBlock (26.4) has no 1.21.1 class; the id/attributes are landed
-        // here, its 3-slot/redstone/connection behaviour belongs to the shelf card.
-        Block shelf = new Block(BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ)
-                .instrument(NoteBlockInstrument.BASS).sound(SoundType.WOOD).ignitedByLava().strength(2.0F, 3.0F));
+        // here as part of pale_oak_set, and the shelf card replaces the
+        // placeholder with the real 3-slot/redstone/connection block.
+        Block shelf = new vanillabackfill.content.copper.ShelfBlock(
+                vanillabackfill.content.copper.ShelfBlock.properties(MapColor.QUARTZ, true));
         Block pottedSapling = new FlowerPotBlock(sapling, potted());
 
         out.put("pale_oak_log", log);

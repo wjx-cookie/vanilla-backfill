@@ -1,0 +1,45 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "vanillabackfill.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "OverworldBiomeBuilderMixin",
+    "TreeDecoratorTypeInvoker",
+    "LivingEntityInvoker",
+    "ItemConsumableMixin",
+    "LivingEntityUseEffectsMixin",
+    "ItemStackSideEffectsMixin",
+    "SalmonDimensionsMixin",
+    "SalmonSpawnMixin",
+    "SheepSpawnMixin",
+    "WolfSoundVariantMixin",
+    "TemperatureVariantSpawnMixin",
+    "CowVariantDataMixin",
+    "PigVariantDataMixin",
+    "ChickenVariantDataMixin",
+    "SalmonBucketMixin",
+    "LeashKnotSoundMixin",
+    "LeashBreakSoundMixin",
+    "HoneycombWaxMixin",
+    "AxeCopperTransformMixin",
+    "ChestBlockEntityAccessor",
+    "ChestHingeSoundMixin"
+  ],
+  "server": [],
+  "client": [
+    "SquidBabyTextureMixin",
+    "GlowSquidBabyTextureMixin",
+    "DolphinBabyTextureMixin",
+    "TurtleBabyTextureMixin",
+    "AxolotlBabyTextureMixin",
+    "DrownedBabyTextureMixin",
+    "SheepBabyTextureMixin",
+    "CowVariantTextureMixin",
+    "PigVariantTextureMixin",
+    "ChickenVariantTextureMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

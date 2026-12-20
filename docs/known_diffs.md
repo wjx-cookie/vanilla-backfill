@@ -1554,13 +1554,65 @@ tags 13→15、converted_data 95→105。
 - 26.4 的 `minecraft:copper_golem_statue` 特殊实体渲染模型与
   `textures/entity/copper_golem/*` 在 1.21.1 无读取通道，不注入；
   物品形态用模板模型承载，方块形态用注入的 blockstates/models。
-- 组卡第 4 步（copper_golem、shelf）未落地；组级三条轴里
-  「置物架链长 3 与比较器位或」尚未联验，
-  「容器槽位」轴本轮无新增容器内快照。
+- 组卡第 4 步的 copper_golem 已落地；shelf 本轮落地，见下节。
+  「置物架链长 3 与比较器位或」已按伪代码实现，但组级三条轴的
+  游戏内联验、差分快照、专用服务器对拍仍未跑。
+- **实机启动崩溃（2026-12-20）**：用户首次进游戏即崩于
+  `Mixin transformation of net.minecraft.class_1309 failed` →
+  `InvalidAccessorException: No candidates were found matching
+  spawnItemParticles(Lnet/minecraft/class_1799;I)V`。根因不是 shelf，
+  是 `common` 的共享 `backfill.mixins.json` 硬编码了
+  `"refmap": "backfill.refmap.json"`，而构建链从未产出同名 refmap；
+  Fabric 运行时是 intermediary 名，`@Invoker("spawnItemParticles")`
+  及其余按 Mojang 名写的注入目标全部失配。编译绿与静态三轴
+  都查不到这一层。已拆成两端各自的 mixin 配置（均不带 refmap，
+  由 Fabric Loom 在 remapJar 时写入它自己生成的 refmap 名或
+  直接重映射注解目标；NeoForge 是 Mojang 名运行时，不需要），
+  并加 `.github/scripts/check_mixins.py` 在上传产物前检查
+  构建出的 jar 里 refmap 与目标名确实可用。
 
-## 验收数值
-本地实测：86 blocks / 135 guard ids / 37 declared item ids 全部 0 missing；
-风化集合 40 generated / 40 declared，0 漂移；100 个精确音效事件；
-438 逐字节或结构一致、364 显式降维、0 mismatches。
-注入器 stats：assets 570→591、models_item_converted 42→50、
-lang 149→157、loot 74→82、tags 15→17、converted_data 105→113。
+## shelf 卡（铜器时代 step 4）
+- 26.4 `SideChainPart` / `SideChainPartBlock` / `SelectableSlotContainer`
+  在 1.21.1 无对应，分别用原生 `StringRepresentable` 枚举、
+  普通接口与嵌套类（含同样的邻居缓存与「左端…中心…右端」顺序）、
+  普通接口承载；四张连接/断开转换表、链长 3、`canConnect`、
+  `isBeingUpdatedByNeighbor` 逐条对齐 `SideChainPartBlock.txt`。
+- 26.4 `BlockStateProperties.SIDE_CHAIN_PART` 用
+  `EnumProperty.create("side_chain_part", ShelfPart.class)` 自建，
+  序列化名 unconnected/right/center/left 与 26.4 一致。
+- `Shapes.rotateHorizontal`（26.4）在 1.21.1 无；三个形状盒按
+  `(x,z) -> (16-z, x)` 绕方块中心做 0/1/2/3 次代数四分之一旋转后
+  再 `Shapes.or`，与 26.4 的 NORTH=IDENTITY / EAST=Y90 / SOUTH=Y180 /
+  WEST=Y270 等价。
+- `ShelfBlockEntity`：26.4 的 `ValueInput/ValueOutput`、
+  `ListBackedContainer`、`ItemOwner`、隐式组件三钩子、
+  `getVisualRotationYInDegrees` 在 1.21.1 无；改用 `CompoundTag` 读写、
+  原生 `Container`（三格 `NonNullList`）、`ContainerHelper`，
+  更新包/更新标签、标志 3 的 `sendBlockUpdated`、
+  `setChanged(GameEvent)` 逐条对齐。`USE_EFFECTS.interactVibrations()`
+  无承载，恒发 `ITEM_INTERACT_FINISH`，留为显式近似。
+- `useItemOn` 返回 `ItemInteractionResult`；26.4 的
+  `SUCCESS_SERVER.heldItemTransformedTo` 由
+  `inventory.setItem(inventory.getSelectedSlot(), ...)` 在
+  `swapSingleItem` 内完成（1.21.1 手持栈就是该背包槽）。
+- `neighborChanged`、`affectNeighborsAfterRemoval`→`onRemove`、
+  8 参→6 参 `updateShape`、`getAnalogOutputSignal(...,Direction)`→
+  无方向形参版本：26.4 的「只在 `FACING` 反方向输出」守卫在
+  1.21.1 无法表达，比较器位或公式 `b0 | b1<<1 | b2<<2` 精确。
+- 26.4 `BlockSoundSets.SHELF` 无 1.21.1 对应，属性暂借
+  `SoundType.WOOD`；6 个 `block.shelf.*` 音效按原版 id 注册并进
+  精确音频硬门禁，未用相似音替代。
+- 资源：13 个 shelf 的 blockstates / models / textures / items 定义 /
+  战利品表 / 翻译键、7 个 `template_shelf_*` 模板、13 配方 + 13
+  配方书进度、2 个 `wooden_shelves` 标签由注入器按本卡声明的
+  id 精确选取并降维。
+
+## 验收数值（本轮本地静态）
+本地实测：98 landed block ids（含 13 shelf）/ 150 guard ids /
+38 declared item ids / 13 shelf ids 全部 0 missing；风化集合
+40 generated / 40 declared，0 漂移；124 个精确音效事件；
+556 逐字节或结构一致、416 显式降维、0 mismatches。
+注入器 stats：assets 720、models_item_converted 62、lang 186、
+loot 95、tags 20、converted_data 139。
+**以上均为静态层**：编译由 CI 验，进游戏与专用服务器对拍仍未跑；
+`check_mixins.py` 是新增的「构建产物能否在运行时应用 mixin」门禁。

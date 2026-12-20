@@ -12,7 +12,8 @@ import java.util.Set;
  *  step 3 copper_golem_statue (8 block ids + 1 pose sound),
  *  step 4 copper_golem (spawn egg + 19-1 entity sounds), and step 5
  *  items (copper_nugget / copper_tools / copper_armor / copper_horse_armor).
- *  The shelf card is not declared until it lands. */
+ *  The shelf card (step 4 too) declares its 13 blocks in shelfBlockIds()
+ *  and its 6 exact sounds in soundIds(), now that it has landed. */
 public final class CopperIds {
     private CopperIds() {}
 
@@ -36,6 +37,18 @@ public final class CopperIds {
             // card copper_golem_statue: 26.4 COPPER_GOLEM_STATUE collection + tag
             "copper_golem_statue", "exposed_copper_golem_statue", "weathered_copper_golem_statue", "oxidized_copper_golem_statue",
             "waxed_copper_golem_statue", "waxed_exposed_copper_golem_statue", "waxed_weathered_copper_golem_statue", "waxed_oxidized_copper_golem_statue"
+        ));
+    }
+
+    /** Card shelf: the 13 26.4 wooden shelves (Blocks.java:1254-1373,
+     *  BlockEntityTypes.java:178-194). pale_oak_shelf is also declared by
+     *  pale_oak_set's id list; the union is de-duplicated by the injector. */
+    public static Set<String> shelfBlockIds() {
+        return new LinkedHashSet<>(java.util.List.of(
+            "acacia_shelf", "bamboo_shelf", "birch_shelf", "cherry_shelf",
+            "crimson_shelf", "dark_oak_shelf", "jungle_shelf", "mangrove_shelf",
+            "oak_shelf", "pale_oak_shelf", "poplar_shelf", "spruce_shelf",
+            "warped_shelf"
         ));
     }
 
@@ -76,7 +89,11 @@ public final class CopperIds {
             "entity.copper_golem_oxidized.spin",
             "entity.copper_golem.no_item_get", "entity.copper_golem.no_item_no_get",
             "entity.copper_golem.item_drop", "entity.copper_golem.item_no_drop",
-            "entity.copper_golem.spawn", "entity.copper_golem.shear"
+            "entity.copper_golem.spawn", "entity.copper_golem.shear",
+            // card shelf: SoundEvents.java:987-992, all absent from 1.21.1
+            "block.shelf.activate", "block.shelf.deactivate",
+            "block.shelf.multi_swap", "block.shelf.place_item",
+            "block.shelf.single_swap", "block.shelf.take_item"
         ));
     }
 }

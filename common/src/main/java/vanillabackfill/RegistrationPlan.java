@@ -70,6 +70,15 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         // card copper_golem_statue: 8 blocks + 1 block entity type
                         "minecraft:copper_golem_statue", "minecraft:exposed_copper_golem_statue", "minecraft:weathered_copper_golem_statue", "minecraft:oxidized_copper_golem_statue",
                         "minecraft:waxed_copper_golem_statue", "minecraft:waxed_exposed_copper_golem_statue", "minecraft:waxed_weathered_copper_golem_statue", "minecraft:waxed_oxidized_copper_golem_statue",
+                        // card shelf: 12 block ids + the shelf block entity type
+                        // (pale_oak_shelf is already in the pale garden list)
+                        "minecraft:acacia_shelf", "minecraft:bamboo_shelf",
+                        "minecraft:birch_shelf", "minecraft:cherry_shelf",
+                        "minecraft:crimson_shelf", "minecraft:dark_oak_shelf",
+                        "minecraft:jungle_shelf", "minecraft:mangrove_shelf",
+                        "minecraft:oak_shelf", "minecraft:poplar_shelf",
+                        "minecraft:spruce_shelf", "minecraft:warped_shelf",
+                        "minecraft:shelf",
                         // pale garden / vegetation / ghasts group block ids
                         "minecraft:bush", "minecraft:cactus_flower",
                         "minecraft:chiseled_resin_bricks", "minecraft:closed_eyeblossom",
