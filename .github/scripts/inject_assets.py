@@ -162,7 +162,8 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java"))
              | set(group_ids("common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
                             "shelfBlockIds"))
-             | set(group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java")))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
@@ -222,6 +223,13 @@ def asset_paths_for(ident):
 all_asset_paths = set()
 for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS:
     all_asset_paths |= asset_paths_for(ident)
+# The "sulfur" landed id prefixes sulfur_spike / potent_sulfur assets in
+# the same channels, but those two behaviour cards have NOT landed. Drop
+# their entire asset name family explicitly instead of letting the prefix
+# overlap silently inject an unlanded card's blockstates/models/textures.
+UNLANDED_ASSET_PREFIXES = ("sulfur_spike", "potent_sulfur")
+all_asset_paths = {p for p in all_asset_paths
+                   if not any(p.split("/")[-1].startswith(x) for x in UNLANDED_ASSET_PREFIXES)}
 # The copper-golem-statue item models lower to this 26.4 template parent;
 # it is not id-prefixed by any landed id, so select it explicitly.
 all_asset_paths.add("models/item/template_copper_golem_statue.json")
@@ -927,6 +935,56 @@ if data_exists(dnb):
     d = json.loads(read_data(dnb))
     d["values"] = [v for v in d.get("values", []) if v != "minecraft:frostbite"]
     write("data/minecraft/" + dnb, json.dumps(d, indent=2, ensure_ascii=False))
+    stats["tags"] += 1
+
+# ---- 5g. 26.2/26.3 building sets: recipes, advancements, tags ------------
+# Select recipes by their result id (never by filename substrings): a
+# landed result whose recipe still consumes an unlanded card is an explicit
+# exclusion, not a silent drop. Advancements are selected by the exact
+# recipe id they unlock. This keeps the 90 landed block ids and their 26.4
+# recipe/advancement chains in lockstep.
+SETS_BLOCK_IDS = group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java")
+SETS_RECIPE_BLOCKLIST = {
+    # consumes minecraft:sulfur_spike (unlanded behaviour card)
+    "sulfur_from_sulfur_spikes",
+}
+SETS_RECIPES = []
+for p in ENTRIES:
+    if not p.startswith(DATA + "recipe/") or not p.endswith(".json"):
+        continue
+    rel = p[len(DATA):]
+    d = json.loads(read_data(rel))
+    result = d.get("result")
+    rid = result.get("id", "") if isinstance(result, dict) else ""
+    name = rid[len("minecraft:"):] if rid.startswith("minecraft:") else ""
+    recipe_name = rel[len("recipe/"):-5]
+    if name in SETS_BLOCK_IDS and recipe_name not in SETS_RECIPE_BLOCKLIST:
+        SETS_RECIPES.append(recipe_name)
+for name in SETS_RECIPES:
+    write("data/minecraft/recipe/" + name + ".json",
+          pale_garden_convert.convert_recipe(read_data("recipe/" + name + ".json")))
+    stats["converted_data"] += 1
+SETS_RECIPE_IDS = {"minecraft:" + n for n in SETS_RECIPES}
+for p in ENTRIES:
+    if not p.startswith(DATA + "advancement/recipes/") or not p.endswith(".json"):
+        continue
+    rel = p[len(DATA):]
+    d = json.loads(read_data(rel))
+    rewards = d.get("rewards", {}).get("recipes", [])
+    if any(isinstance(r, str) and r in SETS_RECIPE_IDS for r in rewards):
+        write("data/minecraft/" + rel, pale_garden_convert.convert_advancement(read_data(rel)))
+        stats["converted_data"] += 1
+# 26.4 block/item tags whose values are exactly this batch's landed ids.
+SETS_VERBATIM_TAGS = (
+    "tags/block/wool_stairs.json", "tags/block/wool_slabs.json",
+    "tags/block/concrete_stairs.json", "tags/block/concrete_slabs.json",
+    "tags/item/wool_stairs.json", "tags/item/wool_slabs.json",
+    "tags/item/concrete_stairs.json", "tags/item/concrete_slabs.json",
+)
+for rel in SETS_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
     stats["tags"] += 1
 
 print("Injection stats:", stats)

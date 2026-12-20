@@ -60,6 +60,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Ghasts.registerBlocks();
             vanillabackfill.content.CopperAge.registerBlocks();
             vanillabackfill.content.Frost.registerBlocks();
+            vanillabackfill.content.ContentSets.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
@@ -71,6 +72,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.CopperAge.registerItems();
             vanillabackfill.content.Mayhem.registerItems();
             vanillabackfill.content.Frost.registerItems();
+            vanillabackfill.content.ContentSets.registerItems();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();

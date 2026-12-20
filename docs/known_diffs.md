@@ -1761,3 +1761,64 @@ group blockIds() 口径 110 个。187 guard ids、51 declared item ids、
 682 逐字节或结构一致、608 显式降维、0 mismatches。
 注入器 stats：assets 882、models_item_converted 85、lang 225、
 loot 119、tags 29、converted_data 262。
+
+# 26.2/26.3 建筑组：4 单元、90 方块落地
+
+## 清点口径更新
+上一轮剩 **48 个完全未动**；本轮推进
+`sulfur_block_set`、`cinnabar_block_set`、`wool_stairs_slabs`、
+`concrete_stairs_slabs` 4 个单元，剩 **44 个完全未动**。
+本轮全部是注册与资产/数据层，无行为层声称。
+
+## 落地内容
+- `SetsIds.blockIds()` 声明 90 个 26.4 方块 id：硫方组 13、朱砂组 13、
+  16 色羊毛楼梯/台阶 32、16 色混凝土楼梯/台阶 32。
+  `SetsBlocks` 在双端 BLOCK/ITEM 窗口注册，全部走 1.21.1 原生
+  `Block` / `SlabBlock` / `NativeBlocks.Stairs` / `WallBlock`。
+- 属性逐值照 26.4 `Blocks.java`：SULFUR/CINNABAR 的
+  `strength(1.5, 6.0)`、`BASEDRUM`、`requiresCorrectToolForDrops`、
+  `COLOR_YELLOW` / `COLOR_RED`；`registerStair` 用 `ofFullCopy`、
+  `registerSlab` 用 `ofLegacyCopy`、`registerWall` 用
+  `ofLegacyCopy().forceSolidOn()`；羊毛与混凝土的 base 直接借
+  1.21.1 原生 `<color>_wool` / `<color>_concrete`（SPEC 边界，
+  不覆盖本体）。
+- 注入层：90 个 blockstates / 模型 / 贴图 / items 定义（90 个降维成
+  1.21.1 `models/item/` 父模型）、90 个战利品表、196 个配方 +
+  对应配方书进度、8 个 block/item 标签、90 个 lang 键。
+  配方按 `result.id` 精确选型，进度按 `rewards.recipes` 精确选型，
+  不靠文件名子串。
+
+## 显式排除（不静默注入未落地卡）
+- `sulfur` 这个已落地 id 会把 `sulfur_spike*` / `potent_sulfur*` 的
+  blockstates/模型/贴图按前缀一起选中；注入器显式剔除这两个未落地
+  行为卡的整个资产名族，本地核对 **0 个误注入文件**。
+- `recipe/sulfur_from_sulfur_spikes.json` 的 result 是已落地的
+  `minecraft:sulfur`，但配料引用未落地的 `minecraft:sulfur_spike`，
+  按显式黑名单排除；`recipe/potent_sulfur.json` 的 result 不在
+  落地 id 集合里，自然不选。两者均本地核对未注入。
+- `sulfur_spike_replaceable_blocks` 等 26.4 标签、
+  `block_sound_set/*`、26.2 硫方世界生成/战利品/村民交易通道
+  不注入：1.21.1 不读或依赖未落地逻辑。
+
+## 显式近似与缺口
+- 26.4 `BlockSoundSets.SULFUR` / `CINNABAR` 在 1.21.1 无同名
+  SoundType，借 `SoundType.STONE`；`registerStair`/`registerSlab`
+  的 `isViewBlocking(NEAR_PLANE_INTERSECTS_*)` 判定在 1.21.1 无
+  对应形状，保留 1.21.1 默认，逐条留痕。
+- `potent_sulfur`（方块实体 + 喷发/毒气链）、`sulfur_spike`
+  （SpeleothemBlock 子类）、`sulfur_cube` 及 13 原型、
+  `sulphur_caves`、`sulfur_spring` 等 26.2 行为/世界生成单元
+  **完全未动**：参考仓有逐方法伪代码，但 1.21.1 无
+  `GeyserParticleOptions` / `forkPositional` / `BlockEntityTicker
+  .andThen` / `SpeleothemBlock` 等承载，不做假行为。
+- 26.3 的 `poplar_set` / `shelf_mushroom` / `red_shrub` /
+  `cushion` / `straw_bed` / `dappled_forest` 等也不在本轮范围。
+- 游戏内快照差分、专用服务器对拍仍未跑；编译绿不是完成信号。
+
+## 验收数值（建筑组批后）
+注入器 IDS 口径 212 个落地方块 id（122 + 90）；verify 的
+group blockIds() 口径 200 个。277 guard ids、51 declared item ids、
+13 shelf ids 全部 0 missing；风化 40/40 零漂移；126 个精确音效事件；
+1009 逐字节或结构一致、1186 显式降维、0 mismatches。
+注入器 stats：assets 1297、models_item_converted 175、lang 315、
+loot 209、tags 37、converted_data 654。

@@ -38,6 +38,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/copper/CopperIds.java",
     "common/src/main/java/vanillabackfill/content/mayhem/MayhemIds.java",
     "common/src/main/java/vanillabackfill/content/frost/FrostIds.java",
+    "common/src/main/java/vanillabackfill/content/sets/SetsIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
