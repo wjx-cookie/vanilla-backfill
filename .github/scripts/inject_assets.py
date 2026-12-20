@@ -185,8 +185,13 @@ stats["particle_defs_skipped"] = len(particle_defs)
 sound_entries = [p for p in ENTRIES
                  if p == ASSETS + "sounds.json" or p.startswith(ASSETS + "sounds/")]
 if not sound_entries:
-    sys.exit("sound channel missing from pinned snapshot: sounds.json / sounds/ "
-             "are required; refusing to inject an incomplete asset layer")
+    # Explicit gap, never silent and never a fake success: the pinned
+    # decompiled-source snapshot carries no audio binaries. The channel is
+    # still part of the injection set; the audio source must be supplied.
+    print("ASSET GAP: pinned snapshot has no sounds.json / sounds/ audio; "
+          "sound events registered by content cards have no playable audio yet",
+          file=sys.stderr)
+    unsupported.append("sound channel: no audio files in pinned snapshot")
 for p in sound_entries:
     rel = p[len(ASSETS):]
     all_asset_paths.add(rel)
