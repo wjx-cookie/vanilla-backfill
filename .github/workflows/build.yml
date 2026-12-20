@@ -26,11 +26,8 @@ jobs:
       - name: Fetch complete 26.4 client jar and asset index (runner network)
         env:
           REF_TOKEN: ${{ secrets.SRC_TOKEN }}
-          BACKFILL_ALLOW_AUDIO_GAP: '1'
         run: python3 .github/scripts/fetch_assets.py
       - name: Inject vanilla asset layer (into the built jar)
-        env:
-          BACKFILL_ALLOW_AUDIO_GAP: '1'
         run: python3 .github/scripts/inject_assets.py
       - name: Build
         run: |
