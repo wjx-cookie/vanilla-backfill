@@ -16,5 +16,7 @@ public final class PaleGarden {
         vanillabackfill.content.palegarden.Particles.register();
         vanillabackfill.content.palegarden.PaleGardenEntityTypes.register();
         vanillabackfill.content.palegarden.PaleGardenBlocks.register();
+        vanillabackfill.content.palegarden.PaleGardenBlockEntityTypes.register();
+        vanillabackfill.content.palegarden.PaleGardenItems.register();
     }
 }

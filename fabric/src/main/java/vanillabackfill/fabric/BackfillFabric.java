@@ -2,6 +2,7 @@ package vanillabackfill.fabric;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import vanillabackfill.BackfillBootstrap;
@@ -29,6 +30,9 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
     public void register(RegistrationPlan plan) {
         plan.verify();
         vanillabackfill.content.PaleGarden.register();
+        FabricDefaultAttributeRegistry.register(
+                vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
+                vanillabackfill.content.palegarden.CreakingMob.createAttributes());
         ServerLifecycleEvents.SERVER_STARTING.register(server -> BackfillBootstrap.onServerStarting());
     }
 }

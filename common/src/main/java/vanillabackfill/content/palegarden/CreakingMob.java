@@ -8,6 +8,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
+import com.mojang.serialization.Dynamic;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -17,6 +18,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.Brain;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.memory.MemoryModuleType;
@@ -70,6 +72,21 @@ public class CreakingMob extends Monster {
                 .add(Attributes.MOVEMENT_SPEED, 0.4)
                 .add(Attributes.ATTACK_DAMAGE, 3.0)
                 .add(Attributes.FOLLOW_RANGE, 32.0);
+    }
+
+    /** 1.21.1 brain provider carries the 26.4 sensor list explicitly. */
+    @Override protected Brain.Provider<?> brainProvider() {
+        return Brain.provider(CreakingAi.MEMORY_TYPES, CreakingAi.SENSOR_TYPES);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override public Brain<CreakingMob> getBrain() {
+        return (Brain<CreakingMob>) super.getBrain();
+    }
+
+    /** 26.4 makeBrain(Packed) -> BRAIN_PROVIDER.makeBrain(this, packed). */
+    @Override protected Brain<?> makeBrain(Dynamic<?> dynamic) {
+        return CreakingAi.makeBrain(this, this.brainProvider().makeBrain(dynamic));
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
@@ -126,7 +143,7 @@ public class CreakingMob extends Monster {
         this.invulnerabilityAnimationTicks = 8;
         this.level().broadcastEntityEvent(this, (byte) 66);
         this.level().gameEvent(this, GameEvent.ENTITY_ACTION, this.blockPosition());
-        if (this.level().getBlockEntity(home.get()) instanceof CreakingHeart.CreakingHeartBlockEntity heart
+        if (this.level().getBlockEntity(home.get()) instanceof CreakingHeartEntity heart
                 && heart.isGuardian(this)) {
             if (responsible != null) heart.creakingHurt();
             this.playSound(this.getHurtSound(source), 1.0F, 1.0F);
@@ -139,7 +156,10 @@ public class CreakingMob extends Monster {
         return entity instanceof Player player ? player : null;
     }
 
+    /** 26.4 customServerAiStep(ServerLevel): brain.tick + updateActivity.
+     *  1.21.1's hook has no level argument and does not tick the brain. */
     @Override protected void customServerAiStep() {
+        this.getBrain().tick((ServerLevel) this.level(), this);
         CreakingAi.updateActivity(this);
     }
 
@@ -168,7 +188,7 @@ public class CreakingMob extends Monster {
             Optional<BlockPos> home = getHomePos();
             if (home.isPresent()) {
                 boolean protectedByHeart = this.level().getBlockEntity(home.get())
-                        instanceof CreakingHeart.CreakingHeartBlockEntity heart && heart.isGuardian(this);
+                        instanceof CreakingHeartEntity heart && heart.isGuardian(this);
                 if (!protectedByHeart) this.setHealth(0.0F);
             }
         }
@@ -178,7 +198,7 @@ public class CreakingMob extends Monster {
     @Override public void handleEntityEvent(byte id) {
         if (id == 66) {
             this.invulnerabilityAnimationTicks = 8;
-            this.playSound(Sounds.get("entity.creaking.sway"), 1.0F, 1.0F);
+            this.playHurtSound(this.damageSources().generic());
         } else if (id == 4) {
             this.attackAnimationTicks = 15;
             this.playSound(Sounds.get("entity.creaking.attack"), 1.0F, 1.0F);

@@ -49,8 +49,7 @@ public final class PaleGardenIds {
             "entity.creaking.activate", "entity.creaking.deactivate", "entity.creaking.attack",
             "entity.creaking.ambient", "entity.creaking.sway", "entity.creaking.death",
             "entity.creaking.freeze", "entity.creaking.unfreeze", "entity.creaking.step",
-            "entity.creaking.twitch", "entity.creaking.spawn",
-            "entity.creaking.twitch"));
+            "entity.creaking.twitch", "entity.creaking.spawn"));
     }
 
     public static Set<String> particleIds() {

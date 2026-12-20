@@ -5,6 +5,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import vanillabackfill.BackfillBootstrap;
 import vanillabackfill.content.PaleGarden;
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 /**
  * NeoForge adapter. Registration happens on RegisterEvent (one event per
@@ -17,6 +18,12 @@ public final class BackfillNeoForge {
     public BackfillNeoForge(IEventBus modBus) {
         BackfillBootstrap.init();
         modBus.addListener(RegisterEvent.class, this::onRegister);
+        modBus.addListener(EntityAttributeCreationEvent.class, this::onAttributes);
+    }
+
+    private void onAttributes(EntityAttributeCreationEvent event) {
+        event.put(vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
+                vanillabackfill.content.palegarden.CreakingMob.createAttributes().build());
     }
 
     private void onRegister(RegisterEvent event) {

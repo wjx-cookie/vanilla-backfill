@@ -1,0 +1,326 @@
+"""26.4 -> 1.21.1 data-format lowering for the pale garden content group.
+
+Verified against the pinned snapshot ec42eb7... and the mc/1.21.1 branch.
+Each shape 1.21.1 cannot express is returned via gaps() so the injector
+reports it instead of silently dropping it. No original files live here.
+"""
+import json
+
+GAPS = []
+
+
+def gap(text):
+    if text not in GAPS:
+        GAPS.append(text)
+
+
+def dumps(obj):
+    return json.dumps(obj, indent=2, ensure_ascii=False)
+
+
+def color_to_int(value):
+    if isinstance(value, int):
+        return value
+    if isinstance(value, str) and value.startswith("#"):
+        return int(value[1:], 16)
+    return value
+
+
+def state_1211(obj, where):
+    """26.4 {'id': 'minecraft:x', 'properties': {...}} or bare 'minecraft:x'
+    -> 1.21.1 block state {'Name': ..., 'Properties': ...}."""
+    if isinstance(obj, str):
+        if obj.startswith("#"):
+            return None
+        return {"Name": obj}
+    if isinstance(obj, dict) and "id" in obj:
+        out = {"Name": obj["id"]}
+        if obj.get("properties"):
+            out["Properties"] = dict(obj["properties"])
+        return out
+    if isinstance(obj, dict) and "Name" in obj:
+        return obj
+    gap("block state shape in " + where + ": " + repr(obj)[:100])
+    return None
+
+
+def provider_1211(obj, where):
+    """26.4 BlockStateProvider (flat) -> 1.21.1 typed provider config."""
+    if isinstance(obj, str) and obj.startswith("minecraft:"):
+        gap("provider name " + obj + " in " + where + ": dirt provider + force_dirt=false")
+        # 26.4 soil_beneath_tree picks the soil from below; 1.21.1's
+        # force_dirt=false with a dirt provider is the native equivalent.
+        return {"type": "minecraft:simple_state_provider",
+                "state": {"Name": "minecraft:dirt"}}
+    if isinstance(obj, dict) and obj.get("type") == "minecraft:weighted":
+        entries = []
+        for e in obj.get("entries", []):
+            data = e.get("data")
+            s = state_1211(data, where)
+            if s is not None:
+                entries.append({"weight": e.get("weight", 1), "data": s})
+        return {"type": "minecraft:weighted_state_provider", "entries": entries}
+    s = state_1211(obj, where)
+    return {"type": "minecraft:simple_state_provider", "state": s or {"Name": "minecraft:air"}}
+
+
+DECORATOR_TYPES_1211 = {
+    "minecraft:trunk_vine", "minecraft:leave_vine", "minecraft:cocoa",
+    "minecraft:beehive", "minecraft:alter_ground", "minecraft:attached_to_leaves",
+}
+
+
+def convert_feature(raw):
+    """26.4 worldgen/feature/<name>.json -> 1.21.1 worldgen/configured_feature/<name>.json"""
+    d = json.loads(raw)
+    t = d.get("type")
+    cfg = {k: v for k, v in d.items() if k != "type"}
+    if "schedule_tick" in cfg:
+        cfg.pop("schedule_tick")
+        gap("feature schedule_tick has no 1.21.1 counterpart")
+    if t == "minecraft:tree":
+        for key in ("trunk_provider", "foliage_provider", "below_trunk_provider", "dirt_provider"):
+            if key in cfg:
+                cfg[key] = provider_1211(cfg[key], t + "." + key)
+        if "below_trunk_provider" in cfg:
+            cfg["dirt_provider"] = cfg.pop("below_trunk_provider")
+        cfg.setdefault("force_dirt", False)
+        decs = []
+        for dec in cfg.get("decorators", []):
+            if isinstance(dec, dict) and dec.get("type") not in DECORATOR_TYPES_1211:
+                gap("tree decorator " + str(dec.get("type")) + " absent in 1.21.1")
+                continue
+            if isinstance(dec, dict) and dec.get("type") in ("minecraft:pale_moss", "minecraft:creaking_heart"):
+                gap("tree decorator " + dec["type"] + " absent in 1.21.1 (dropped)")
+                continue
+            decs.append(dec)
+        cfg["decorators"] = decs
+    elif t == "minecraft:simple_block":
+        cfg["to_place"] = provider_1211(cfg.get("to_place"), t + ".to_place")
+    elif t == "minecraft:vegetation_patch":
+        if "ground_state" in cfg:
+            cfg["ground_state"] = provider_1211(cfg["ground_state"], t + ".ground_state")
+        if "vegetation_feature" in cfg and isinstance(cfg["vegetation_feature"], dict):
+            vf = cfg["vegetation_feature"]
+            if "feature" in vf and "placement" in vf:
+                cfg["vegetation_feature"] = vf  # inline placed feature, same shape
+    elif t == "minecraft:random_selector":
+        pass
+    else:
+        gap("feature type " + str(t) + " not mapped")
+    return dumps({"type": t, "config": cfg})
+
+
+def fix_predicate(p):
+    if not isinstance(p, dict):
+        return p
+    out = copy_dict(p)
+    if out.get("type") == "minecraft:would_survive" and isinstance(out.get("state"), str):
+        out["state"] = state_1211(out["state"], "would_survive")
+    if out.get("type") == "minecraft:matching_block_tag":
+        tag = out.get("tag")
+        if isinstance(tag, str) and tag.startswith("minecraft:"):
+            out["tag"] = "#" + tag
+    if out.get("type") in ("minecraft:any_of", "minecraft:all_of"):
+        out["terms"] = [fix_predicate(x) for x in out.get("terms", [])]
+    if "predicate" in out and isinstance(out["predicate"], dict):
+        out["predicate"] = fix_predicate(out["predicate"])
+    return out
+
+
+def copy_dict(d):
+    return json.loads(json.dumps(d))
+
+
+def convert_placed_feature(raw):
+    d = json.loads(raw)
+    out = {"feature": d.get("feature")}
+    out["placement"] = [fix_predicate(p) for p in d.get("placement", [])]
+    return dumps(out)
+
+
+def convert_recipe(raw):
+    """26.4 recipe result {'id': ...} -> 1.21.1 {'item': ...}; ingredient strings too."""
+    d = json.loads(raw)
+    out = copy_dict(d)
+
+    def ingredient(v):
+        if isinstance(v, str):
+            if v.startswith("#minecraft:"):
+                return {"tag": v[len("#minecraft:"):]}
+            if v.startswith("minecraft:"):
+                return {"item": v}
+            return v
+        if isinstance(v, list):
+            return [ingredient(x) for x in v]
+        return v
+
+    if "result" in out and isinstance(out["result"], dict) and "id" in out["result"]:
+        r = out["result"]
+        out["result"] = {"item": r["id"]}
+        if "count" in r:
+            out["result"]["count"] = r["count"]
+    if "ingredient" in out:
+        out["ingredient"] = ingredient(out["ingredient"])
+    if "ingredients" in out:
+        out["ingredients"] = ingredient(out["ingredients"])
+    if "key" in out:
+        out["key"] = {k: ingredient(v) for k, v in out["key"].items()}
+    return dumps(out)
+
+
+def convert_trim_material(raw):
+    d = json.loads(raw)
+    palette = d.get("palette_id", "minecraft:trim/resin")
+    asset = palette.split("/")[-1]
+    out = {"asset_name": asset, "description": d.get("description"),
+           "ingredient": "minecraft:resin_brick", "item_model_index": 0.9}
+    gap("trim_material item_model_index/ingredient are 1.21.1-only fields")
+    return dumps(out)
+
+
+def convert_biome(raw):
+    """26.4 biome (attributes layer) -> 1.21.1 native biome JSON."""
+    d = json.loads(raw)
+    out = copy_dict({k: v for k, v in d.items() if k != "attributes"})
+    attrs = d.get("attributes", {})
+    effects = out.get("effects", {})
+    for key, field in (("minecraft:visual/fog_color", "fog_color"),
+                       ("minecraft:visual/sky_color", "sky_color"),
+                       ("minecraft:visual/water_fog_color", "water_fog_color")):
+        if key in attrs:
+            effects[field] = color_to_int(attrs[key])
+    for field in ("fog_color", "sky_color", "water_color", "water_fog_color",
+                  "foliage_color", "grass_color", "dry_foliage_color"):
+        if field == "dry_foliage_color" and field in effects:
+            effects.pop(field)
+            gap("effects.dry_foliage_color is 26.4-only")
+        elif field in effects:
+            effects[field] = color_to_int(effects[field])
+    out["effects"] = effects
+    if isinstance(out.get("carvers"), list):
+        out["carvers"] = {"air": out["carvers"]}
+    spawn = attrs.get("minecraft:gameplay/natural_mob_spawns", {}).get("argument", {})
+    if spawn:
+        spawners = {}
+        for category, entries in spawn.get("spawns_by_category", {}).items():
+            converted = []
+            for e in entries:
+                item = {"type": e.get("type"), "weight": e.get("weight", 1)}
+                count = e.get("count", 1)
+                if isinstance(count, dict):
+                    item["minCount"] = count.get("min_inclusive", 1)
+                    item["maxCount"] = count.get("max_inclusive", 1)
+                else:
+                    item["minCount"] = count
+                    item["maxCount"] = count
+                converted.append(item)
+            spawners[category] = converted
+        out["spawners"] = spawners
+        out["spawn_costs"] = spawn.get("spawn_costs", {})
+    music = attrs.get("minecraft:audio/background_music")
+    if isinstance(music, dict) and music:
+        gap("background music attribute has no 1.21.1 biome effects field")
+    if attrs.get("minecraft:audio/music_volume") == 0.0:
+        gap("music_volume 0.0: no music written to effects")
+    out.setdefault("temperature", 0.7)
+    out.setdefault("downfall", 0.8)
+    out.setdefault("has_precipitation", True)
+    return dumps(out)
+
+
+def fix_location(loc, where):
+    """26.4 predicate (type/blocks/state or any_of...) -> 1.21.1 LocationPredicate."""
+    if isinstance(loc, str):
+        return {"block": {"blocks": loc}}
+    if not isinstance(loc, dict):
+        return {}
+    t = loc.get("type")
+    if t == "minecraft:match_block":
+        bp = {"blocks": loc.get("blocks")}
+        if loc.get("state"):
+            bp["state"] = loc["state"]
+        return {"block": bp}
+    if t == "minecraft:location_check":
+        pred = fix_location(loc.get("predicate", {}).get("block", loc.get("predicate", {})), where)
+        out = copy_dict(pred)
+        for axis in ("offsetX", "offsetY", "offsetZ"):
+            if axis in loc:
+                gap(where + ": offset " + axis + " has no 1.21.1 LocationPredicate field")
+        return out
+    if t in ("minecraft:any_of", "minecraft:all_of"):
+        gap(where + ": " + t + " composition/offsets have no 1.21.1 field; "
+            "carried as a placed #minecraft:pale_oak_logs check")
+        if where == "place_pale_oak_log":
+            return {"block": {"blocks": "#minecraft:pale_oak_logs"}}
+        for term in loc.get("terms", []):
+            first = fix_location(term, where)
+            if first.get("block"):
+                return first
+        return {}
+    return {}
+
+
+def convert_advancement(raw):
+    d = json.loads(raw)
+    out = copy_dict(d)
+    icon = out.get("display", {}).get("icon")
+    if isinstance(icon, dict) and "id" in icon:
+        out["display"]["icon"] = {"item": icon["id"]}
+    for name, criterion in out.get("criteria", {}).items():
+        conds = criterion.get("conditions")
+        if not isinstance(conds, dict):
+            continue
+        if "location" in conds:
+            conds["location"] = fix_location(conds["location"], name)
+    return dumps(out)
+
+
+def lang_entries(lang, ids, extra_keys):
+    """Additive language keys under assets/backfill/lang/."""
+    keys = set(extra_keys)
+    for i in ids:
+        keys.add("block.minecraft." + i)
+        keys.add("item.minecraft." + i)
+    for k in lang:
+        if any(x in k for x in ("pale_oak", "eyeblossom", "creaking", "resin", "pale_moss", "pale_garden")):
+            keys.add(k)
+    return {k: lang[k] for k in sorted(keys) if k in lang}
+
+
+FEATURE_NAMES = ["flower_pale_garden", "pale_forest_flower", "pale_garden_vegetation",
+                 "pale_moss_patch", "pale_moss_patch_bonemeal", "pale_moss_vegetation",
+                 "pale_oak", "pale_oak_bonemeal", "pale_oak_creaking"]
+PLACED_NAMES = ["flower_pale_garden", "pale_garden_flowers", "pale_garden_vegetation",
+                "pale_moss_patch", "pale_oak_checked", "pale_oak_creaking_checked"]
+RECIPE_NAMES = ["chiseled_resin_bricks", "chiseled_resin_bricks_from_resin_bricks_stonecutting",
+                "creaking_heart", "pale_moss_carpet", "pale_oak_boat", "pale_oak_button",
+                "pale_oak_chest_boat", "pale_oak_door", "pale_oak_fence", "pale_oak_fence_gate",
+                "pale_oak_hanging_sign", "pale_oak_planks", "pale_oak_pressure_plate", "pale_oak_shelf",
+                "pale_oak_sign", "pale_oak_slab", "pale_oak_stairs", "pale_oak_trapdoor", "pale_oak_wood",
+                "resin_block", "resin_brick", "resin_brick_slab",
+                "resin_brick_slab_from_resin_bricks_stonecutting", "resin_brick_stairs",
+                "resin_brick_stairs_from_resin_bricks_stonecutting", "resin_brick_wall",
+                "resin_brick_wall_from_resin_bricks_stonecutting", "resin_bricks", "resin_clump",
+                "stripped_pale_oak_wood"]
+
+
+def channels(exists, read):
+    """Return {data/minecraft/<rel>: converted json} for the group's data
+    channels. exists/read take a path relative to src/data/minecraft/."""
+    out = {}
+    def put(rel, converter, src=None):
+        s = src or rel
+        if exists(s):
+            out[rel] = converter(read(s))
+    put("trim_material/resin.json", convert_trim_material)
+    put("advancement/adventure/heart_transplanter.json", convert_advancement)
+    put("worldgen/biome/pale_garden.json", convert_biome)
+    for n in FEATURE_NAMES:
+        put("worldgen/configured_feature/" + n + ".json", convert_feature,
+            "worldgen/feature/" + n + ".json")
+    for n in PLACED_NAMES:
+        put("worldgen/placed_feature/" + n + ".json", convert_placed_feature)
+    for n in RECIPE_NAMES:
+        put("recipe/" + n + ".json", convert_recipe)
+    return out

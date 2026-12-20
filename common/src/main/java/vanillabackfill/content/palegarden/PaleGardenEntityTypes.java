@@ -9,7 +9,7 @@ import net.minecraft.world.entity.MobCategory;
 public final class PaleGardenEntityTypes {
     public static final EntityType<CreakingMob> CREAKING = EntityType.Builder
             .of(CreakingMob::new, MobCategory.MONSTER)
-            .sized(0.9F, 2.7F)
+            .sized(0.9F, 2.7F).eyeHeight(2.3F).clientTrackingRange(8)
             .build("creaking");
     private static boolean registered;
     private PaleGardenEntityTypes() {}

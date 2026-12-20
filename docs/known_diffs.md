@@ -59,10 +59,13 @@
   `ParticleTypes.BLOCK` 承载方块状态与数量/散布。
 - **盆栽随机刻**：26.4 盆栽眼之花带随机刻；1.21.1 `FlowerPotBlock` 不把
   `randomTick` 转给内容物，昼夜切换对盆栽内花不生效。
-- **树生长器**：26.4 苍白橡树苗用 `TreeGrowers.PALE_OAK`（引用
+- **树生长器（树苗骨粉）**：26.4 苍白橡树苗用 `TreeGrowers.PALE_OAK`（引用
   `TreePlacements.PALE_OAK_CHECKED` / `PALE_OAK_CREAKING_CHECKED`）；1.21.1
-  无该地物，暂借 `TreeFeatures.OAK` 并注册 `pale_oak` 生长器名，
-  树形与嘎吱之心挂树生成不等价。待 pale_garden 卡的世界生成数据落地补齐。
+  无该地物，`pale_oak` 生长器名暂借 `TreeFeatures.OAK`，树苗催生的树形不等价。
+  **自然生成的树形已精确还原**：注入的 `worldgen/configured_feature/pale_oak.json`
+  与 `pale_oak_creaking.json` 按 26.4 原样降维（dark_oak trunk/foliage placer、
+  three_layers_feature_size、pale_oak_log/leaves provider），仅两个 26.4 独占
+  decorator 缺失（见下）。
 
 ## 资产与 API 缺口（不静默）
 - **音效通道**：pinned 快照 `ec42eb7…` 内含 `src/assets/minecraft/` 的 json
@@ -70,12 +73,97 @@
   `sounds/*.ogg` 列为必需通道，缺失时显式报 `ASSET GAP`，当前仍缺音频来源。
 - **trail 粒子客户端**：`minecraft:trail` 已按 26.4 形状注册并可由服务端发包，
   1.21.1 客户端无对应 `ParticleProvider`，粒子暂不可见。
-- **方块声音集**：26.4 `SoundEvents.RESIN.placeSound()` 等来自
-  `BlockSoundSets` 动态 id；1.21.1 无 `BlockSoundSets`，`扩散树脂` 的放置音
-  与 `GameEvent.BLOCK_PLACE` 在 creaking_heart 卡落地时按原生等价物承载并留痕。
+- **方块声音集**：26.4 `SoundEvents.RESIN.placeSound()` 来自 `BlockSoundSets`
+  动态 id；1.21.1 无 `BlockSoundSets`。`扩散树脂` 的放置音在
+  `CreakingHeartEntity.creakingHurt()` 里用 `SoundEvents.STONE_PLACE` 承载，
+  `GameEvent.BLOCK_PLACE` 与 `GameEvent.Context.of(方块状态)` 按 26.4 原样发出。
 - **环境属性**：26.4 `EnvironmentAttributes.EYEBLOSSOM_OPEN` /
   `CREAKING_ACTIVE`；1.21.1 无属性层，实现用世界昼夜时刻判定，逐层查询语义
   不等价。
-- **刷怪工具**：26.4 `SpawnUtil.trySpawn(..., 5/16/8, 在碰撞体顶部且不含树叶)`
-  与 `EntitySpawnReason`；1.21.1 用 `EntityType.spawn` 承载，生成策略差异在
-  creaking_heart 卡落地时留痕。
+- **刷怪工具**：26.4 `SpawnUtil.trySpawnMob(..., SPAWNER, 5/16/8,
+  ON_TOP_OF_COLLIDER_NO_LEAVES, true)` 与 `EntitySpawnReason`；1.21.1 无
+  `SpawnUtil`/`EntitySpawnReason`，`CreakingHeartEntity.spawnProtector()` 用
+  `MobSpawnType.SPAWNER` + `EntityType.create(...)` 逐条复刻：
+  `Mth.randomBetweenInclusive(-16,16)` 的 5 次尝试、世界边界、`noCollision`、
+  `checkSpawnRules`/`checkSpawnObstruction`、y 从 8 向下扫描到 -8、
+  `ON_TOP_OF_COLLIDER_NO_LEAVES` 的 `Block.isFaceFull` + 非 `BlockTags.LEAVES`
+  判定，`ENTITY_PLACE` 游戏事件与实体事件 60 也按 26.4 原样。仅
+  `playAmbientSound()` 与 `EntitySpawnReason` 语义由原生 API 承载。
+
+## 卡 5 及后续卡片：源码核实结果
+- **CreakingHeartBlock**：逐行核对 26.4 的 196 行。`updateShape` 的
+  `scheduleTick(1)`、`tick` 的 `updateState`、`hasRequiredLogs` 的轴向双邻检查
+  （26.4 `getValueOrElse(AXIS, axis)` → 1.21.1 `hasProperty/getValue`）、
+  `isSurroundedByLogs`、1/16 的 idle 音、`getStateForPlacement`、rotate、
+  20–24 经验（26.4 `preventsBlockDrops` 即 `abilities.instabuild`，等价于
+  1.21.1 `isCreative()`）、比较器输出与状态属性名 `creaking_heart_state`
+  全部一致。1.21.1 无 `affectNeighborsAfterRemoval`，用 `onRemove` +
+  `updateNeighbourForOutputSignal`（正是 26.4 `Containers` 助手的实现）承载；
+  无 `ServerExplosion`/`shouldAffectBlocklikeEntities`，用
+  `Explosion.interactsWithBlocks()` + `DamageSources.explosion(爆炸)` 承载。
+- **CreakingHeartBlockEntity**：逐行核对 26.4 的 361 行。`serverTick` 顺序、
+  20+`nextInt(5)` 周期、100 刻 emitter（每 10 刻的插值音位置/音量、
+  >50 刻双向粒子）、AWAKE 时 2–3 团树脂扩散、depth 2 / 64 节点 BFS、
+  末端 trail 粒子 `nextInt(40)+10`、30 刻宽限期、34 格超出、
+  `15 - floor(clamp(d,0,32)/32*15)` 比较器值、`creaking` UUID 存取，
+  均按 26.4 落地。1.21.1 `BlockPos.breadthFirstTraversal` 用 Predicate 且无
+  `TraversalNodeStatus.STOP`，以标志位跳过剩余节点；`sendParticles` 无 force
+  参数，显式构造 `overrideLimiter=true` 的粒子包发给全体玩家。
+- **CreakingAi**：26.4 的 84 行逐行核对。CORE 优先级 0（Swim 0.8 受
+  `canMove` 门控、LookAtTargetSink 45/90、MoveToTargetSink）、IDLE/FIGHT
+  优先级 10、`RunOne` 权重 2/2/1、`updateActivity` 切换分支都还原。
+  1.21.1 无 `ActivityData`、`Brain.provider(sensors, activities)`、
+  `MeleeAttack.create(谓词, 40)`、`NEAREST_VISIBLE_ATTACKABLE_PLAYERS`，
+  分别用 `Brain.addActivity*`、透明 `GatedMelee` 包装器与单玩家记忆承载。
+- **实体与物品**：`creaking` 实体类型补齐 `0.9×2.7 / eyeHeight 2.3 /
+  tracking 8`；两端注册默认属性（Fabric 属性注册表 / NeoForge
+  `EntityAttributeCreationEvent`）；`pale_oak_boat` 与
+  `pale_oak_chest_boat` 用原生 `Boat`/`ChestBoat` 子类 + 逐行复刻的
+  `BoatItem.use` 承载（26.4 的 `Boat.Type.PALE_OAK` 与 spawns 组件无 1.21.1
+  对应，船的 variant 保持 OAK，掉落物指向我们的物品）；`creaking_spawn_egg`
+  用 16545810 / 6250335 两色；`resin_brick` 为普通物品，纹饰材料由注入的
+  `trim_material/resin.json` 数据驱动注册表承载。
+
+## 群系自然生成：精确等价
+核实 26.4 `OverworldBiomeBuilder.java`（1158 行）与 1.21.1（1069 行）的
+气候格表：`PLATEAU_BIOMES[2][4]` 是两版**唯一**与本组相关的差异——26.4 为
+`Biomes.PALE_GARDEN`，1.21.1 为 `Biomes.DARK_FOREST`；其余格与
+`addBiomes()` 逻辑一致。`OverworldBiomeBuilderMixin` 在构造尾部只改这一格为
+`minecraft:pale_garden`，参数点位置与 26.4 完全相同；群系内容由注入的
+`worldgen/biome/pale_garden.json` 提供。Mixin 配置已由
+`fabric.mod.json` 与 `neoforge.mods.toml` 的 `[[mixins]]` 声明。
+
+## 注入通道与统计（本地端到端实测）
+`REF_TOKEN` 下的注入器实测：assets 191、items→models/item 23、lang 68、
+loot 34、tags 6、降维数据 48 通道、显式近似 8 条。转换模块
+`.github/scripts/pale_garden_convert.py` 覆盖：
+- 26.4 `worldgen/feature/` → 1.21.1 `worldgen/configured_feature/`（provider
+  扁平 `{id,properties}` → `{Name,Properties}` + 类型化 provider；
+  `tree`、`simple_block`、`vegetation_patch`、`random_selector`）
+- `worldgen/placed_feature` 的 `would_survive` 状态形状与
+  `matching_block_tag` 的 `#` 前缀
+- `recipe` 的 `{id:…}` 结果 → `{item:…}`，字符串原料/标签 → 原生形状
+- `advancement/adventure/heart_transplanter`、`trim_material/resin`、
+  `worldgen/biome/pale_garden`（attributes → effects/spawners/spawn_costs，
+  `#RRGGBB` → int，`carvers` 数组 → `{air:[…]}`）
+- 26.4 `lang/en_us.json` 的 68 个相关键增量写入
+  `assets/backfill/lang/en_us.json`（不覆盖原版语言表）
+
+**8 条显式数据近似**（注入器打印为 `DATA GAPS`，不静默）：
+trim_material 的 `item_model_index`/ingredient 为 1.21.1 必填字段；
+`place_pale_oak_log` 进度的 any_of/all_of 与 offset 无 1.21.1 对应，
+用 `#minecraft:pale_oak_logs` 位置检查承载；`dry_foliage_color` 为 26.4 独占；
+`music_volume 0.0` 无对应字段；`schedule_tick` 无对应；
+`soil_beneath_tree` provider 用 `dirt` + `force_dirt=false`；
+`pale_moss` 与 `creaking_heart` 两个树 decorator 无 1.21.1 类型，
+自然生成的树上因此不挂苍白苔藓与嘎吱之心（嘎吱之心改由配方/放置获得）。
+
+## 仍未闭合的缺口
+- **音效通道**：pinned 快照 0 个 `.ogg`、无 `sounds.json`，注入器仍以
+  `ASSET GAP` + `UNSUPPORTED` 显式失败收尾；这是当前唯一的注入器失败项。
+- **trail 粒子客户端**：服务端发包形状已还原，1.21.1 无对应
+  `ParticleProvider`，粒子暂不可见。
+- **树装饰器**：`pale_moss` / `creaking_heart` 需要 1.21.1 侧新增
+  `TreeDecoratorType` 才能完全等价。
+- **注视判定、PathType、遮挡谓词、蜜蜂判定、盆栽随机刻**：见上文
+  「显式近似」，均为 1.21.1 API 表达力所限，未做静默降级。

@@ -13,7 +13,10 @@ Injection boundary:
 
 Snapshot identity is pinned twice, never to a moving branch:
 
-  * REF_COMMIT: an exact commit of the reference repository.
+  * REF_COMMIT: an exact tree sha of the reference repository (the pinned
+    snapshot). /git/trees/<sha>?recursive=1 must return that same sha.
+    Do NOT resolve it through /commits/: GitHub resolves an arbitrary sha
+    there to the branch head, which is a moving commit, not our snapshot.
   * JAR_SHA1: the sha1 of the 26.4 client jar that produced the decompiled
     sources, identical to BackfillSpec.SOURCE_JAR_SHA1. The reference
     status file is checked against it when present.
@@ -28,6 +31,7 @@ import time
 import urllib.error
 import urllib.request
 from pathlib import Path
+import pale_garden_convert
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "common/src/main/resources"
@@ -63,14 +67,13 @@ def api(path):
     return json.load(urlopen(req))
 
 
-print("Snapshot pin: commit=%s jar_sha1=%s" % (REF_COMMIT, JAR_SHA1))
-commit = api("/commits/" + REF_COMMIT)
+print("Snapshot pin: tree=%s jar_sha1=%s" % (REF_COMMIT, JAR_SHA1))
 print("Fetching reference tree ...")
 tree = api("/git/trees/" + REF_COMMIT + "?recursive=1")
 if tree.get("truncated"):
     sys.exit("reference tree is truncated; refusing to inject a partial asset layer")
-if tree.get("sha") != commit["commit"]["tree"]["sha"]:
-    sys.exit("pinned commit and tree disagree; refusing to inject")
+if tree.get("sha") != REF_COMMIT:
+    sys.exit("pinned tree and fetched tree disagree; refusing to inject")
 ENTRIES = {e["path"]: e["sha"] for e in tree["tree"]}
 ASSETS = "src/assets/minecraft/"
 DATA = "src/data/minecraft/"
@@ -131,12 +134,26 @@ def landed_ids(rel):
         return []
     return sorted(set(re.findall(r'register\("([a-z0-9_]+)"', f.read_text(encoding="utf-8"))))
 
-IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java")
+def pale_garden_ids(rel):
+    """Block ids declared by PaleGardenIds.blockIds(), the group's id list."""
+    f = ROOT / rel
+    if not f.exists():
+        return []
+    text = f.read_text(encoding="utf-8")
+    start = text.find("public static Set<String> blockIds()")
+    end = text.find("public static Set<String> itemIds()", start)
+    if start < 0 or end < 0:
+        return []
+    return sorted(set(re.findall(r'"([a-z0-9_]+)"', text[start:end])))
+
+IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/BackfillBlocks.java"))
+             | set(pale_garden_ids("common/src/main/java/vanillabackfill/content/palegarden/PaleGardenIds.java")))
 PARTICLE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/BackfillParticleTypes.java")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS)
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
-         "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0}
+         "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
+         "converted_data": 0, "data_gaps": 0}
 
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
 # silently dropped and never treated as an injector failure. Remove an entry
@@ -245,11 +262,16 @@ for rel, content in converted.items():
 # keys; writing assets/minecraft/lang/en_us.json would replace the vanilla
 # language table and erase every other translation.
 lang = json.loads(read_asset("lang/en_us.json"))
-keys = {"block.minecraft." + i for i in IDS}
-incremental = {k: lang[k] for k in sorted(keys) if k in lang}
-missing_lang = sorted(keys - set(incremental))
+extra_lang_keys = [
+    "advancements.adventure.heart_transplanter.title",
+    "advancements.adventure.heart_transplanter.description",
+    "trim_material.minecraft.resin",
+]
+incremental = pale_garden_convert.lang_entries(lang, IDS, extra_lang_keys)
+missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
-    unsupported.append("lang keys missing in 26.4: " + ", ".join(missing_lang))
+    print("LANG GAP (26.4 has no such key; additive lang is still complete for the rest): "
+          + ", ".join(missing_lang), file=sys.stderr)
 write("assets/backfill/lang/en_us.json", json.dumps(incremental, indent=2, ensure_ascii=False))
 stats["lang"] = len(incremental)
 
@@ -320,13 +342,28 @@ def convert_loot(raw):
             np["conditions"] = cs
         entries = []
         for e in p.get("entries", []):
-            ne = {k: v for k, v in e.items() if k not in ("modifier", "conditions")}
+            ne = {k: v for k, v in e.items()
+                  if k not in ("modifier", "functions", "condition", "conditions")}
+            entry_conditions = []
+            if "condition" in e:
+                cv = cond_26_to_121(json.loads(json.dumps(e["condition"])))
+                if cv is None:
+                    return None
+                entry_conditions.append(cv)
             for c in e.get("conditions", []):
                 cv = cond_26_to_121(json.loads(json.dumps(c)))
                 if cv is None:
                     return None
-                ne.setdefault("conditions", []).append(cv)
-            for f in e.get("modifier", []) + e.get("functions", []):
+                entry_conditions.append(cv)
+            if entry_conditions:
+                ne["conditions"] = entry_conditions
+            mods = e.get("modifier", [])
+            funcs = e.get("functions", [])
+            if isinstance(mods, dict):
+                mods = [mods]
+            if isinstance(funcs, dict):
+                funcs = [funcs]
+            for f in mods + funcs:
                 nf = func_26_to_121(json.loads(json.dumps(f)))
                 if nf is None:
                     return None
@@ -409,6 +446,21 @@ ITEM_TAG = "tags/item/gaze_disguise_equipment.json"
 if data_exists(ITEM_TAG):
     write("data/minecraft/" + ITEM_TAG, read_data(ITEM_TAG))
     stats["tags"] += 1
+
+
+# ---- 5. 26.4 data channels lowered to the 1.21.1 format --------------------
+# recipes, advancement, trim material, biome, configured/placed features.
+# The converter reports every shape 1.21.1 cannot express; those are printed
+# as explicit gaps and recorded in docs/known_diffs.md, never silently dropped.
+converted_data = pale_garden_convert.channels(data_exists, read_data)
+for rel, cv in converted_data.items():
+    write("data/minecraft/" + rel, cv)
+    stats["converted_data"] += 1
+if pale_garden_convert.GAPS:
+    stats["data_gaps"] = len(pale_garden_convert.GAPS)
+    print("DATA GAPS (explicit approximations, documented in docs/known_diffs.md):", file=sys.stderr)
+    for g in pale_garden_convert.GAPS:
+        print("  - " + g, file=sys.stderr)
 
 
 print("Injection stats:", stats)

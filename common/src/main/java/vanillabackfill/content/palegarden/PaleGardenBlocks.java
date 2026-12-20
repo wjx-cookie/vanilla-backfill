@@ -20,8 +20,7 @@ public final class PaleGardenBlocks {
         PaleMossBlocks.create(BLOCKS);      // card 2
         ResinBlocks.create(BLOCKS);         // card 3
         Eyeblossom.create(BLOCKS);          // card 4
-        // card 5 (creaking_heart) lands next, in card order; its state
-        // properties are already defined in CreakingHeart.java.
+        CreakingHeart.create(BLOCKS);        // card 5 (depends on pale_oak_logs tag)
         for (Map.Entry<String, Block> e : BLOCKS.entrySet()) {
             Registry.register(BuiltInRegistries.BLOCK,
                     vanillabackfill.content.PaleGarden.vanilla(e.getKey()), e.getValue());

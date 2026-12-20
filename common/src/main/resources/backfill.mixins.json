@@ -4,7 +4,7 @@
   "package": "vanillabackfill.mixin",
   "compatibilityLevel": "JAVA_21",
   "refmap": "backfill.refmap.json",
-  "mixins": [],
+  "mixins": ["OverworldBiomeBuilderMixin"],
   "server": [],
   "client": [],
   "injectors": {
