@@ -2122,3 +2122,17 @@ codec 样板同已有的 `CactusFlower`。
 **未闭合**：26.4 的红灌木战利品表/配方/标签与斑驳森林地物未注入（依赖
 未落地的 `dappled_forest`），卡里「配方/战利品」「世界生成时放置」两项
 期望快照因此未闭合；游戏内快照差分、专用服务器对拍照旧未跑。
+
+## 中间层：第一块（pack.mcmeta 协商规则，尚未安装到加载链）
+按「所有包加载之前插一脚、强制转到中间层」的口径，先落唯一硬关口的
+确定性规则：`.github/scripts/pack_midlayer.py` 把 26.4 的
+`min_format/max_format: [major, minor]` 翻成 1.21.1 `pack_format` 整数，
+并把区间转写为 `supported_formats`；已是 1.21.1 形状的包原样放行，
+畸形值抛错而不是猜。`verify_backfill.py` 第 6 轴用 fixture 验收
+（104.0→104、legacy 不变、畸形拒绝）。
+
+**明确未做，不冒充完成**：`PackRepository.reload()` 之前的 mixin、自定义
+`PackResources`（`getResource`/`listResources`/`getNamespaces` 的按需翻译）、
+`post_effect/*.json` → `shaders/post/*.json` 翻译层、与玩家包/Iris 的栈
+顺序实测，全部未做；minor 版本号在 1.21.1 单整数通道不可表示，属已知
+降维。Via 映射数据生成与一起装实测同样未跑。

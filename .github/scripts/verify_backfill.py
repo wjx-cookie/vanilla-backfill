@@ -328,6 +328,34 @@ else:
                 errors.append("injected assets differ from 26.4 originals: "
                               + ", ".join(mismatches[:20]))
 
+# ---- 6. middle-layer pack-meta translation ---------------------------------
+# The load-time middle layer is not installed yet; this axis accepts the one
+# deterministic rule that its mixin will call, so a wrong pack_format cannot
+# silently drop a 26.4-shaped pack before it reaches the pack stack.
+import importlib.util
+_mid_spec = importlib.util.spec_from_file_location(
+    "pack_midlayer", ROOT / ".github/scripts/pack_midlayer.py")
+_mid = importlib.util.module_from_spec(_mid_spec)
+_mid_spec.loader.exec_module(_mid)
+try:
+    _raw = '{"pack":{"description":{"text":"x"},"min_format":[104,0],"max_format":[104,0]}}'
+    _out = json.loads(_mid.translate_pack_mcmeta(_raw))["pack"]
+    assert _out["pack_format"] == 104, _out
+    assert "min_format" not in _out and "max_format" not in _out, _out
+    assert _out["supported_formats"] == {"min_inclusive": 104, "max_inclusive": 104}, _out
+    assert _out["description"] == {"text": "x"}, _out
+    _legacy = '{"pack":{"pack_format":34,"description":{"text":"y"}}}'
+    assert _mid.translate_pack_mcmeta(_legacy) == _legacy
+    try:
+        _mid.translate_pack_mcmeta('{"pack":{"min_format":"bad"}}')
+    except _mid.PackMetaError:
+        pass
+    else:
+        errors.append("middle-layer pack-meta rule accepted a malformed format")
+    print("Middle-layer pack-meta rule: fixture OK (104.0 -> 104, legacy untouched, malformed rejected)")
+except Exception as e:
+    errors.append("middle-layer pack-meta rule failed: %s" % e)
+
 if errors:
     print("VERIFY FAILED:", file=sys.stderr)
     for e in errors:
