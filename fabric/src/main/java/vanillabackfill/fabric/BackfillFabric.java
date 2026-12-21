@@ -4,8 +4,16 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import vanillabackfill.BackfillBootstrap;
+import vanillabackfill.CreativeTabPlacements;
 import vanillabackfill.PlatformBridge;
 import vanillabackfill.RegistrationPlan;
 
@@ -14,6 +22,32 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
     @Override
     public void onInitialize() {
         BackfillBootstrap.init();
+        registerCreativeTabs();
+    }
+
+    /** Fabric's ItemGroupEvents is the supported window for adding landed
+     *  items to the 1.21.1 vanilla tabs. The placements replay the pinned
+     *  26.4 CreativeModeTabs sequence, anchor by anchor, in order. */
+    private void registerCreativeTabs() {
+        for (String tab : CreativeTabPlacements.tabKeys()) {
+            ResourceKey<CreativeModeTab> key = ResourceKey.create(Registries.CREATIVE_MODE_TAB,
+                    ResourceLocation.withDefaultNamespace(tab));
+            ItemGroupEvents.modifyEntriesEvent(key).register(entries -> {
+                for (CreativeTabPlacements.Placement p : CreativeTabPlacements.placements()) {
+                    if (!p.tab().equals(tab)) continue;
+                    Item item = item(p.id());
+                    if (p.anchor() == null) {
+                        entries.accept(item);
+                    } else {
+                        entries.addAfter(item(p.anchor()), item);
+                    }
+                }
+            });
+        }
+    }
+
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(id));
     }
 
     @Override

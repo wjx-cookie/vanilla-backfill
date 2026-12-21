@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Differential self-check for the backport, runnable locally and on CI.
 
-Three axes, all offline (input is the same 26.4 client jar the injector uses):
+Four axes, all offline (input is the same 26.4 client jar the injector uses):
 
   1. Landed-id coherence: every group Ids.blockIds() entry is in the
      injector's IDS selector and in RegistrationPlan's guard seed. A landed
@@ -10,7 +10,10 @@ Three axes, all offline (input is the same 26.4 client jar the injector uses):
   2. Sound-gate coherence: soundIds()/audioIds() across all groups equals
      the injector's REQUIRED_SOUND_EVENTS. A registered sound event with no
      exact-audio gate entry (or vice versa) is a hard failure.
-  3. Injected-layer fidelity: for every file the injector copies verbatim
+  3. Creative-tab coverage: every landed item id is either placed in a
+     1.21.1 creative tab by the shared placement table (wired into both
+     loaders) or explicitly listed as an id 26.4 itself has no tab for.
+  4. Injected-layer fidelity: for every file the injector copies verbatim
      (binary textures, blockstates, models, tags, loot, lang), the bytes in
      common/src/main/resources must equal the 26.4 jar's bytes. Files the
      injector explicitly converts (item model definitions, lowered 26.4
@@ -180,7 +183,39 @@ if sounds_json.is_file():
           % (len(full), len(got)))
 
 
-# ---- 3. injected-layer fidelity --------------------------------------------
+# ---- 3. creative-tab coverage ----------------------------------------------
+# Every landed item must be placed in a 1.21.1 creative tab in the exact
+# 26.4 order, or be an explicitly documented "26.4 has no tab for this" id.
+ct = (ROOT / "common/src/main/java/vanillabackfill/CreativeTabPlacements.java").read_text(encoding="utf-8")
+placements = re.findall(r'new Placement\("([a-z_]+)",\s*(null|"[a-z0-9_]+"),\s*"([a-z0-9_]+)"\)', ct)
+placed_ids = {p[2] for p in placements}
+
+
+def ct_method(name):
+    start = ct.find("public static Set<String> " + name + "()")
+    end = ct.find("\n    }", start)
+    return set(re.findall(r'"([a-z0-9_]+)"', ct[start:end])) if start >= 0 else set()
+
+
+landed_items = ct_method("landedItemIds")
+no_tab = set(re.findall(r'"([a-z0-9_]+)"',
+                        re.search(r'NO_CREATIVE_TAB\s*=\s*Set\.of\(([^)]*)\)', ct).group(1)))
+unplaced = landed_items - placed_ids - no_tab
+extra_placed = placed_ids - landed_items
+if unplaced:
+    errors.append("landed items with no creative-tab placement: " + ", ".join(sorted(unplaced)))
+if extra_placed:
+    errors.append("creative tab places unlanded items: " + ", ".join(sorted(extra_placed)))
+# Both loaders must actually wire the shared placement table.
+for loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+               "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+    if "CreativeTabPlacements" not in (ROOT / loader).read_text(encoding="utf-8"):
+        errors.append("creative tab placements not wired into " + loader)
+print("Creative-tab coverage: %d placements, %d landed items, %d explicit no-tab ids, %d unplaced"
+      % (len(placements), len(landed_items), len(no_tab), len(unplaced)))
+
+
+# ---- 4. injected-layer fidelity --------------------------------------------
 jar_arg = os.environ.get("BACKFILL_26_4_JAR", "")
 if not jar_arg and (ROOT / "26.4.jar").is_file():
     jar_arg = "26.4.jar"

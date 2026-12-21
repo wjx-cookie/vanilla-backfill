@@ -24,7 +24,9 @@
     "HoneycombWaxMixin",
     "AxeCopperTransformMixin",
     "ChestBlockEntityAccessor",
-    "ChestHingeSoundMixin"
+    "ChestHingeSoundMixin",
+    "ItemFrameCeilingDropMixin",
+    "MushroomLightRequirementMixin"
   ],
   "server": [],
   "client": [

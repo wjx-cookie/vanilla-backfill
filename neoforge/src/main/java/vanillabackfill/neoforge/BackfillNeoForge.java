@@ -2,8 +2,15 @@ package vanillabackfill.neoforge;
 
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import vanillabackfill.BackfillBootstrap;
+import vanillabackfill.CreativeTabPlacements;
 import vanillabackfill.content.PaleGarden;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
@@ -19,6 +26,28 @@ public final class BackfillNeoForge {
         BackfillBootstrap.init();
         modBus.addListener(RegisterEvent.class, this::onRegister);
         modBus.addListener(EntityAttributeCreationEvent.class, this::onAttributes);
+        modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::onCreativeTab);
+    }
+
+    /** NeoForge's BuildCreativeModeTabContentsEvent is the supported window
+     *  for adding landed items to the 1.21.1 vanilla tabs. Replay the pinned
+     *  26.4 CreativeModeTabs sequence in order, anchor by anchor. */
+    private void onCreativeTab(BuildCreativeModeTabContentsEvent event) {
+        String tab = event.getTabKey().location().getPath();
+        for (CreativeTabPlacements.Placement p : CreativeTabPlacements.placements()) {
+            if (!p.tab().equals(tab)) continue;
+            ItemStack stack = new ItemStack(item(p.id()));
+            CreativeModeTab.TabVisibility visibility = CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS;
+            if (p.anchor() == null) {
+                event.accept(stack, visibility);
+            } else {
+                event.insertAfter(new ItemStack(item(p.anchor())), stack, visibility);
+            }
+        }
+    }
+
+    private static Item item(String id) {
+        return BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(id));
     }
 
     private void onAttributes(EntityAttributeCreationEvent event) {

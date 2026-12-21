@@ -1899,3 +1899,106 @@ group blockIds() 口径 202 个。279 guard ids、51 declared item ids、
 1050 逐字节或结构一致、1196 显式降维、0 mismatches。
 注入器 stats：assets 1340、models_item_converted 175、lang 317、
 loot 211、tags 41、converted_data 656。
+
+# 横切补齐：创造物品栏接入 + 原版 bug 修复批次
+
+## 口径说明
+上轮剩 **42 个完全未动**；本轮**不推新单元**，先补两个一直漏掉的横切
+维度：已落地物品的创造模式物品栏接入，以及 26.4 相对 1.21.1 修掉的
+原版 bug 回移植。单元数仍为 42 个未动，下一轮继续推单元。
+
+## 创造物品栏接入（此前完全未做）
+- `CreativeTabPlacements.java` 由钉住的 26.4 `CreativeModeTabs.java`
+  逐行生成：**275 条插入指令**，覆盖 **259 个已落地物品 id**。
+  每条指令是「把某个落地物品插到某个锚点之后」，按 26.4 tab 序列顺序
+  回放；锚点要么是 1.21.1 原版物品，要么是同一 tab 中前一条指令刚插入
+  的物品，因此能复现 26.4 的相对顺序，而不是一律追加到末尾。
+- 26.4 的批量调用全部展开后再取交集：`registerColoredItems(...)`（16 色）、
+  `Items.HARNESS.forEach`（16 色挽具）、`WeatheringCopperCollection.forEach`
+  （4 氧化级 + 4 涂蜡）、`copperBlockFamilies`（11 族 × 2 组）、
+  `Items.<X>.waxed().forEach`；`Items.DRY_SHORT_GRASS` / `DRY_TALL_GRASS`
+  的 Java 字段名与物品 id 不同，按 `Items.java` 的
+  `BlockItemIds.SHORT_DRY_GRASS` / `TALL_DRY_GRASS` 还原成
+  `short_dry_grass` / `tall_dry_grass`；`op_blocks` 的
+  `TestBlock.setModeOnStack(new ItemStack(Items.TEST_BLOCK), mode)` 视为
+  `test_block` 的位置。
+- 1.21.1 原生承载：Fabric `ItemGroupEvents.modifyEntriesEvent` +
+  `FabricItemGroupEntries.addAfter(ItemLike, ItemLike...)`；NeoForge
+  `BuildCreativeModeTabContentsEvent.insertAfter(ItemStack, ItemStack,
+  TabVisibility)`。无锚点时分别用 `accept`。两端入口都用
+  `BuiltInRegistries.ITEM` 取物品，没有自建 tab、没有覆盖原版 tab 内容。
+- 显式豁免：`chiseled_soulshale` 在 26.4 创造栏中根本不列出（战利品获得），
+  `NO_CREATIVE_TAB` 收录；`pale_oak_wall_sign` /
+  `pale_oak_wall_hanging_sign` / 3 个 `potted_*` 是 1.21.1 无物品形态的
+  技术方块，按 `PaleGardenIds.itemIds()` 口径排除在 259 之外，不算漏项。
+- verify 新增第 3 轴：placements 的 id 集合必须 ⊆ `landedItemIds()`，
+  `landedItemIds() - placed - NO_CREATIVE_TAB` 必须为 0，两端加载器入口
+  必须引用 `CreativeTabPlacements`。本地实测 275 placements / 259 landed
+  items / 1 explicit no-tab ids / 0 unplaced。
+
+## 原版 bug 修复批次（26.4 修复 29 条，逐条判定）
+用户点到的「例如修复物品模型接缝」正属这一类，先给结论：
+
+### 「物品模型接缝」正面结论：按口径剔除，不假装修
+- MC-73186（1.8 起「物品模型与复杂方块模型面间缝隙」）在 25w44a 初修；
+  MC-303702（25w44a 后仍有像素级缝隙）在 26.4 Snapshot 1 修完，同批
+  还有 MC-307065（builtin/generated 物品模型侧面优化）。
+- 根因是 texture zooming（为掩盖图集渗色而微缩每个面），26.4 的修复
+  落在新物品模型定义体系（`assets/minecraft/items/` +
+  `client/resources/model/cuboid/`）与 renderpearl 渲染后端；1.21.1 的
+  模型烘焙是 `client/renderer/block/model/FaceBakery` + `models/item/`
+  父模型，没有对应承载点，且 SPEC 明确把 render backend 列为剔除的引擎层。
+- 因此本批**不移植**这两条，也不引入第三方「Model Gap Fix」式替代；
+  注入层把 26.4 `items/*.json` 降维成 1.21.1 `models/item/*.json` 是
+  资产形状适配，不是这个 bug 的修复，不混为一谈。
+
+### 本批落地 2 条（1.21.1 有原生承载、逐条留痕）
+- MC-123848「物品展示框从天花板移除时掉落在其依附方块上方而非下方」：
+  `ItemFrameCeilingDropMixin`。26.4 `ItemFrame.dropItem` 新增
+  `yItemOffset = getDirection()==DOWN ? -0.25F : 0.0F` 并传给两次
+  `spawnAtLocation`；1.21.1 有 `Entity.spawnAtLocation(ItemStack, float)`
+  原生重载，用 `@ModifyVariable` 在 HEAD 改 yOffset 参数，仅对 DOWN 方向
+  展示框生效，等价于 26.4 的三参调用，不替换任何 1.21.1 层。
+- MC-311773「红/棕蘑菇不能像基岩版一样在任何亮度放置」：
+  `MushroomLightRequirementMixin`。1.21.1 `MushroomBlock.canSurvive` 有
+  `getRawBrightness(pos,0) < 13` 限制；26.4 改为 `canSupportCenter(level, pos)`
+  且无亮度检查（亮度要求只留在扩散路径 `canSpreadTo` +
+  `OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT` 标签豁免）。HEAD 注入去掉亮度
+  检查、用 `Block.canSupportCenter(level, pos.below(), UP)`，并保留
+  1.21.1 的 `MUSHROOM_GROW_BLOCK` 短路作原生等价豁免。差异：1.21.1 的
+  扩散也走 `canSurvive`，改后亮处也能扩散，与 26.4 分离出的
+  `canSpreadTo` 不完全一致，明确记为近似。
+
+### 其余 27 条分类（不是静默丢掉）
+- 引擎层 / 渲染后端剔除（SPEC 条款）：MC-303702、MC-307065、
+  MC-310051（bits.fsh 伪影）、MC-310767（Vulkan 深度附件）、
+  MC-311265（世界边界渲染）、MC-310131（可放置实体瞬时错位）、
+  MC-311788（传送物品框视觉）、MC-311195（盔甲架旋转一帧）。
+- 1.21.1 有承载、列入后续 bugfix 待办（本批未做，不冒充已修）：
+  MC-8959 / MC-44560 / MC-50749 / MC-135211 / MC-135212（自动跳跃一组）、
+  MC-276879（/data 浮点转 long 截断）、MC-296053 / MC-299060（物品展示框
+  Facing NBT / 命令方向不同步）、MC-311473（创造模式滚轮幽灵物品）、
+  MC-311727（站立空气判定用未更新位置）、MC-311786（/test run 范围）、
+  MC-311818（旁观者进末地重生黑曜石平台）、MC-311966（快捷键提示文案）、
+  MC-262252（繁茂/滴水石洞生成定义）、MC-278651（SRV 握手主机名）。
+- 依赖 26.4 才有的对象或未落地单元：MC-311726（含水铜格栅）、
+  MC-311859（染色狼铠裂纹）、MC-311582（沙漠神殿地图像素）、
+  MC-311836（矿车音效失真）。
+- datafix / 世界版本升级：26.4 的 29 条里没有落在 1.21.1 之上的版本
+  升级项；SPEC 的 datafix 剔除条款在本批无适用条目。
+
+## 显式近似与缺口
+- 创造栏顺序按 26.4 序列的「落地项 + 原版项」相对顺序回放；26.4 中
+  未落地的卡（如 poplar、frostbite、potent_sulfur）只是位置占位，不插入。
+  同一物品出现在多个 tab（sulfur / cinnabar 在 building 与 natural，
+  ice_ball 等）照 26.4 全部保留。
+- 蘑菇修复的扩散差异见上。
+- 游戏内快照差分、专用服务器对拍、创造栏实际打开截图仍未跑；
+  编译绿不是完成信号。
+
+## 验收数值（本批后）
+注入器数值未变（214 落地方块 id / assets 1340 / models_item_converted 175 /
+lang 317 / loot 211 / tags 41 / converted_data 656）。verify 新增
+「Creative-tab coverage: 275 placements, 259 landed items, 1 explicit
+no-tab ids, 0 unplaced」；原有 279 guard ids、128 精确音效事件、
+1050 逐字节一致 + 1196 显式降维、0 mismatches 不变。
