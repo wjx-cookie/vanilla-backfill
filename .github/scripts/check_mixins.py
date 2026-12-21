@@ -51,6 +51,12 @@ def check_fabric(jar):
                 errors.append("%s: refmap %s has no spawnItemParticles mapping"
                               % (jar.name, refmap))
                 return
+            # The bugfix batch adds two more mixin targets; their annotation
+            # strings must survive remap as well or the fixes silently no-op.
+            for key in ("spawnAtLocation", "canSurvive"):
+                if key not in blob:
+                    errors.append("%s: refmap %s has no %s mapping"
+                                  % (jar.name, refmap, key))
             print("fabric: refmap %s present, key invoker mapped" % refmap)
         else:
             # Loom remapped the annotation strings directly.
