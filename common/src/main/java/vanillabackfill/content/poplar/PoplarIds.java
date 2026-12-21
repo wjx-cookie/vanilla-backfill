@@ -30,7 +30,19 @@ public final class PoplarIds {
             "poplar_fence_gate",
             "poplar_button",
             "poplar_pressure_plate",
-            "poplar_trapdoor"
+            "poplar_trapdoor",
+            // card shelf_mushroom (behaviour card, landed separately)
+            "shelf_mushroom"
+        ));
+    }
+
+    /** Exact 26.4 sound event for card shelf_mushroom. Registry entry
+     *  minecraft:block.shelf_mushroom.bounce (added 26.3-snapshot-1, subtitle
+     *  subtitles.block.shelf_mushroom.bounce, 5 bounce ogg variants). The
+     *  exact-audio gate in sound_gate.py keeps this key and its ogg files. */
+    public static Set<String> soundIds() {
+        return new LinkedHashSet<>(java.util.List.of(
+            "block.shelf_mushroom.bounce"
         ));
     }
 

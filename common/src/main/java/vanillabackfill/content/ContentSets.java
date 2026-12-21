@@ -14,6 +14,7 @@ public final class ContentSets {
     }
 
     public static void register() {
+        vanillabackfill.content.poplar.PoplarSounds.register();
         registerBlocks();
         registerItems();
     }
@@ -21,6 +22,7 @@ public final class ContentSets {
     public static void registerBlocks() {
         vanillabackfill.content.sets.SetsBlocks.register();
         vanillabackfill.content.poplar.PoplarBlocks.register();
+        vanillabackfill.content.poplar.ShelfMushroomBlocks.register();
     }
 
     public static void registerItems() {

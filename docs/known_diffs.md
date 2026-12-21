@@ -2077,3 +2077,36 @@ trapdoor 3.0 + `isValidSpawn=false`。1.21.1 拼写差异（`noCollission`、
 `SetsIds` 精确匹配，硬塞会引入未落地配料）。`poplar_shelf` 已由铜器时代
 shelf 卡覆盖，不在本批内。期望快照里的「合成」一项因此未闭合；
 游戏内快照差分、专用服务器对拍照旧未跑，编译绿不是完成信号。
+
+## shelf_mushroom（行为卡，逐方法伪代码重写 + 三处显式近似）
+按 `ShelfMushroomBlock.txt` 全部 12 个方法块落到 1.21.1 原生承载：
+`HorizontalDirectionalBlock` + `BonemealableBlock`，`AGE`(0..1)、FACING
+默认北 / 0；canonical 支撑面 `isFaceSturdy`；放置时遍历
+`getNearestLookingDirections()` 只取水平方向、FACING 设反向且首条可存活者；
+`updateShape` 在支撑方向被更新且不再可存活时返回空气；骨粉目标判定
+`AGE<1`、成功恒真、`setBlock(pos, state.setValue(AGE, AGE+1), 2)`；
+`isPathfindable` 恒假；rotate/mirror 走原生。
+26.4 `Blocks.java:2675` 的 `TERRACOTTA_YELLOW`、0.75F 弹跳恢复、
+0.5F 摔落距离缩减、不遮挡、POPPED 逐值落地（POPPED→DESTROY 为同构承载）。
+精确音效 `minecraft:block.shelf_mushroom.bounce`（26.3-snapshot-1 加入，
+5 个 bounce ogg）已进 `sound_gate` 硬门禁，不用相似音替代。
+
+**显式近似（三处，不冒充等价）**：
+- 1.21.1 无 `bounceRestitution` / `fallDistanceReduction` 属性：在
+  `fallOn` 里把传入摔落距离乘 0.5 后交给父类，再把实体落地前的负向
+  Y 速度取反乘 0.75 设回，播弹跳音；物品实体与 TNT 用 `EntityType.TNT`
+  判定豁免。与 26.4 引擎层的反弹链不是同一实现。
+- 1.21.1 无 `Block.column` / `Shapes.rotateHorizontal`：形状表把伪代码
+  四参数柱按「宽/高/z1/z2 像素盒 + `.move(0,(8-2i)/16, z偏移)`」展开，
+  再用绕 (8,8,8) 的四分之一旋转生成 4 方向 × 2 龄级表。伪代码四参数的
+  精确语义本地无 26.4 源码可逐值核对，**形状属近似**，龄级增长与贴壁
+  方向语义保留。
+- 26.4 `BlockSoundSets.SHELF_MUSHROOM` 借 `SoundType.WOOD`；
+  `BonemealableBlock.Type` 用已验证存在的 `NEIGHBOR_SPREADER`，
+  不猜 26.4 的骨粉分类。
+
+**未闭合**：卡里「支撑面不坚固 → 方块变空气并掉落」的掉落物由 1.21.1
+原生破坏链承担，未做 26.4 专属掉落量核对；26.4 的
+`rabbit_stew_from_shelf_mushroom` 配方与流浪商人交易未注入（会引入未落地
+数据链）；期望快照的「实体弹起」只做了静态实现，游戏内快照差分、
+专用服务器对拍照旧未跑。编译绿不等于验收完成。

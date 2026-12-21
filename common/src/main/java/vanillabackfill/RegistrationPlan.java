@@ -134,6 +134,9 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:poplar_slab", "minecraft:poplar_fence",
                         "minecraft:poplar_fence_gate", "minecraft:poplar_button",
                         "minecraft:poplar_pressure_plate", "minecraft:poplar_trapdoor",
+                        // 26.3 shelf_mushroom: 1 behaviour block + 1 exact sound event
+                        "minecraft:shelf_mushroom",
+                        "minecraft:block.shelf_mushroom.bounce",
                         // 26.4 speleothem system: 2 behaviour blocks
                         "minecraft:icicle", "minecraft:sulfur_spike",
                         // 1.21.11 batch: 7 spear tiers, 5 nautilus armours,
