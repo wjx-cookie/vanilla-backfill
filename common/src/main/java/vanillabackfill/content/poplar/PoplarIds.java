@@ -32,7 +32,8 @@ public final class PoplarIds {
             "poplar_pressure_plate",
             "poplar_trapdoor",
             // card shelf_mushroom (behaviour card, landed separately)
-            "shelf_mushroom"
+            "shelf_mushroom",
+            "red_shrub"
         ));
     }
 

@@ -2110,3 +2110,15 @@ shelf 卡覆盖，不在本批内。期望快照里的「合成」一项因此�
 `rabbit_stew_from_shelf_mushroom` 配方与流浪商人交易未注入（会引入未落地
 数据链）；期望快照的「实体弹起」只做了静态实现，游戏内快照差分、
 专用服务器对拍照旧未跑。编译绿不等于验收完成。
+
+## red_shrub（单方块，等价承载）
+按 26.4 `Blocks.java:924` 与 `_spec/src/.../Blocks.txt [108]` 逐值落地到
+1.21.1 原生 `BushBlock`：`CRIMSON_NYLIUM` 地图色、`replaceable`、
+`noCollission`、`instabreak`、`ignitedByLava`、`POPPED→DESTROY`。
+`mayPlaceOn` 直接用 1.21.1 BushBlock 的原生标签判定，不另造规则；
+codec 样板同已有的 `CactusFlower`。
+
+**显式近似**：26.4 `BlockSoundSets.RED_SHRUB` 借 `SoundType.GRASS`。
+**未闭合**：26.4 的红灌木战利品表/配方/标签与斑驳森林地物未注入（依赖
+未落地的 `dappled_forest`），卡里「配方/战利品」「世界生成时放置」两项
+期望快照因此未闭合；游戏内快照差分、专用服务器对拍照旧未跑。

@@ -70,6 +70,8 @@ public final class PoplarBlocks {
                 .instrument(NoteBlockInstrument.BASS).strength(2.0F, 3.0F)
                 .sound(SoundType.WOOD).ignitedByLava());
         out.put("poplar_planks", planks);
+        // card red_shrub: 26.4 Blocks.java:924, native BushBlock carrier
+        out.put("red_shrub", RedShrub.create());
         out.put("poplar_log", new RotatedPillarBlock(
                 log(MapColor.COLOR_LIGHT_GRAY, MapColor.PODZOL)));
         out.put("stripped_poplar_log", new RotatedPillarBlock(

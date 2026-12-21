@@ -135,7 +135,7 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:poplar_fence_gate", "minecraft:poplar_button",
                         "minecraft:poplar_pressure_plate", "minecraft:poplar_trapdoor",
                         // 26.3 shelf_mushroom: 1 behaviour block + 1 exact sound event
-                        "minecraft:shelf_mushroom",
+                        "minecraft:shelf_mushroom", "minecraft:red_shrub",
                         "minecraft:block.shelf_mushroom.bounce",
                         // 26.4 speleothem system: 2 behaviour blocks
                         "minecraft:icicle", "minecraft:sulfur_spike",
