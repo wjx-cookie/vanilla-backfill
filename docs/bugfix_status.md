@@ -103,9 +103,16 @@ quad；1.21.1 的 `ItemModelGenerator` 已有 `Span` / `getSpans` /
 落到 1.21.1，换 B 等于换渲染后端（巨大不兼容）。
 
 **MC-311195** 放置的盔甲架旋转错误一帧 — `已移植(部分)`。
-`ArmorStandPlacementRotationMixin` 在 NBT 读取后 `setOldPosAndRot()`，
-与 26.4 `HangingEntity.recreateFromPacket` 的调用一致。剩余差异：1.21.1
-的生成包无方向字段，纯客户端 spawn 路径无承载。
+源码核对更正：早先写成「与 26.4 `HangingEntity.recreateFromPacket` 的
+`setOldPosAndRot()` 一致」是错的。26.4 的真实修复点在
+`ArmorStand.recreateFromPacket` 调 `snapToYRot(getYRot())`，而
+`ArmorStand.snapToYRot(f)` 逐值赋 `yBodyRot`/`yBodyRotO`/
+`yHeadRot`/`yHeadRotO` 四个字段（已对钉住 jar 字节码核对）。
+旧 mixin 的 `setOldPosAndRot()` 只动 `xo/yo/zo/yRotO/xRotO`，**行为
+不同**，已删除；现按四字段同步逐值实现，并由
+`docs/bugfix_behavior_contract.json` 双向锁住。剩余边界：注入时机在
+1.21.1 的 `readAdditionalSaveData`，26.4 在客户端 `recreateFromPacket`，
+承载点不同不冒充同一时机；1.21.1 生成包无方向字段。
 
 **MC-311265** 世界边界从外部渲染不正确 — `不兼容边界`。
 26.4 有独立 `WorldBorderRenderer`，1.21.1 的世界边界渲染在
@@ -141,9 +148,11 @@ quad；1.21.1 的 `ItemModelGenerator` 已有 `Span` / `getSpans` /
 **MC-311773** 红/棕蘑菇不能像基岩版一样在任何亮度放置 — `已移植`。
 `MushroomLightRequirementMixin` 去掉 `canSurvive` 的
 `getRawBrightness(pos,0) < 13`，用 `Block.canSupportCenter` 并保留
-1.21.1 的 `MUSHROOM_GROW_BLOCK` 短路。已知差异：1.21.1 扩散也走
-`canSurvive`，改后亮处也能扩散，与 26.4 分离出的 `canSpreadTo` 不完全
-一致，见 `known_diffs.md`。
+1.21.1 的 `MUSHROOM_GROW_BLOCK` 短路。**扩散路径已补齐**：26.4 把亮度
+限制移进 `canSpreadTo`（`getRawBrightness(pos,0) < 13 ||
+OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT`，字节码核对过），现在 mixin 在
+`randomTick` HEAD 以其取反条件 `>=13 && !MUSHROOM_GROW_BLOCK` 取消扩散，
+不再出现「亮处也能扩散」的非 26.4 行为。两条规则分别由行为契约锁住。
 
 **MC-311786** `/test run` 的 rotationSteps 越界报错 — `无需移植`。
 26.4 有 `gametest/framework/TestCommand`，1.21.1 无 gametest 命令体系，

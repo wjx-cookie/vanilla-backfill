@@ -413,6 +413,99 @@ for _lit in ("8.0 - width / 2.0", "8.0 - depth / 2.0", "8.0 + width / 2.0",
     if _lit not in _sm:
         errors.append("shelf mushroom shape formula drifted: missing " + _lit)
 
+# ---- 5c. bugfix behaviour contract -----------------------------------------
+# Behaviour consistency is not asserted in a comment: every ported fix is
+# pinned on BOTH sides. The 26.4 side is read from the pinned client jar's
+# bytecode; the 1.21.1 side is checked against the actual mixin/injector
+# literals in this repository.
+_contract = json.loads((ROOT / "docs/bugfix_behavior_contract.json").read_text(encoding="utf-8"))
+_jar_for_contract = os.environ.get("BACKFILL_26_4_JAR", "")
+if not _jar_for_contract and (ROOT / "26.4.jar").is_file():
+    _jar_for_contract = str(ROOT / "26.4.jar")
+_zc = zipfile.ZipFile(_jar_for_contract) if _jar_for_contract and Path(_jar_for_contract).is_file() else None
+_cdump = None
+if _zc is not None:
+    _cspec = importlib.util.spec_from_file_location(
+        "classdump_contract", ROOT / ".github/scripts/classdump.py")
+    _cdump = importlib.util.module_from_spec(_cspec)
+    _cspec.loader.exec_module(_cdump)
+
+def _method_disasm(cls_path, method_name):
+    """Disassembly text of every overload of method_name in a jar class."""
+    if _zc is None or _cdump is None or cls_path + ".class" not in _zc.namelist():
+        return None
+    c = _cdump.parse_class(_zc.read(cls_path + ".class"))
+    out = []
+    for a, nm, de, at in c["methods"]:
+        if nm != method_name or "Code" not in at: continue
+        r = _cdump.Reader(at["Code"]); r.u2(); r.u2(); ln = r.u4()
+        out += _cdump.disasm(r.take(ln), c["cp"])
+    return "\n".join(out)
+
+_contract_ok = 0
+for _c in _contract["contracts"]:
+    _cid = _c["id"]
+    _impl_full = (ROOT / _c["impl"]["file"]).read_text(encoding="utf-8")
+    _impl = "\n".join(l for l in _impl_full.splitlines()
+                       if not l.lstrip().startswith(("*", "/*", "//")))
+    for _lit in _c["impl"].get("requires", []):
+        if _lit not in _impl_full:
+            errors.append("%s impl missing 26.4 behaviour literal: %s" % (_cid, _lit))
+    for _lit in _c["impl"].get("forbids", []):
+        if _lit in _impl:
+            errors.append("%s impl contains forbidden substitute: %s" % (_cid, _lit))
+    _srcs = [_c["source"]] + ([_c["spread_source"]] if "spread_source" in _c else [])
+    if "class_only_forbids" in _c["source"] and _zc is not None:
+        _cp = _c["source"]["class"] + ".class"
+        if _cp in _zc.namelist():
+            _blob = _zc.read(_cp).decode("utf-8", "replace")
+            for _lit in _c["source"]["class_only_forbids"]:
+                if _lit in _blob:
+                    errors.append("%s 26.4 class contains forbidden %s" % (_cid, _lit))
+    for _src in _srcs:
+        if "method" not in _src: continue
+        _txt = _method_disasm(_src["class"], _src["method"])
+        if _txt is None:
+            if _zc is not None:
+                errors.append("%s 26.4 evidence class/method missing: %s.%s"
+                              % (_cid, _src["class"], _src.get("method", "?")))
+            continue
+        for _lit in _src.get("requires", []):
+            if _lit not in _txt:
+                errors.append("%s 26.4 bytecode drifted, missing %s in %s"
+                              % (_cid, _lit, _src["method"]))
+        for _lit in _src.get("forbids", []):
+            if _lit in _txt:
+                errors.append("%s 26.4 bytecode has forbidden %s in %s"
+                              % (_cid, _lit, _src["method"]))
+        for _lit, _min in _src.get("at_least", {}).items():
+            if _txt.count(_lit) < _min:
+                errors.append("%s 26.4 %s has %d of %s (want >=%d)"
+                              % (_cid, _src["method"], _txt.count(_lit), _lit, _min))
+    _contract_ok += 1
+for _rc in _contract["resource_contracts"]:
+    _inj = (ROOT / _rc["injector"]).read_text(encoding="utf-8") if "injector" in _rc else ""
+    for _lit in _rc.get("injector_requires", []):
+        if _lit not in _inj:
+            errors.append("%s injector missing %s" % (_rc["id"], _lit))
+    if _zc is not None and "jar_path" in _rc:
+        _jp = _rc["jar_path"]
+        if _jp not in _zc.namelist():
+            errors.append("%s 26.4 jar missing %s" % (_rc["id"], _jp))
+        else:
+            _data = _zc.read(_jp).decode("utf-8", "replace")
+            for _lit in _rc.get("jar_requires", []):
+                if _lit not in _data:
+                    errors.append("%s 26.4 jar resource drifted, missing %s" % (_rc["id"], _lit))
+            if "impl_path" in _rc:
+                _ip = ROOT / _rc["impl_path"]
+                if _ip.is_file() and _ip.read_bytes() != _zc.read(_jp):
+                    errors.append("%s injected resource is not byte-identical to 26.4"
+                                  % _rc["id"])
+print("Bugfix behaviour contract: %d fix contracts, %d resource contracts, "
+      "26.4 bytecode evidence %s" % (_contract_ok, len(_contract["resource_contracts"]),
+                                      "checked" if _zc is not None else "skipped (no jar)"))
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

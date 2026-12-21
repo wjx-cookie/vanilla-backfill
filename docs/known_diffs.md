@@ -2156,3 +2156,27 @@ codec 样板同已有的 `CactusFlower`。
 `post_effect/*.json` → `shaders/post/*.json` 翻译层、与玩家包/Iris 的栈
 顺序实测，全部未做；minor 版本号在 1.21.1 单整数通道不可表示，属已知
 降维。Via 映射数据生成与一起装实测同样未跑。
+
+## 行为一致底线：bugfix 契约与两处错误修复的撤销
+`docs/bugfix_behavior_contract.json` 把每条已移植修复**双向钉死**：26.4
+侧是钉住 client.jar 的类/方法反汇编指纹（required / forbidden / at_least /
+class_only_forbids / jar 资源公式），1.21.1 侧是本仓库 mixin 与注入器里的
+必需字面量与禁用替身。`verify_backfill.py` 第 5c 轴在 CI 上对 jar 逐条
+反汇编比对；阴性测试（把 mixin 换回旧替身）确实被拦下。契约文件是「行为
+一致」的可执行口径，注释自称等价不算数。
+
+源码核对揪出并撤销的两处**真正行为不一致**（不是留痕了事）：
+- `MC-311195` 旧 mixin 用 `setOldPosAndRot()`，26.4 实际是
+  `ArmorStand.recreateFromPacket → snapToYRot(getYRot())`，后者只把
+  `yBodyRot/yBodyRotO/yHeadRot/yHeadRotO` 四字段设为当前 yRot。两者作用
+  字段完全不同，已按四字段同步重写；注入时机差异（1.21.1 NBT 读取 vs
+  26.4 客户端 spawn 包）单列为边界。
+- `MC-311773` 旧 mixin 只改放置规则，1.21.1 扩散仍走 `canSurvive`，导致
+  亮处也能扩散；26.4 已把 `<13` 亮度与 override tag 搬进 `canSpreadTo`。
+  现以 `randomTick` HEAD 的取反门补齐，扩散行为与 26.4 一致。
+
+契约当前覆盖 8 条 mixin 修复 + 3 条资源层修复；`MC-303702` 的 26.4 侧
+是「整个 FaceBakery 无 `uvShrinkRatio`」（26.4 换过模型管道，已无
+`bakeQuad` 方法），`MC-310051` 是把 26.4 `#version 330` shader 的逐值
+算术搬到 1.21.1 `#version 150` post 链结构。302 条索引里其余 273 条
+`待判定` 仍未逐条收口，未经源码核对的一律不算行为一致。

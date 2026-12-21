@@ -1,0 +1,237 @@
+{
+  "note": "Behaviour-equivalence contract for every already-ported vanilla bugfix. Each entry pins the 26.4-side fix to bytecode evidence from the pinned client jar (class + method + required/forbidden disassembly fragments) AND the 1.21.1-side implementation to literal fragments in the mod source. verify_backfill.py asserts both sides. A mixin that merely looks equivalent but lacks these literals fails CI. Source evidence is read from the jar at verification time; no game source is copied into the mod.",
+  "contracts": [
+    {
+      "id": "MC-311726",
+      "title": "waterlogged copper grate water has falling=true",
+      "mixin": "WaterloggedFluidFallingFixMixin",
+      "source": {
+        "class": "net/minecraft/world/level/block/WaterloggedTransparentBlock",
+        "method": "getFluidState",
+        "requires": [
+          "FlowingFluid.getSource:()Lnet/minecraft/world/level/material/FluidState;",
+          "BlockState.getValue"
+        ],
+        "forbids": [
+          "FlowingFluid.getSource:(Z)"
+        ]
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/WaterloggedFluidFallingFixMixin.java",
+        "requires": [
+          "Fluids.WATER.getSource(false)",
+          "WaterloggedTransparentBlock.WATERLOGGED"
+        ]
+      }
+    },
+    {
+      "id": "MC-303702",
+      "title": "small gaps in item models (FaceBakery uvShrinkRatio)",
+      "mixin": "FaceBakeryUvShrinkFixMixin",
+      "source": {
+        "class": "net/minecraft/client/renderer/block/model/FaceBakery",
+        "class_only_forbids": [
+          "uvShrinkRatio"
+        ],
+        "note": "26.4 baked-quad path has no TextureAtlasSprite.uvShrinkRatio at all"
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/FaceBakeryUvShrinkFixMixin.java",
+        "requires": [
+          "0.0F",
+          "TextureAtlasSprite;uvShrinkRatio()F",
+          "method = \"bakeQuad\""
+        ]
+      }
+    },
+    {
+      "id": "MC-8959",
+      "title": "auto-jump group: passengers excluded from space correction",
+      "mixin": "PassengerAutoJumpMixin",
+      "source": {
+        "class": "net/minecraft/client/player/LocalPlayer",
+        "method": "aiStep",
+        "requires": [
+          "LocalPlayer.isPassenger:()Z",
+          "LocalPlayer.moveTowardsClosestSpace:(DD)V",
+          "LocalPlayer.noPhysics:Z"
+        ],
+        "at_least": {
+          "LocalPlayer.moveTowardsClosestSpace:(DD)V": 4
+        }
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/PassengerAutoJumpMixin.java",
+        "requires": [
+          "method = \"moveTowardsClosestSpace\"",
+          "player.isPassenger()",
+          "ci.cancel()"
+        ]
+      }
+    },
+    {
+      "id": "MC-296053",
+      "title": "item frame Facing NBT / command direction desync",
+      "mixin": "ItemFrameFacingSyncMixin",
+      "source": {
+        "class": "net/minecraft/world/entity/decoration/HangingEntity",
+        "method": "recreateFromPacket",
+        "requires": [
+          "HangingEntity.setOldPosAndRot:()V",
+          "HangingEntity.setDirection:(Lnet/minecraft/core/Direction;)V",
+          "ClientboundAddEntityPacket.getData:()I"
+        ]
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/ItemFrameFacingSyncMixin.java",
+        "requires": [
+          "method = \"setDirection\"",
+          "setOldPosAndRot()"
+        ]
+      }
+    },
+    {
+      "id": "MC-311195",
+      "title": "armor stand rotated incorrectly for one tick",
+      "mixin": "ArmorStandPlacementRotationMixin",
+      "source": {
+        "class": "net/minecraft/world/entity/decoration/ArmorStand",
+        "method": "recreateFromPacket",
+        "requires": [
+          "ArmorStand.snapToYRot:(F)V",
+          "ArmorStand.getYRot:()F"
+        ]
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/ArmorStandPlacementRotationMixin.java",
+        "requires": [
+          "snapToYRot(",
+          "yBodyRotO",
+          "yHeadRotO"
+        ],
+        "forbids": [
+          "setOldPosAndRot()"
+        ]
+      }
+    },
+    {
+      "id": "MC-123848",
+      "title": "item frame ceiling drop offset",
+      "mixin": "ItemFrameCeilingDropMixin",
+      "source": {
+        "class": "net/minecraft/world/entity/decoration/ItemFrame",
+        "method": "dropItem",
+        "requires": [
+          "Direction.DOWN:Lnet/minecraft/core/Direction;",
+          "-0.25",
+          "ItemFrame.spawnAtLocation:",
+          "ItemFrame.getDirection:()Lnet/minecraft/core/Direction;"
+        ]
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/ItemFrameCeilingDropMixin.java",
+        "requires": [
+          "yOffset - 0.25F",
+          "Direction.DOWN",
+          "method = \"spawnAtLocation"
+        ]
+      }
+    },
+    {
+      "id": "MC-311788",
+      "title": "teleported item frames move too far visually",
+      "mixin": "HangingEntityTrackingFixMixin",
+      "source": {
+        "class": "net/minecraft/world/entity/decoration/HangingEntity",
+        "method": "trackingPosition",
+        "requires": [
+          "Vec3.atLowerCornerOf",
+          "HangingEntity.pos:Lnet/minecraft/core/BlockPos;"
+        ]
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/HangingEntityTrackingFixMixin.java",
+        "requires": [
+          "Vec3.atLowerCornerOf(this.pos)",
+          "@Shadow protected BlockPos pos;"
+        ]
+      }
+    },
+    {
+      "id": "MC-311773",
+      "title": "mushrooms cannot be placed at any light level",
+      "mixin": "MushroomLightRequirementMixin",
+      "source": {
+        "class": "net/minecraft/world/level/block/MushroomBlock",
+        "method": "canSurvive",
+        "requires": [
+          "MushroomBlock.canSupportCenter"
+        ],
+        "forbids": [
+          "getRawBrightness"
+        ]
+      },
+      "spread_source": {
+        "class": "net/minecraft/world/level/block/MushroomBlock",
+        "method": "canSpreadTo",
+        "requires": [
+          "LevelReader.getRawBrightness:(Lnet/minecraft/core/BlockPos;I)I",
+          "13",
+          "BlockTags.OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT"
+        ]
+      },
+      "impl": {
+        "file": "common/src/main/java/vanillabackfill/mixin/MushroomLightRequirementMixin.java",
+        "requires": [
+          "Block.canSupportCenter",
+          "getRawBrightness(pos, 0)",
+          "13",
+          "ci.cancel()"
+        ],
+        "forbids": [
+          "approximation"
+        ]
+      }
+    }
+  ],
+  "resource_contracts": [
+    {
+      "id": "MC-310051",
+      "jar_path": "assets/minecraft/shaders/post/bits.fsh",
+      "jar_requires": [
+        "floor(baseTexel.rgb * Resolution) / Resolution",
+        "vec3(0.3, 0.59, 0.11)",
+        "baseTexel.a = 1.0;"
+      ],
+      "injector": ".github/scripts/inject_assets.py",
+      "injector_requires": [
+        "BUGFIX_BITS_FSH",
+        "floor(baseTexel.rgb * Resolution) / Resolution",
+        "vec3(0.3, 0.59, 0.11)",
+        "assets/minecraft/shaders/program/bits.fsh"
+      ],
+      "note": "26.4 float-cancellation arithmetic carried onto 1.21.1's #version 150 post-chain structure (the #version 330 UBO B cannot be dropped in)"
+    },
+    {
+      "id": "MC-311582",
+      "jar_path": "assets/minecraft/textures/map/decorations/desert_pyramid.png",
+      "injector": ".github/scripts/inject_assets.py",
+      "injector_requires": [
+        "textures/map/decorations/desert_pyramid.png",
+        "binary=True"
+      ],
+      "impl_path": "common/src/main/resources/assets/minecraft/textures/map/decorations/desert_pyramid.png",
+      "note": "single inconsistent map pixel, 26.4 texture injected byte-identical"
+    },
+    {
+      "id": "MC-311966",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_key": "options.quitShortcuts.tooltip",
+      "injector": ".github/scripts/inject_assets.py",
+      "injector_requires": [
+        "lang"
+      ],
+      "note": "26.4 'Command + Q' wording carried in additive lang"
+    }
+  ]
+}
