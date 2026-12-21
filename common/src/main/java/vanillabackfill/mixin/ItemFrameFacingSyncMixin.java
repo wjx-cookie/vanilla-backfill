@@ -1,6 +1,6 @@
 package vanillabackfill.mixin;
 
-import net.minecraft.nbt.CompoundTag;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.decoration.ItemFrame;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -21,18 +21,18 @@ import vanillabackfill.BackfillGuards;
  *  (packet carries direction.get3DDataValue()) + recreateFromPacket (client
  *  calls setDirection and setOldPosAndRot).
  *
- *  A->B on 1.21.1 natives: after the NBT read, re-apply the direction and
- *  reset old position/rotation so the client-side interpolation starts from
- *  the new facing. This reproduces the 26.4 recreateFromPacket behaviour on
- *  the 1.21.1 HangingEntity carrier; 1.21.1 has no getAddEntityPacket
- *  direction field, documented as the remaining difference. */
+ *  A->B on 1.21.1 natives: inject at the TAIL of the native protected
+ *  setDirection (the single funnel for NBT reads, placement and commands)
+ *  and reset old position/rotation, reproducing 26.4 recreateFromPacket's
+ *  setOldPosAndRot() on the 1.21.1 carrier. Remaining difference: 1.21.1's
+ *  HangingEntity has no getAddEntityPacket direction field; replacing that
+ *  would change the entity spawn protocol, documented in bugfix_status.md. */
 @Mixin(ItemFrame.class)
 public class ItemFrameFacingSyncMixin {
-    @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
-    private void backfill$resyncFacing(CompoundTag tag, CallbackInfo ci) {
-        if (!BackfillGuards.active()) return;
-        ItemFrame self = (ItemFrame) (Object) this;
-        self.setDirection(self.getDirection());
-        self.setOldPosAndRot();
+    @Inject(method = "setDirection", at = @At("TAIL"))
+    private void backfill$resyncFacing(Direction direction, CallbackInfo ci) {
+        if (BackfillGuards.active()) {
+            ((ItemFrame) (Object) this).setOldPosAndRot();
+        }
     }
 }
