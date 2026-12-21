@@ -379,7 +379,24 @@ if _src_jar and Path(_src_jar).is_file():
                 if _p and _p[0][1].strip('"') != _want:
                     errors.append("natural_blocks %s anchor %s != 26.4 %s"
                                   % (_id, _p[0][1], _want))
-            print("Pinned-source fidelity: creative tab order checked against 26.4 client jar")
+            # The shape formula is checked against the actual 26.4
+            # Block.column(DDDD) bytecode, not against a paraphrase.
+            _blk = "net/minecraft/world/level/block/Block.class"
+            if _blk in _z.namelist():
+                _bc = _cd.parse_class(_z.read(_blk))
+                _col = next((at["Code"] for a, nm, de, at in _bc["methods"]
+                             if nm == "column" and de == "(DDDD)Lnet/minecraft/world/phys/shapes/VoxelShape;"), None)
+                if _col is None:
+                    errors.append("26.4 Block.column(DDDD) not found in pinned jar")
+                else:
+                    _cr = _cd.Reader(_col); _cr.u2(); _cr.u2()
+                    _cl = _cr.u4(); _lines = _cd.disasm(_cr.take(_cl), _bc["cp"])
+                    _txt = "\n".join(_lines)
+                    for _needle in ("Block.box:(DDDDDD)", "2.0", "8.0", "0x6f", "0x67", "0x63"):
+                        if _needle not in _txt:
+                            errors.append("26.4 Block.column bytecode drifted: " + _needle)
+            print("Pinned-source fidelity: creative tab order + Block.column "
+                  "checked against 26.4 client jar")
     except Exception as e:
         errors.append("pinned-source fidelity axis failed: %s" % e)
 else:
