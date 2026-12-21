@@ -502,8 +502,21 @@ for _rc in _contract["resource_contracts"]:
                 if _ip.is_file() and _ip.read_bytes() != _zc.read(_jp):
                     errors.append("%s injected resource is not byte-identical to 26.4"
                                   % _rc["id"])
+# An "已移植" status is a claim about behaviour, so it MUST have a
+# contract (or be covered by a group contract's also_covers list). Status,
+# index and contract are now three-way coherent.
+_contract_ids = {x["id"] for x in _contract["contracts"]}
+_contract_ids |= {x["id"] for x in _contract["resource_contracts"]}
+_contract_ids |= {i for x in _contract["contracts"] for i in x.get("also_covers", [])}
+_claimed = {m.group(1) for m in re.finditer(
+    r"^\*\*(MC-\d+)\*\*[^\n]*?— `已移植`", bugfix_doc.read_text(encoding="utf-8"), re.M)}
+_unbacked = sorted(_claimed - _contract_ids)
+if _unbacked:
+    errors.append("已移植 claimed with no behaviour contract: " + ", ".join(_unbacked))
 print("Bugfix behaviour contract: %d fix contracts, %d resource contracts, "
+      "%d ids evidenced (incl. group covers), %d unbacked 已移植 claims, "
       "26.4 bytecode evidence %s" % (_contract_ok, len(_contract["resource_contracts"]),
+                                      len(_contract_ids), len(_unbacked),
                                       "checked" if _zc is not None else "skipped (no jar)"))
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

@@ -67,7 +67,13 @@
           "player.isPassenger()",
           "ci.cancel()"
         ]
-      }
+      },
+      "also_covers": [
+        "MC-44560",
+        "MC-50749",
+        "MC-135211",
+        "MC-135212"
+      ]
     },
     {
       "id": "MC-296053",
@@ -88,7 +94,10 @@
           "method = \"setDirection\"",
           "setOldPosAndRot()"
         ]
-      }
+      },
+      "also_covers": [
+        "MC-299060"
+      ]
     },
     {
       "id": "MC-311195",
