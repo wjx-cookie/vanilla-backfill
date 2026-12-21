@@ -127,6 +127,13 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:blue_concrete_slab", "minecraft:brown_concrete_stairs", "minecraft:brown_concrete_slab",
                         "minecraft:green_concrete_stairs", "minecraft:green_concrete_slab", "minecraft:red_concrete_stairs",
                         "minecraft:red_concrete_slab", "minecraft:black_concrete_stairs", "minecraft:black_concrete_slab",
+                        // 26.3 poplar_set: 12 building-subset blocks
+                        "minecraft:poplar_planks", "minecraft:poplar_log",
+                        "minecraft:stripped_poplar_log", "minecraft:poplar_wood",
+                        "minecraft:stripped_poplar_wood", "minecraft:poplar_stairs",
+                        "minecraft:poplar_slab", "minecraft:poplar_fence",
+                        "minecraft:poplar_fence_gate", "minecraft:poplar_button",
+                        "minecraft:poplar_pressure_plate", "minecraft:poplar_trapdoor",
                         // 26.4 speleothem system: 2 behaviour blocks
                         "minecraft:icicle", "minecraft:sulfur_spike",
                         // 1.21.11 batch: 7 spear tiers, 5 nautilus armours,

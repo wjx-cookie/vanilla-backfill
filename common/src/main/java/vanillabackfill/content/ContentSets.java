@@ -20,9 +20,11 @@ public final class ContentSets {
 
     public static void registerBlocks() {
         vanillabackfill.content.sets.SetsBlocks.register();
+        vanillabackfill.content.poplar.PoplarBlocks.register();
     }
 
     public static void registerItems() {
         vanillabackfill.content.sets.SetsBlocks.registerItems();
+        vanillabackfill.content.poplar.PoplarBlocks.registerItems();
     }
 }

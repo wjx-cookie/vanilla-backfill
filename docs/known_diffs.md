@@ -2047,3 +2047,33 @@ items / 0 unplaced、**29 bug ids / 0 missing / 33 statuses**、
 其中自动跳跃组只把能精确对应的 `!isPassenger()` 条件落到 1.21.1 原生
 承载，其余修复分散在 26.4 重写的物理/输入/网络协议里，整体替换属巨大
 不兼容。游戏内复现、差分快照、创造栏截图、专用服务器对拍仍未跑。
+
+## poplar_set 建筑子集（12 方块，等价承载 + 显式近似与缺口）
+按 `poplar_set` 卡与钉住的 26.4 `Blocks.java` 逐值落地 12 个建筑方块到
+1.21.1 原生承载：`PoplarIds` / `PoplarWood` / `PoplarBlocks`，双端注册经
+`ContentSets` 入口，guard seed、创造栏 placements、注入器 IDS、verify
+ID_FILES 同步接线。
+
+**逐值对应**：planks `COLOR_LIGHT_GRAY`/BASS/2.0,3.0/WOOD/ignitedByLava；
+log 顶 `COLOR_LIGHT_GRAY` 侧 `PODZOL`；stripped_log 双 `COLOR_LIGHT_GRAY`；
+wood `PODZOL`；stripped_wood 加 `POPPED`；stairs 走 `registerLegacyStair`
+(`ofLegacyCopy`)、slab 走 `registerSlab`；fence 2.0,3.0；button 30 刻；
+trapdoor 3.0 + `isValidSpawn=false`。1.21.1 拼写差异（`noCollission`、
+`PushReaction.DESTROY` 代 `POPPED`、`SoundType.WOOD` 代
+`BlockSoundSets.WOOD`）属同构承载，非近似。
+
+**显式近似**：
+- 自建 `BlockSetType("poplar")` / `WoodType("poplar")` 代 26.4
+  `BlockSetType.DEFAULT_WOOD` / `WoodType.POPLAR`：按钮/活板门/门声集取
+  1.21.1 默认，不做假注册；26.4 的 sign atlas 条目因 sign 卡未落地不存在。
+- 26.4 `CreativeModeTabs.java` 本地无源码，12 条创造栏插入按「接在
+  pale_oak 组之后」链式落位，**相对顺序未经逐值核对**，只保证每个已落地
+  物品能从真实 1.21.1 tab 到达。
+
+**缺口（未落地，不冒充）**：`poplar_sapling` / `potted_poplar_sapling` 依赖
+未落地的 `poplar_trees` TreeGrower；三色 poplar 叶依赖 26.4
+`AmbientLeavesBlockSoundPlayer` 与新粒子类型；sign/hanging_sign 依赖 sign
+物品与 atlas；这 12 个方块的 26.4 配方/配方书进度未注入（配方选型仍按
+`SetsIds` 精确匹配，硬塞会引入未落地配料）。`poplar_shelf` 已由铜器时代
+shelf 卡覆盖，不在本批内。期望快照里的「合成」一项因此未闭合；
+游戏内快照差分、专用服务器对拍照旧未跑，编译绿不是完成信号。

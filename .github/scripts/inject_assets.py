@@ -164,6 +164,7 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
                             "shelfBlockIds"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/poplar/PoplarIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
