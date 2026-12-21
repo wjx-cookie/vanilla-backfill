@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Differential self-check for the backport, runnable locally and on CI.
 
-Four axes, all offline (input is the same 26.4 client jar the injector uses):
+Five axes, all offline (input is the same 26.4 client jar the injector uses):
 
   1. Landed-id coherence: every group Ids.blockIds() entry is in the
      injector's IDS selector and in RegistrationPlan's guard seed. A landed
@@ -13,7 +13,9 @@ Four axes, all offline (input is the same 26.4 client jar the injector uses):
   3. Creative-tab coverage: every landed item id is either placed in a
      1.21.1 creative tab by the shared placement table (wired into both
      loaders) or explicitly listed as an id 26.4 itself has no tab for.
-  4. Injected-layer fidelity: for every file the injector copies verbatim
+  4. Vanilla-bugfix coverage: all 29 ids fixed in 26.4 are documented with
+     a status, and the bugfix mixins are wired into both loader configs.
+  5. Injected-layer fidelity: for every file the injector copies verbatim
      (binary textures, blockstates, models, tags, loot, lang), the bytes in
      common/src/main/resources must equal the 26.4 jar's bytes. Files the
      injector explicitly converts (item model definitions, lowered 26.4
@@ -215,7 +217,48 @@ print("Creative-tab coverage: %d placements, %d landed items, %d explicit no-tab
       % (len(placements), len(landed_items), len(no_tab), len(unplaced)))
 
 
-# ---- 4. injected-layer fidelity --------------------------------------------
+# ---- 4. vanilla-bugfix coverage --------------------------------------------
+# Current requirement: all 26.4 fixed vanilla bugs are accounted for; an
+# A->B replacement is allowed unless it is a giant incompatibility, in which
+# case docs/bugfix_status.md must state the evidence for that single item.
+BUGFIX_IDS = [
+    "MC-8959", "MC-44560", "MC-50749", "MC-123848", "MC-135211", "MC-135212",
+    "MC-262252", "MC-276879", "MC-278651", "MC-296053", "MC-299060",
+    "MC-303702", "MC-307065", "MC-310051", "MC-310131", "MC-310767",
+    "MC-311195", "MC-311265", "MC-311473", "MC-311582", "MC-311726",
+    "MC-311727", "MC-311773", "MC-311786", "MC-311788", "MC-311818",
+    "MC-311836", "MC-311859", "MC-311966",
+]
+bugfix_doc = ROOT / "docs/bugfix_status.md"
+if not bugfix_doc.is_file():
+    errors.append("docs/bugfix_status.md missing")
+else:
+    text = bugfix_doc.read_text(encoding="utf-8")
+    missing = [i for i in BUGFIX_IDS if i not in text]
+    if missing:
+        errors.append("bugfix status missing entries: " + ", ".join(missing))
+    print("Vanilla-bugfix coverage: %d ids, %d missing, %d statuses"
+          % (len(BUGFIX_IDS), len(missing), sum(text.count(s) for s in
+             ("已移植", "无需移植", "不兼容边界"))))
+
+bugfix_mixins = [
+    "ItemFrameCeilingDropMixin", "MushroomLightRequirementMixin",
+    "FaceBakeryUvShrinkFixMixin", "WaterloggedFluidFallingFixMixin",
+    "ItemFrameFacingSyncMixin", "HangingEntityTrackingFixMixin",
+    "PassengerAutoJumpMixin", "ArmorStandPlacementRotationMixin",
+]
+for cfg in ("fabric/src/main/resources/backfill.mixins.json",
+            "neoforge/src/main/resources/backfill.mixins.json"):
+    import json as _json
+    c = _json.loads((ROOT / cfg).read_text(encoding="utf-8"))
+    present = set(c.get("mixins", [])) | set(c.get("client", []))
+    absent = [m for m in bugfix_mixins if m not in present]
+    if absent:
+        errors.append(cfg + " missing bugfix mixins: " + ", ".join(absent))
+print("Bugfix mixin wiring: %d mixins in both loader configs" % len(bugfix_mixins))
+
+
+# ---- 5. injected-layer fidelity --------------------------------------------
 jar_arg = os.environ.get("BACKFILL_26_4_JAR", "")
 if not jar_arg and (ROOT / "26.4.jar").is_file():
     jar_arg = "26.4.jar"

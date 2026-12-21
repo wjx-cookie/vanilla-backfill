@@ -186,7 +186,7 @@ print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage
 
 stats = {"assets": 0, "models_item_converted": 0, "lang": 0, "loot": 0, "tags": 0,
          "expected_missing": 0, "particle_defs_skipped": 0, "sound_files": 0,
-         "converted_data": 0, "data_gaps": 0}
+         "converted_data": 0, "data_gaps": 0, "bugfix_overrides": 0}
 
 
 # 26.4 blocks that 1.21.1 does not have yet. Explicitly declared, never
@@ -489,6 +489,9 @@ extra_lang_keys = [
     # spear_many_mobs advancement is NOT injected (26.4-only trigger).
     "death.attack.spear",
     "death.attack.spear.item",
+    # MC-311966: 1.21.1 calls the Command key "Cmd"; 26.4 uses "Command".
+    # Additive backfill namespace lang overrides the vanilla key at runtime.
+    "options.quitShortcuts.tooltip",
 ]
 incremental = pale_garden_convert.lang_entries(
         lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS,
@@ -1001,6 +1004,62 @@ for rel in SPELEOTHEM_VERBATIM_TAGS:
         sys.exit("26.4 data missing: " + rel)
     write("data/minecraft/" + rel, read_data(rel))
     stats["tags"] += 1
+
+# ---- exact 26.4 vanilla bugfixes: A -> B file overrides -------------------
+# The user requirement for this batch: every bug Mojang fixed in 26.4 is
+# ported, with the 26.4 B replacing the 1.21.1 A wherever that does not
+# break the 1.21.1 runtime. Three fixes are resource-level:
+#
+# MC-310051 "Floating point cancellation artifacts from bits.fsh":
+#   1.21.1: fract(texCoord * mosaicInSize)/mosaicInSize + texCoord-fractPix,
+#           and rgb - fract(rgb*Resolution)/Resolution (cancellation-prone).
+#   26.4:   floor(texCoord * mosaicInSize)/mosaicInSize,
+#           and floor(rgb*Resolution)/Resolution.
+#   26.4's shader is #version 330 with std140 UBOs and ARB_separate_shader_objects;
+#   dropping that whole B into 1.21.1's #version 150 post chain would be a
+#   giant incompatibility (uniform names/layout differ), so the exact 26.4
+#   arithmetic is applied to the 1.21.1 A structure instead.
+BUGFIX_BITS_FSH = """#version 150
+
+uniform sampler2D DiffuseSampler;
+
+in vec2 texCoord;
+in vec2 oneTexel;
+
+uniform vec2 InSize;
+
+uniform float Resolution;
+uniform float Saturation;
+uniform float MosaicSize;
+
+out vec4 fragColor;
+
+void main() {
+    vec2 mosaicInSize = InSize / MosaicSize;
+    vec2 mosaicTexCoord = floor(texCoord * mosaicInSize) / mosaicInSize;
+
+    vec4 baseTexel = texture(DiffuseSampler, mosaicTexCoord);
+
+    vec3 quantizedTexel = floor(baseTexel.rgb * Resolution) / Resolution;
+    float luma = dot(quantizedTexel, vec3(0.3, 0.59, 0.11));
+    vec3 chroma = (quantizedTexel - luma) * Saturation;
+    baseTexel.rgb = luma + chroma;
+    baseTexel.a = 1.0;
+
+    fragColor = baseTexel;
+}
+"""
+write("assets/minecraft/shaders/program/bits.fsh", BUGFIX_BITS_FSH)
+stats["bugfix_overrides"] += 1
+
+# MC-311582 "desert pyramid maps have one inconsistent pixel": the 26.4
+# texture IS the fix, so inject the exact 26.4 B. 1.21.1 has no such
+# decoration (the explorer-map expansion is a later unit), documented in
+# docs/bugfix_status.md as "resource staged, no 1.21.1 consumer yet".
+if asset_exists("textures/map/decorations/desert_pyramid.png"):
+    write("assets/minecraft/textures/map/decorations/desert_pyramid.png",
+          read_asset_bin("textures/map/decorations/desert_pyramid.png"), binary=True)
+    stats["bugfix_overrides"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

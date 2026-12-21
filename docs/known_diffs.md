@@ -2002,3 +2002,48 @@ lang 317 / loot 211 / tags 41 / converted_data 656）。verify 新增
 「Creative-tab coverage: 275 placements, 259 landed items, 1 explicit
 no-tab ids, 0 unplaced」；原有 279 guard ids、128 精确音效事件、
 1050 逐字节一致 + 1196 显式降维、0 mismatches 不变。
+
+# 口径更正 + 26.4 全量 bugfix 移植批次
+
+## 口径更正（重要）
+上一批「横切补齐」里把 MC-303702 / MC-307065 等按 SPEC 的「引擎层剔除」
+条款判为不移植，并据此没有修物品模型接缝。**该判定已被当前命令推翻**：
+所有 26.4 原版修复的 bug 都要移植，允许以 26.4 的 B 整体替换 1.21.1 的
+A，只有「整体替换会引发巨大不兼容」或「1.21.1 无该对象/不受该 bug 影响」
+才单列说明并给源码证据。逐条结果见 `docs/bugfix_status.md`（29 条全覆盖，
+0 条缺失）。上一批中相对应的「不移植」「剔除」表述以本批为准。
+
+## 本批实际改动
+- 8 个 bugfix mixin 接进两端配置（含上批 2 个）：
+  `ItemFrameCeilingDropMixin`、`MushroomLightRequirementMixin`、
+  `FaceBakeryUvShrinkFixMixin`（client）、
+  `WaterloggedFluidFallingFixMixin`、`ItemFrameFacingSyncMixin`、
+  `HangingEntityTrackingFixMixin`、`PassengerAutoJumpMixin`、
+  `ArmorStandPlacementRotationMixin`。
+- 用户点名的**物品模型接缝**已修：1.21.1 `FaceBakery.bakeQuad` 的
+  `uvShrinkRatio()` 收缩 UV 是缝隙根因，26.4 `FaceBakery` 无此收缩；
+  `@Redirect` 返回 0.0F，与 26.4 的 `sprite().getU(transformedU)` 等价。
+  26.4 的新模型体系（`items/` 定义、UVPair、QuadCollection）没有整体换
+  进来，因为那会替换整个烘焙/渲染链（巨大不兼容）。
+- 精确 A→B 同方法替换：MC-311726 `getSource(true)`→`getSource(false)`、
+  MC-311788 `trackingPosition()` 返回依附方块角点、MC-123848 −0.25F。
+- 资源层覆盖：MC-310051 的 bits.fsh 修复算术（26.4 的 `floor` 语义写进
+  1.21.1 的 `#version 150` 结构）、MC-311582 的 26.4 贴图原文件、
+  MC-311966 的 lang 键覆盖。
+- 注入器新增 `bugfix_overrides` 统计；verify 新增 2 个轴：29 个 bug 编号
+  全覆盖 + 8 个 mixin 两端接线。
+
+## 本批数值
+注入器 stats：assets 1340、models_item_converted 175、lang 318、
+loot 211、tags 41、converted_data 656、**bugfix_overrides 2**（shader 与
+贴图两个文件覆盖；lang 为第 3 个覆盖点，计入 lang 318）。
+verify：279 guard ids、128 精确音效事件、275 placements / 259 landed
+items / 0 unplaced、**29 bug ids / 0 missing / 33 statuses**、
+**8 bugfix mixins 两端齐**、1051 逐字节一致 + 1196 显式降维 +
+1 mod-only extras（1.21.1 路径的 bits.fsh 补丁）+ 0 mismatches。
+
+## 未闭合
+13 条按「不兼容边界 / 无需移植」单列，逐条证据在 `bugfix_status.md`；
+其中自动跳跃组只把能精确对应的 `!isPassenger()` 条件落到 1.21.1 原生
+承载，其余修复分散在 26.4 重写的物理/输入/网络协议里，整体替换属巨大
+不兼容。游戏内复现、差分快照、创造栏截图、专用服务器对拍仍未跑。

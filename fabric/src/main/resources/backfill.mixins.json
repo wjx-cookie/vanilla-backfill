@@ -26,7 +26,12 @@
     "ChestBlockEntityAccessor",
     "ChestHingeSoundMixin",
     "ItemFrameCeilingDropMixin",
-    "MushroomLightRequirementMixin"
+    "MushroomLightRequirementMixin",
+    "WaterloggedFluidFallingFixMixin",
+    "ItemFrameFacingSyncMixin",
+    "HangingEntityTrackingFixMixin",
+    "PassengerAutoJumpMixin",
+    "ArmorStandPlacementRotationMixin"
   ],
   "server": [],
   "client": [
@@ -39,7 +44,8 @@
     "SheepBabyTextureMixin",
     "CowVariantTextureMixin",
     "PigVariantTextureMixin",
-    "ChickenVariantTextureMixin"
+    "ChickenVariantTextureMixin",
+    "FaceBakeryUvShrinkFixMixin"
   ],
   "injectors": {
     "defaultRequire": 0
