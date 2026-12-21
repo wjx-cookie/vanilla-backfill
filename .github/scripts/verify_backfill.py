@@ -13,8 +13,9 @@ Five axes, all offline (input is the same 26.4 client jar the injector uses):
   3. Creative-tab coverage: every landed item id is either placed in a
      1.21.1 creative tab by the shared placement table (wired into both
      loaders) or explicitly listed as an id 26.4 itself has no tab for.
-  4. Vanilla-bugfix coverage: all 29 ids fixed in 26.4 are documented with
-     a status, and the bugfix mixins are wired into both loader configs.
+  4. Vanilla-bugfix coverage: every id in docs/bugfix_index.json (the 26.4
+     development cycle) has a status line, and the bugfix mixins are wired
+     into both loader configs. A 待判定 line is an explicit backlog entry.
   5. Injected-layer fidelity: for every file the injector copies verbatim
      (binary textures, blockstates, models, tags, loot, lang), the bytes in
      common/src/main/resources must equal the 26.4 jar's bytes. Files the
@@ -218,28 +219,42 @@ print("Creative-tab coverage: %d placements, %d landed items, %d explicit no-tab
 
 
 # ---- 4. vanilla-bugfix coverage --------------------------------------------
-# Current requirement: all 26.4 fixed vanilla bugs are accounted for; an
-# A->B replacement is allowed unless it is a giant incompatibility, in which
-# case docs/bugfix_status.md must state the evidence for that single item.
-BUGFIX_IDS = [
-    "MC-8959", "MC-44560", "MC-50749", "MC-123848", "MC-135211", "MC-135212",
-    "MC-262252", "MC-276879", "MC-278651", "MC-296053", "MC-299060",
-    "MC-303702", "MC-307065", "MC-310051", "MC-310131", "MC-310767",
-    "MC-311195", "MC-311265", "MC-311473", "MC-311582", "MC-311726",
-    "MC-311727", "MC-311773", "MC-311786", "MC-311788", "MC-311818",
-    "MC-311836", "MC-311859", "MC-311966",
-]
+# Requirement: every vanilla bug fixed in the 26.4 development cycle has a
+# status line in docs/bugfix_status.md. docs/bugfix_index.json is the single
+# source of truth (8 official snapshot changelogs, cross-checked against the
+# wiki Fixes sections); A->B replacement is allowed unless it is a giant
+# incompatibility, in which case the item needs source evidence. A "待判定"
+# line is an explicit backlog entry, NOT a claim that the bug was ported.
+BUGFIX_IDS = json.loads((ROOT / "docs/bugfix_index.json").read_text(
+    encoding="utf-8"))["ids"]
+STATUS_WORDS = ("已移植", "无需移植", "不兼容边界", "待判定")
 bugfix_doc = ROOT / "docs/bugfix_status.md"
 if not bugfix_doc.is_file():
     errors.append("docs/bugfix_status.md missing")
 else:
     text = bugfix_doc.read_text(encoding="utf-8")
-    missing = [i for i in BUGFIX_IDS if i not in text]
+    registered = set(re.findall(r"^\*\*(MC-\d+)\*\*", text, re.M))
+    missing = [i for i in BUGFIX_IDS if i not in registered]
     if missing:
-        errors.append("bugfix status missing entries: " + ", ".join(missing))
-    print("Vanilla-bugfix coverage: %d ids, %d missing, %d statuses"
-          % (len(BUGFIX_IDS), len(missing), sum(text.count(s) for s in
-             ("已移植", "无需移植", "不兼容边界"))))
+        errors.append("bugfix status missing entries: " + ", ".join(missing[:20]))
+    unknown = registered - set(BUGFIX_IDS)
+    if unknown:
+        errors.append("bugfix statuses not in index: " + ", ".join(sorted(unknown)[:20]))
+    # every registered id must carry one of the four status words on its line
+    unclassified = []
+    for line in text.splitlines():
+        m = re.match(r"^\*\*(MC-\d+)\*\*", line)
+        if m and not any(w in line for w in STATUS_WORDS):
+            unclassified.append(m.group(1))
+    if unclassified:
+        errors.append("bugfix status without a valid status word: "
+                      + ", ".join(unclassified[:20]))
+    counts = {w: sum(w in line for line in text.splitlines()
+                     if re.match(r"^\*\*(MC-\d+)\*\*", line))
+              for w in STATUS_WORDS}
+    print("Vanilla-bugfix coverage: %d indexed ids, %d missing, "
+          "statuses: " % (len(BUGFIX_IDS), len(missing))
+          + ", ".join("%s=%d" % kv for kv in counts.items()))
 
 bugfix_mixins = [
     "ItemFrameCeilingDropMixin", "MushroomLightRequirementMixin",
