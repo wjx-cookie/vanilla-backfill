@@ -49,25 +49,22 @@ public final class CreativeTabPlacements {
             new Placement("building_blocks", "pale_oak_door", "pale_oak_trapdoor"),
             new Placement("building_blocks", "pale_oak_trapdoor", "pale_oak_pressure_plate"),
             new Placement("building_blocks", "pale_oak_pressure_plate", "pale_oak_button"),
-            // poplar_set building subset (26.3): chained after the pale oak
-            // group. The pinned 26.4 CreativeModeTabs.java is not available
-            // locally, so this relative order is an explicit approximation,
-            // recorded in docs/known_diffs.md; the placements themselves keep
-            // every landed item reachable from a real 1.21.1 tab.
-            new Placement("building_blocks", "pale_oak_button", "poplar_planks"),
-            new Placement("building_blocks", "poplar_planks", "poplar_log"),
-            new Placement("building_blocks", "poplar_log", "stripped_poplar_log"),
-            new Placement("building_blocks", "stripped_poplar_log", "poplar_wood"),
-            new Placement("building_blocks", "poplar_wood", "stripped_poplar_wood"),
-            new Placement("building_blocks", "stripped_poplar_wood", "poplar_stairs"),
+            // poplar_set building subset: exact 26.4 CreativeModeTabs
+            // lambda$bootstrap$1 getstatic sequence (indices 117-129),
+            // directly after PALE_OAK_BUTTON. POPLAR_DOOR is skipped (card
+            // not landed), the other 12 kept in the exact relative order.
+            new Placement("building_blocks", "pale_oak_button", "poplar_log"),
+            new Placement("building_blocks", "poplar_log", "poplar_wood"),
+            new Placement("building_blocks", "poplar_wood", "stripped_poplar_log"),
+            new Placement("building_blocks", "stripped_poplar_log", "stripped_poplar_wood"),
+            new Placement("building_blocks", "stripped_poplar_wood", "poplar_planks"),
+            new Placement("building_blocks", "poplar_planks", "poplar_stairs"),
             new Placement("building_blocks", "poplar_stairs", "poplar_slab"),
             new Placement("building_blocks", "poplar_slab", "poplar_fence"),
             new Placement("building_blocks", "poplar_fence", "poplar_fence_gate"),
-            new Placement("building_blocks", "poplar_fence_gate", "poplar_button"),
-            new Placement("building_blocks", "poplar_button", "poplar_pressure_plate"),
-            new Placement("building_blocks", "poplar_pressure_plate", "poplar_trapdoor"),
-            new Placement("building_blocks", "poplar_trapdoor", "shelf_mushroom"),
-            new Placement("building_blocks", "shelf_mushroom", "red_shrub"),
+            new Placement("building_blocks", "poplar_fence_gate", "poplar_trapdoor"),
+            new Placement("building_blocks", "poplar_trapdoor", "poplar_pressure_plate"),
+            new Placement("building_blocks", "poplar_pressure_plate", "poplar_button"),
             new Placement("building_blocks", "mud_brick_wall", "resin_bricks"),
             new Placement("building_blocks", "resin_bricks", "resin_brick_stairs"),
             new Placement("building_blocks", "resin_brick_stairs", "resin_brick_slab"),
@@ -214,6 +211,11 @@ public final class CreativeTabPlacements {
             new Placement("natural_blocks", "cherry_sapling", "pale_oak_sapling"),
             new Placement("natural_blocks", "fern", "short_dry_grass"),
             new Placement("natural_blocks", "short_dry_grass", "bush"),
+            // 26.4 CreativeModeTabs lambda$bootstrap$7: RED_SHRUB sits
+            // between BUSH and DEAD_BUSH; SHELF_MUSHROOM between
+            // RED_MUSHROOM and CRIMSON_FUNGUS.
+            new Placement("natural_blocks", "bush", "red_shrub"),
+            new Placement("natural_blocks", "red_mushroom", "shelf_mushroom"),
             new Placement("natural_blocks", "torchflower", "cactus_flower"),
             new Placement("natural_blocks", "cactus_flower", "closed_eyeblossom"),
             new Placement("natural_blocks", "closed_eyeblossom", "open_eyeblossom"),

@@ -328,6 +328,74 @@ else:
                 errors.append("injected assets differ from 26.4 originals: "
                               + ", ".join(mismatches[:20]))
 
+# ---- 5b. pinned-source fidelity (creative tab order + shape formula) ------
+# The 26.4 client jar is present on CI. Read its bytecode (no game source is
+# copied into the mod) so that "equivalent" claims are checked against the
+# pinned snapshot rather than asserted in a comment.
+import importlib.util
+_src_jar = os.environ.get("BACKFILL_26_4_JAR", "")
+if not _src_jar and (ROOT / "26.4.jar").is_file():
+    _src_jar = str(ROOT / "26.4.jar")
+if _src_jar and Path(_src_jar).is_file():
+    try:
+        _spec = importlib.util.spec_from_file_location(
+            "classdump", ROOT / ".github/scripts/classdump.py")
+        _cd = importlib.util.module_from_spec(_spec)
+        _spec.loader.exec_module(_cd)
+        _z = zipfile.ZipFile(_src_jar)
+        _name = "net/minecraft/world/item/CreativeModeTabs.class"
+        if _name in _z.namelist():
+            _c = _cd.parse_class(_z.read(_name))
+            def _seq(method):
+                for _a, _nm, _de, _at in _c["methods"]:
+                    if _nm != method or "Code" not in _at: continue
+                    _r = _cd.Reader(_at["Code"])
+                    _r.u2(); _r.u2(); _ln = _r.u4(); _code = _r.take(_ln)
+                    return [m.group(1) for l in _cd.disasm(_code, _c["cp"])
+                            if (m := re.match(r"\s*\d+ 0xb2 net/minecraft/world/item/Items\.(\w+)", l))]
+                return []
+            _building = _seq("lambda$bootstrap$1")
+            _natural = _seq("lambda$bootstrap$7")
+            # 26.4 exact poplar sub-sequence -> landed id spelling; POPLAR_DOOR
+            # is deliberately skipped because that card has not landed.
+            _poplar = [x.lower() for x in _building
+                       if x.startswith("POPLAR_") and x != "POPLAR_DOOR"]
+            _poplar = [x for x in _poplar if x in landed_items]
+            _ours = [p[2] for p in placements
+                     if p[0] == "building_blocks" and p[2] in _poplar]
+            if _ours != _poplar:
+                errors.append("building_blocks poplar order differs from 26.4: "
+                              + "ours=" + ",".join(_ours) + " src=" + ",".join(_poplar))
+            for _id, _anchor, _after in (("shelf_mushroom", "RED_MUSHROOM", "CRIMSON_FUNGUS"),
+                                         ("red_shrub", "BUSH", "DEAD_BUSH")):
+                _want_seq = (_anchor, _id.upper(), _after)
+                if _anchor in _natural:
+                    _i = _natural.index(_anchor)
+                    if tuple(_natural[_i:_i + 3]) != _want_seq:
+                        errors.append("26.4 natural tab sequence differs from %s"
+                                      % (_want_seq,))
+                _p = [x for x in placements if x[2] == _id]
+                _want = _anchor.lower()
+                if _p and _p[0][1].strip('"') != _want:
+                    errors.append("natural_blocks %s anchor %s != 26.4 %s"
+                                  % (_id, _p[0][1], _want))
+            print("Pinned-source fidelity: creative tab order checked against 26.4 client jar")
+    except Exception as e:
+        errors.append("pinned-source fidelity axis failed: %s" % e)
+else:
+    print("Pinned-source fidelity: no 26.4 jar locally, skipped")
+
+# The shape formula is the exact 26.4 Block.column(DDDD) bytecode:
+# box(8-w/2, y1, 8-h/2, 8+w/2, y2, 8+h/2). 1.21.1 Block.box has the same
+# /16.0 scaling, so carrying these literals is an exact transcription.
+_sm = (ROOT / "common/src/main/java/vanillabackfill/content/poplar/ShelfMushroomBlock.java").read_text(encoding="utf-8")
+for _lit in ("8.0 - width / 2.0", "8.0 - depth / 2.0", "8.0 + width / 2.0",
+             "8.0 + depth / 2.0", "(8 - i * 2) / 16.0", "-(i * 1.5 - 4.5) / 16.0",
+             "-(i - 6) / 16.0", "1.0 - box.max(Direction.Axis.Z)",
+             "1.0 - box.min(Direction.Axis.Z)"):
+    if _lit not in _sm:
+        errors.append("shelf mushroom shape formula drifted: missing " + _lit)
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

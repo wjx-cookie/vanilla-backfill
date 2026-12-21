@@ -2066,9 +2066,14 @@ trapdoor 3.0 + `isValidSpawn=false`。1.21.1 拼写差异（`noCollission`、
 - 自建 `BlockSetType("poplar")` / `WoodType("poplar")` 代 26.4
   `BlockSetType.DEFAULT_WOOD` / `WoodType.POPLAR`：按钮/活板门/门声集取
   1.21.1 默认，不做假注册；26.4 的 sign atlas 条目因 sign 卡未落地不存在。
-- 26.4 `CreativeModeTabs.java` 本地无源码，12 条创造栏插入按「接在
-  pale_oak 组之后」链式落位，**相对顺序未经逐值核对**，只保证每个已落地
-  物品能从真实 1.21.1 tab 到达。
+- 自建 `BlockSetType` / `WoodType` 的声集与 atlas 差异如上；除此之外
+  创造栏顺序已**逐值核对**：26.4 client jar 的
+  `CreativeModeTabs.lambda$bootstrap$1` 字节码里 `Items.*` 取用序列
+  （117–129 号）为 POPLAR_LOG / WOOD / STRIPPED_LOG / STRIPPED_WOOD /
+  PLANKS / STAIRS / SLAB / FENCE / FENCE_GATE / DOOR / TRAPDOOR /
+  PRESSURE_PLATE / BUTTON，紧跟 `PALE_OAK_BUTTON`。12 条 placements
+  按此顺序复现，只跳过未落地的 `poplar_door`，并由 verify 的
+  pinned-source fidelity 轴对钉住 jar 自动比对，不再是"未经核对的链式落位"。
 
 **缺口（未落地，不冒充）**：`poplar_sapling` / `potted_poplar_sapling` 依赖
 未落地的 `poplar_trees` TreeGrower；三色 poplar 叶依赖 26.4
@@ -2078,7 +2083,7 @@ trapdoor 3.0 + `isValidSpawn=false`。1.21.1 拼写差异（`noCollission`、
 shelf 卡覆盖，不在本批内。期望快照里的「合成」一项因此未闭合；
 游戏内快照差分、专用服务器对拍照旧未跑，编译绿不是完成信号。
 
-## shelf_mushroom（行为卡，逐方法伪代码重写 + 三处显式近似）
+## shelf_mushroom（行为卡，逐方法伪代码重写 + 26.4 源码逐值核对）
 按 `ShelfMushroomBlock.txt` 全部 12 个方法块落到 1.21.1 原生承载：
 `HorizontalDirectionalBlock` + `BonemealableBlock`，`AGE`(0..1)、FACING
 默认北 / 0；canonical 支撑面 `isFaceSturdy`；放置时遍历
@@ -2086,30 +2091,45 @@ shelf 卡覆盖，不在本批内。期望快照里的「合成」一项因此�
 `updateShape` 在支撑方向被更新且不再可存活时返回空气；骨粉目标判定
 `AGE<1`、成功恒真、`setBlock(pos, state.setValue(AGE, AGE+1), 2)`；
 `isPathfindable` 恒假；rotate/mirror 走原生。
-26.4 `Blocks.java:2675` 的 `TERRACOTTA_YELLOW`、0.75F 弹跳恢复、
-0.5F 摔落距离缩减、不遮挡、POPPED 逐值落地（POPPED→DESTROY 为同构承载）。
+26.4 `Blocks.java:2675` 的 `TERRACOTTA_YELLOW`、不遮挡、POPPED 逐值
+落地（POPPED→DESTROY 为同构承载）；0.75F 弹跳恢复与 0.5F 摔落距离缩减
+是引擎侧属性，未落地，见下方边界说明。
 精确音效 `minecraft:block.shelf_mushroom.bounce`（26.3-snapshot-1 加入，
 5 个 bounce ogg）已进 `sound_gate` 硬门禁，不用相似音替代。
 
-**显式近似（三处，不冒充等价）**：
-- 1.21.1 无 `bounceRestitution` / `fallDistanceReduction` 属性：在
-  `fallOn` 里把传入摔落距离乘 0.5 后交给父类，再把实体落地前的负向
-  Y 速度取反乘 0.75 设回，播弹跳音；物品实体与 TNT 用 `EntityType.TNT`
-  判定豁免。与 26.4 引擎层的反弹链不是同一实现。
-- 1.21.1 无 `Block.column` / `Shapes.rotateHorizontal`：形状表把伪代码
-  四参数柱按「宽/高/z1/z2 像素盒 + `.move(0,(8-2i)/16, z偏移)`」展开，
-  再用绕 (8,8,8) 的四分之一旋转生成 4 方向 × 2 龄级表。伪代码四参数的
-  精确语义本地无 26.4 源码可逐值核对，**形状属近似**，龄级增长与贴壁
-  方向语义保留。
-- 26.4 `BlockSoundSets.SHELF_MUSHROOM` 借 `SoundType.WOOD`；
-  `BonemealableBlock.Type` 用已验证存在的 `NEIGHBOR_SPREADER`，
-  不猜 26.4 的骨粉分类。
+**源码核对更正（撤销早先两处"近似"自研）**：本地 `_audit/java/.../
+ShelfMushroomBlock.java` 与钉住 client.jar 字节码一直在手上，早先写成
+"形状属近似／本地无源码可核"是错的。核对结果：
+- 26.4 `Block.column(w, h, y1, y2)` 字节码 = `box(8-w/2, y1, 8-h/2,
+  8+w/2, y2, 8+h/2)`，是**沿 Y 的立柱**，不是沿 Z 的盒；1.21.1
+  `Block.box` 有完全相同的 `/16.0` 缩放。现按该式逐字重实现，
+  连同 `.move(0,(8-2i)/16, -(1.5i-4.5)/16)` / `-(i-6)/16`、
+  `Shapes.or(...).optimize()` 与两个龄级全部精确对应。
+- `Shapes.rotateHorizontal` 用 `BLOCK_ROT_Y_90/180/270`；其
+  `ROT_90_Y_NEG` 是 `P321` 且 X 反号，即 `(x,z)→(1-z,x)`（早先实现
+  用成了反向的 270°，EAST/SOUTH/WEST 全部错位）。现按 90/180/270
+  逐次作用于两个盒，因 `.move()` 后盒全落在 1/16 网格上，逐盒旋转再
+  or 与 26.4 `DiscreteVoxelShape.rotate` 体素等价。verify 的 pinned-source
+  fidelity 轴守住这些字面常量。
+- 26.4 `bounceOn` **只播音效**，不做速度修改；回弹与摔落距离缩减由
+  `BlockBehaviour.Properties.bounceRestitution(0.75F)` /
+  `fallDistanceReduction(0.5F)` 经引擎侧
+  `Entity.restituteMovementAfterCollisions`（含 `getEntityBounciness`、
+  `getEffectiveGravity`、`getAirDrag`、`SUPPRESSES_BOUNCE`、
+  `GameEvent.BOUNCE`）消费。早先在 `fallOn` 里乘 0.5 摔落距离、把落地
+  前 Y 速度取反乘 0.75 设回，是**擅自加的不存在行为**，已删除；现只在
+  1.21.1 原生 `fallOn` 钩子上做 `!(ItemEntity) && !(PrimedTnt)` 时播精确
+  音效，与 `bounceOn` 逐值对应。
 
-**未闭合**：卡里「支撑面不坚固 → 方块变空气并掉落」的掉落物由 1.21.1
-原生破坏链承担，未做 26.4 专属掉落量核对；26.4 的
-`rabbit_stew_from_shelf_mushroom` 配方与流浪商人交易未注入（会引入未落地
-数据链）；期望快照的「实体弹起」只做了静态实现，游戏内快照差分、
-专用服务器对拍照旧未跑。编译绿不等于验收完成。
+**仍属降级/缺口（不冒充等价）**：26.4 `BlockSoundSets.SHELF_MUSHROOM`
+借 `SoundType.WOOD`；`BonemealableBlock.Type` 用 1.21.1 的
+`NEIGHBOR_SPREADER`；26.4 的 4 参 `isValidBonemealTarget`、8 参
+`updateShape` 降到 1.21.1 的 3 参/6 参；实体反弹与 50% 摔落减免是
+**纯引擎物理链**，1.21.1 无承载，按边界单列而不伪造。卡里
+「支撑面不坚固 → 方块变空气并掉落」的掉落物由 1.21.1 原生破坏链承担，
+未做 26.4 专属掉落量核对；`rabbit_stew_from_shelf_mushroom` 配方与流浪
+商人交易未注入（会引入未落地数据链）；期望快照的「实体弹起」因此未
+闭合，游戏内快照差分、专用服务器对拍照旧未跑。编译绿不等于验收完成。
 
 ## red_shrub（单方块，等价承载）
 按 26.4 `Blocks.java:924` 与 `_spec/src/.../Blocks.txt [108]` 逐值落地到
