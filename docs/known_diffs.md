@@ -2433,4 +2433,6 @@ villager_trade 同口径），仅作 Java 表的生成源与验收基准；表�
 断言白名单 ⊆ `referenced_ogg`（防止白名单凭空放行）。1.21.1 原版资源层
 本来就带 classic cat / chicken 音效，这些事件在 26.4 自身即无独立音频。
 另给 workflow 的 Inject 步骤加 `tee inject.log`，失败注解与 error-detail
-现在能读到注入端输出。
+现在能读到注入端输出。`d41c374` 的 Verify 又暴露同一白名单在 verify 的
+ogg 集合轴上没同步（报 "sound ogg set != referenced set, missing 6"），
+已让两个门禁共用 `VANILLA_DANGLING_OGG` 的排除口径，不会再互相打架。

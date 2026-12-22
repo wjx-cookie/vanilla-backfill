@@ -186,7 +186,7 @@ print("Sound-gate coherence: %d exact event ids" % len(sound_ids))
 # A whole-library sounds.json / sounds/*.ogg drop previously slipped through
 # axis 3 as "mod-only extras" (the client jar has no audio channel), producing
 # a 717 MiB artifact full of unrelated Mojang sounds.
-from sound_gate import referenced_ogg
+from sound_gate import VANILLA_DANGLING_OGG, referenced_ogg
 sounds_json = RES / "assets/minecraft/sounds.json"
 sounds_dir = RES / "assets/minecraft/sounds"
 if sounds_json.is_file():
@@ -199,9 +199,13 @@ if sounds_json.is_file():
     if extra_keys or missing_keys:
         errors.append("sounds.json keys != landed event ids (extra %d, missing %d)"
                       % (len(extra_keys), len(missing_keys)))
-    if got != want:
+    # The six official 26.4 dangling refs carry no ogg in the asset index;
+    # inject_assets.py excludes exactly these from its must-exist check.
+    # Mirror that here so the two gates cannot disagree.
+    want_existing = want - VANILLA_DANGLING_OGG
+    if got != want_existing:
         errors.append("sound ogg set != referenced set (extra %d, missing %d)"
-                      % (len(got - want), len(want - got)))
+                      % (len(got - want_existing), len(want_existing - got)))
     print("Sound-channel precision: %d keys, %d ogg, 0 drift"
           % (len(full), len(got)))
 
