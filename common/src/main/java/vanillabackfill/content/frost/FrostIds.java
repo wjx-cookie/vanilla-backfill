@@ -36,13 +36,21 @@ public final class FrostIds {
         ));
     }
 
+    /** Card music_disc_flurry: 26.4 Items.java:2564-2566 registers
+     *  MUSIC_DISC_FLURRY with jukeboxPlayable(JukeboxSongs.FLURRY). */
+    public static Set<String> itemIds() {
+        return new LinkedHashSet<>(java.util.List.of("music_disc_flurry"));
+    }
+
     /** 26.4 SoundEvents.java:1361 BRITTLE_ICE_CRACK, :1357
-     *  ICE_CRYSTAL_AMBIENT. Both are absent from 1.21.1 and gated on exact
-     *  26.4 audio; no lookalike is substituted. block.icicle.land is NOT
+     *  ICE_CRYSTAL_AMBIENT, plus music_disc.flurry (jukebox_song/flurry.json
+     *  sound_event). All are absent from 1.21.1 and gated on exact 26.4
+     *  audio; no lookalike is substituted. block.icicle.land is NOT
      *  registered here because the icicle behaviour card has not landed. */
     public static Set<String> soundIds() {
         return new LinkedHashSet<>(java.util.List.of(
-            "block.brittle_ice.crack", "block.ice_crystal.ambient"
+            "block.brittle_ice.crack", "block.ice_crystal.ambient",
+            "music_disc.flurry"
         ));
     }
 }

@@ -181,6 +181,8 @@ COPPER_IDS = group_ids("common/src/main/java/vanillabackfill/content/copper/Copp
 # Their models/textures/item definitions are selected only because the
 # item-identity cards have landed; behaviour cards are explicit gaps.
 MAYHEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/mayhem/MayhemIds.java", "itemIds")
+# Card music_disc_flurry (冰封雪原): the disc item definition and texture.
+FROST_ITEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java", "itemIds")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS,
       "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS, "copper item ids:", COPPER_IDS,
       "1.21.11 item ids:", MAYHEM_IDS)
@@ -223,7 +225,8 @@ def asset_paths_for(ident):
 
 
 all_asset_paths = set()
-for ident in IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS:
+for ident in (IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS
+              + COPPER_IDS + MAYHEM_IDS + FROST_ITEM_IDS):
     all_asset_paths |= asset_paths_for(ident)
 # The "sulfur" landed id prefixes sulfur_spike assets in the same
 # channels; sulfur_spike has now landed as a behaviour card, so its asset
@@ -480,6 +483,8 @@ extra_lang_keys = [
     "item.minecraft.bordure_indented_banner_pattern.desc",
     # cards music_disc_tears / advancement_stay_hydrated / locator_bar
     "jukebox_song.minecraft.tears",
+    # card music_disc_flurry
+    "jukebox_song.minecraft.flurry",
     "advancements.husbandry.place_dried_ghast_in_water.title",
     "advancements.husbandry.place_dried_ghast_in_water.description",
     "dataPack.locator_bar.name",
@@ -495,7 +500,8 @@ extra_lang_keys = [
     "options.quitShortcuts.tooltip",
 ]
 incremental = pale_garden_convert.lang_entries(
-        lang, IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS + MAYHEM_IDS,
+        lang, (IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS
+               + MAYHEM_IDS + FROST_ITEM_IDS),
         extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
@@ -727,7 +733,9 @@ if pale_garden_convert.GAPS:
 # Registries.JUKEBOX_SONG (RegistryDataLoader.java:98/114), so the 26.4
 # tears.json is written verbatim. JukeboxSong.txt's 落地注意 claiming 1.21.1
 # has no such registry was checked against 1.21.1 source and is wrong.
-GHASTS_VERBATIM = ("jukebox_song/tears.json",)
+# music_disc_flurry (冰封雪原): 1.21.1 reads data/minecraft/jukebox_song/
+# *.json through Registries.JUKEBOX_SONG, so flurry.json is verbatim too.
+GHASTS_VERBATIM = ("jukebox_song/tears.json", "jukebox_song/flurry.json")
 for rel in GHASTS_VERBATIM:
     if not data_exists(rel):
         sys.exit("26.4 data missing: " + rel)

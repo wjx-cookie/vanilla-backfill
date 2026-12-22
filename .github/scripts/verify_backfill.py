@@ -556,6 +556,49 @@ if _zc is not None:
     print("name_tag_recipe: exact 26.4 lowering contract checked")
 
 
+# ---- 5e. music_disc_flurry exact contract ----------------------------------
+# The disc's observable behaviour comes from three exact 26.4 files (item
+# model, texture, jukebox_song data) plus the native 1.21.1 jukebox chain.
+# Assert their bytes and the registered item's properties, so "insert disc
+# -> plays flurry, comparator 7" is not a comment-level claim.
+if _zc is not None:
+    _flurry = {
+        "assets/minecraft/models/item/music_disc_flurry.json": "assets/minecraft/models/item/music_disc_flurry.json",
+        "assets/minecraft/textures/item/music_disc_flurry.png": "assets/minecraft/textures/item/music_disc_flurry.png",
+        "data/minecraft/jukebox_song/flurry.json": "data/minecraft/jukebox_song/flurry.json",
+    }
+    for _jrel, _irel in _flurry.items():
+        if _jrel not in _zc.namelist():
+            errors.append("music_disc_flurry: 26.4 jar missing " + _jrel)
+            continue
+        _got = ROOT / "common/src/main/resources" / _irel
+        if _got.is_file() and _got.read_bytes() != _zc.read(_jrel):
+            errors.append("music_disc_flurry: injected " + _irel
+                          + " is not byte-identical to 26.4")
+    _song = json.loads(_zc.read("data/minecraft/jukebox_song/flurry.json")) \
+        if "data/minecraft/jukebox_song/flurry.json" in _zc.namelist() else {}
+    for _key, _val in (("comparator_output", 7), ("length_in_seconds", 154.0),
+                       ("sound_event", "minecraft:music_disc.flurry")):
+        if _song.get(_key) != _val:
+            errors.append("music_disc_flurry: 26.4 jukebox_song %s != %s"
+                          % (_key, _val))
+    if _song.get("description", {}).get("translate") != "jukebox_song.minecraft.flurry":
+        errors.append("music_disc_flurry: jukebox_song description key drifted")
+    _fi = (ROOT / "common/src/main/java/vanillabackfill/content/frost/FrostItems.java").read_text(encoding="utf-8")
+    for _lit in ("stacksTo(1)", "Rarity.UNCOMMON", "jukeboxPlayable(FLURRY)",
+                 'Frost.vanilla("flurry")', "Registries.JUKEBOX_SONG"):
+        if _lit not in _fi:
+            errors.append("music_disc_flurry: FrostItems missing " + _lit)
+    # 26.4 Items.class must actually declare the disc with JukeboxSongs.FLURRY.
+    if _cdump is not None:
+        _ic = _cdump.parse_class(_zc.read("net/minecraft/world/item/Items.class"))
+        _icp = " ".join(_cdump.cp_str(_ic["cp"], i) for i in _ic["cp"])
+        for _lit in ("MUSIC_DISC_FLURRY", "jukeboxPlayable", "FLURRY"):
+            if _lit not in _icp:
+                errors.append("music_disc_flurry: 26.4 Items bytecode missing " + _lit)
+    print("music_disc_flurry: exact 26.4 data/model contract checked")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

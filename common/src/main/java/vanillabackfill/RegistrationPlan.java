@@ -47,6 +47,8 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:brown_harness", "minecraft:green_harness",
                         "minecraft:red_harness", "minecraft:black_harness",
                         "minecraft:music_disc_tears",
+                        // card music_disc_flurry (26.4 ice batch)
+                        "minecraft:music_disc_flurry",
                         // copper age items + armour material holder
                         "minecraft:copper",
                         "minecraft:copper_nugget", "minecraft:copper_sword",

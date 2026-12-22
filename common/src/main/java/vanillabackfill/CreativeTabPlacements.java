@@ -296,6 +296,11 @@ public final class CreativeTabPlacements {
             new Placement("tools_and_utilities", "cherry_chest_boat", "pale_oak_boat"),
             new Placement("tools_and_utilities", "pale_oak_boat", "pale_oak_chest_boat"),
             new Placement("tools_and_utilities", "music_disc_pigstep", "music_disc_tears"),
+            // 26.4 CreativeModeTabs lambda$bootstrap$18: MUSIC_DISC_TEARS,
+            // LAVA_CHICKEN, BOUNCE, FLURRY. The two middle discs are cards
+            // that have not landed, so FLURRY chains after TEARS (the exact
+            // nearest landed predecessor).
+            new Placement("tools_and_utilities", "music_disc_tears", "music_disc_flurry"),
             new Placement("combat", "stone_sword", "copper_sword"),
             new Placement("combat", "netherite_sword", "wooden_spear"),
             new Placement("combat", "wooden_spear", "stone_spear"),
@@ -460,6 +465,7 @@ public final class CreativeTabPlacements {
             "magenta_wool_slab",
             "magenta_wool_stairs",
             "mangrove_shelf",
+            "music_disc_flurry",
             "music_disc_tears",
             "netherite_horse_armor",
             "netherite_nautilus_armor",

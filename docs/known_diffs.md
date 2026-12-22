@@ -2221,3 +2221,36 @@ verify 第 5d 轴用同一 converter 从钉住 jar 算出期望文本，与 CI �
 1.21.1 无承载，不能按"自研等价"糊过去；`straw_bed` 需
 `EnvironmentAttributes.STRAW_BED_RULE` / `Stats.SLEEP_IN_STRAW_BED` /
 `AbstractBedBlock`，同属硬骨头。
+
+## music_disc_flurry（精确，无行为近似）
+按 `music_disc_tears` 的同构模式逐值落地：26.4 `Items.java:2564-2566`
+是 `stacksTo(1) / Rarity.UNCOMMON / jukeboxPlayable(JukeboxSongs.FLURRY)`，
+1.21.1 有 `Registries.JUKEBOX_SONG` 与 `Item.Properties.jukeboxPlayable`，
+故为原生精确承载。注入 `data/minecraft/jukebox_song/flurry.json` 逐字
+（comparator_output 7、length_in_seconds 154.0、
+sound_event `minecraft:music_disc.flurry`、描述键
+`jukebox_song.minecraft.flurry`），以及 `models/item/music_disc_flurry.json`
+（parent `template_music_disc`）与贴图逐字；`items/` 定义因 1.21.1 不读
+该通道、且原生模型已存在而不写。`music_disc.flurry` 进精确音效硬门禁，
+不打相似音替代。播放/停止/比较器输出/时长全由 1.21.1 原生唱片机链消费。
+
+verify 第 5e 轴对钉住 jar 校验三个注入文件逐字节相等、jukebox_song 四
+字段精确值、`FrostItems.java` 的必需字面量，并确认 26.4 `Items.class`
+字节码含 `MUSIC_DISC_FLURRY` / `FLURRY` / `jukeboxPlayable`；本地模拟注入
+的阴/阳测试都跑过（改坏模型即 FAIL）。创造栏按 26.4
+`CreativeModeTabs.lambda$bootstrap$18` 的 `TEARS → LAVA_CHICKEN → BOUNCE
+→ FLURRY` 序列，跳过两张未落地唱片后把 flurry 接在 `music_disc_tears` 后。
+
+**本轮判定为不能落地的两块（不写死数据）**：
+- `advancement_uh_oh`：进度 JSON 的实体条件用 26.4 `EntitySubPredicates`
+  的 `minecraft:entity_type` / `minecraft:flags` 子谓词格式，1.21.1 的
+  `entity_properties` 是扁平字段；且依赖未落地的 `sulfur_cube` 实体与
+  `#minecraft:sulfur_cube_archetype/explosive` 标签。注入只会是死数据。
+- `spear_loot_tables`：8 个箱子战利品表含 26.4 新格式条目/函数与未落地
+  id，`spear_many_mobs` 进度又用 26.4-only 触发器；按"行为一致"底线不
+  用显式降维冒充落地。
+
+**清点口径更新**：上一口径剩 39 个完全未动；本轮推进
+`music_disc_flurry`，剩 **38 个**。`golden_dandelion` 的行为载体已定位到
+26.4 `AgeableMob.class` / `Camel.class`（含 dandelion 引用），下一块可
+逐方法核其成长阻止链再落地配方/标签/方块层。

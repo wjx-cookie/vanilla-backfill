@@ -27,5 +27,6 @@ public final class Frost {
 
     public static void registerItems() {
         vanillabackfill.content.frost.FrostBlocks.registerItems();
+        vanillabackfill.content.frost.FrostItems.register();
     }
 }
