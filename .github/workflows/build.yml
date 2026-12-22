@@ -30,7 +30,9 @@ jobs:
       - name: Inject vanilla asset layer (into the built jar)
         run: python3 .github/scripts/inject_assets.py
       - name: Verify landed ids and injected asset layer
-        run: python3 .github/scripts/verify_backfill.py
+        run: |
+          set -o pipefail
+          python3 .github/scripts/verify_backfill.py 2>&1 | tee verify.log
       - name: Build
         run: |
           set -o pipefail
@@ -56,7 +58,8 @@ jobs:
       - name: Annotate errors
         if: failure()
         run: |
-          grep -E 'error:|FAILURE:|What went wrong|Could not|Caused by:|Execution failed|Cannot|unresolved|not found' build.log \
+          { cat verify.log 2>/dev/null; cat build.log 2>/dev/null; } \
+            | grep -E 'error:|FAILURE:|What went wrong|Could not|Caused by:|Execution failed|Cannot|unresolved|not found|VERIFY FAILED|^  - ' \
             | head -50 \
             | while IFS= read -r line; do echo "::error::${line:0:700}"; done || true
       - name: Publish error log
@@ -68,7 +71,8 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os, urllib.request
-          text = open('build.log', errors='replace').read()[-60000:]
+          text = (open('verify.log', errors='replace').read() if __import__('os').path.isfile('verify.log') else '') + (open('build.log', errors='replace').read() if __import__('os').path.isfile('build.log') else '')
+          text = text[-60000:]
           payload = {
             "name": "gradle-error-detail",
             "head_sha": os.environ["GH_SHA"],

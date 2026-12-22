@@ -572,7 +572,19 @@ if _zc is not None:
             errors.append("music_disc_flurry: 26.4 jar missing " + _jrel)
             continue
         _got = ROOT / "common/src/main/resources" / _irel
-        if _got.is_file() and _got.read_bytes() != _zc.read(_jrel):
+        if not _got.is_file():
+            continue
+        _src = _zc.read(_jrel)
+        if _irel.endswith(".png"):
+            # Binary channels are written with write_bytes: strict bytes.
+            _ok = _got.read_bytes() == _src
+        else:
+            # inject_assets.write() appends a trailing newline to text files
+            # that lack one; 26.4's JSON files have no final newline. Compare
+            # the exact bytes the injector is specified to produce.
+            _want = _src if _src.endswith(b"\n") else _src + b"\n"
+            _ok = _got.read_bytes() == _want
+        if not _ok:
             errors.append("music_disc_flurry: injected " + _irel
                           + " is not byte-identical to 26.4")
     _song = json.loads(_zc.read("data/minecraft/jukebox_song/flurry.json")) \

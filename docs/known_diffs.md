@@ -2250,6 +2250,16 @@ verify 第 5e 轴对钉住 jar 校验三个注入文件逐字节相等、jukebox
   id，`spear_many_mobs` 进度又用 26.4-only 触发器；按"行为一致"底线不
   用显式降维冒充落地。
 
+**一次真实 CI 失败与更正**：`2153540` 的 verify 步骤挂了，原因是新 5e
+轴把"逐字节相等"用错了对象——`inject_assets.write()` 会给不以 `\n` 结尾
+的文本补一个尾换行，而 26.4 的 `jukebox_song/flurry.json` 与
+`models/item/music_disc_flurry.json` 恰好都没有尾换行。门禁要求 jar 原文
+字节相等，于是把符合注入器规格的产物判成错。已改成：png 走严格字节，
+文本按注入器规定形态（原文 + 尾换行）比对，语义仍是"不许偏离 26.4 一个
+字节的内容"。本地模拟按真实 `write()` 语义重跑阴/阳测试通过。同时给
+workflow 的 verify 步骤加 `tee verify.log`，失败注解与 error-detail 现在
+能读到 verify 输出，不必靠猜。
+
 **清点口径更新**：上一口径剩 39 个完全未动；本轮推进
 `music_disc_flurry`，剩 **38 个**。`golden_dandelion` 的行为载体已定位到
 26.4 `AgeableMob.class` / `Camel.class`（含 dandelion 引用），下一块可
