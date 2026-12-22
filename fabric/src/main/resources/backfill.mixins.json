@@ -31,7 +31,8 @@
     "ItemFrameFacingSyncMixin",
     "HangingEntityTrackingFixMixin",
     "PassengerAutoJumpMixin",
-    "ArmorStandPlacementRotationMixin"
+    "ArmorStandPlacementRotationMixin",
+    "GoldenDandelionAgeLockMixin"
   ],
   "server": [],
   "client": [

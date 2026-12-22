@@ -301,6 +301,9 @@ public final class CreativeTabPlacements {
             // that have not landed, so FLURRY chains after TEARS (the exact
             // nearest landed predecessor).
             new Placement("tools_and_utilities", "music_disc_tears", "music_disc_flurry"),
+            // 26.4 CreativeModeTabs.lambda$bootstrap$24 (FOOD_AND_DRINKS):
+            // ... BEETROOT, GOLDEN_DANDELION, DRIED_KELP ...
+            new Placement("food_and_drinks", "beetroot", "golden_dandelion"),
             new Placement("combat", "stone_sword", "copper_sword"),
             new Placement("combat", "netherite_sword", "wooden_spear"),
             new Placement("combat", "wooden_spear", "stone_spear"),
@@ -465,6 +468,7 @@ public final class CreativeTabPlacements {
             "magenta_wool_slab",
             "magenta_wool_stairs",
             "mangrove_shelf",
+            "golden_dandelion",
             "music_disc_flurry",
             "music_disc_tears",
             "netherite_horse_armor",

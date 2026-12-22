@@ -47,6 +47,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/sets/SetsIds.java",
     "common/src/main/java/vanillabackfill/content/poplar/PoplarIds.java",
     "common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java",
+    "common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
@@ -609,6 +610,75 @@ if _zc is not None:
             if _lit not in _icp:
                 errors.append("music_disc_flurry: 26.4 Items bytecode missing " + _lit)
     print("music_disc_flurry: exact 26.4 data/model contract checked")
+
+
+# ---- 5f. golden_dandelion age-lock behaviour contract ---------------------
+# The card's observable behaviour (right-click a baby mob to lock/unlock its
+# age) is pinned on the 26.4 side to AgeableMob bytecode evidence and on the
+# 1.21.1 side to literal fragments in the mixin/helper sources. Without
+# both, "behaviour consistent" would again be a comment-level claim.
+if _zc is not None and _cdump is not None:
+    _age_c = _cdump.parse_class(_zc.read("net/minecraft/world/entity/AgeableMob.class"))
+    _age_txt = {}
+    for _a, _nm, _de, _at in _age_c["methods"]:
+        if "Code" not in _at: continue
+        _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _ln = _r.u4()
+        # Overloads share a method name (e.g. setAgeLocked); concatenate.
+        _age_txt[_nm] = _age_txt.get(_nm, "") + "\n" + "\n".join(
+            _cdump.disasm(_r.take(_ln), _age_c["cp"]))
+    _need = {
+        "defineSynchedData": ["AgeableMob.AGE_LOCKED", "java/lang/Boolean.valueOf"],
+        "canAgeUp": ["AgeableMob.isBaby:()Z", "AgeableMob.isAgeLocked:()Z"],
+        "canUseGoldenDandelion": ["Items.GOLDEN_DANDELION", "EntityTypeTags.CANNOT_BE_AGE_LOCKED",
+                                  "Mob.is:(Lnet/minecraft/tags/TagKey;)Z"],
+        "setAgeLockedData": ["AgeableMob.setAgeLocked:(Z)V", "AgeableMob.getBabyStartAge:()I",
+                             "AgeableMob.ageLockParticleTimer:I"],
+        "aiStep": ["AgeableMob.canAgeUp:()Z", "AgeableMob.makeAgeLockedParticle:",
+                   "AgeableMob.ageLockParticleTimer:I"],
+        "makeAgeLockedParticle": ["ParticleTypes.PAUSE_MOB_GROWTH", "ParticleTypes.RESET_MOB_GROWTH",
+                                  "ServerLevel.sendParticles:"],
+        "addAdditionalSaveData": ["AgeLocked"],
+        "readAdditionalSaveData": ["AgeLocked"],
+        "setAgeLocked": ["SoundEvents.GOLDEN_DANDELION_USE", "SoundEvents.GOLDEN_DANDELION_UNUSE",
+                         "Mob.setPersistenceRequired:()V"],
+    }
+    for _m, _lits in _need.items():
+        if _m not in _age_txt:
+            errors.append("golden_dandelion: 26.4 AgeableMob missing " + _m)
+            continue
+        for _lit in _lits:
+            if _lit not in _age_txt[_m]:
+                errors.append("golden_dandelion: 26.4 AgeableMob.%s bytecode missing %s"
+                              % (_m, _lit))
+    _mix = (ROOT / "common/src/main/java/vanillabackfill/mixin/GoldenDandelionAgeLockMixin.java").read_text(encoding="utf-8")
+    _hlp = (ROOT / "common/src/main/java/vanillabackfill/content/juvenile/AgeLockData.java").read_text(encoding="utf-8")
+    for _lit in ("method = \"defineSynchedData\"", "method = \"mobInteract\"",
+                 "method = \"aiStep\"", "method = \"addAdditionalSaveData\"",
+                 "method = \"readAdditionalSaveData\"", "tag.putBoolean(\"AgeLocked\"",
+                 "tag.getBoolean(\"AgeLocked\"", "InteractionResult.SUCCESS",
+                 "backfill$ageLockParticleTimer", "mob.setAge(mob.getAge() - 2)",
+                 "SoundSource.PLAYERS", "player.isCreative()"):
+        if _lit not in _mix:
+            errors.append("golden_dandelion: mixin missing " + _lit)
+    for _lit in ("EntityDataSerializers.BOOLEAN", "cannot_be_age_locked",
+                 "BABY_START_AGE = -24000", "return 40;",
+                 "pause_mob_growth", "reset_mob_growth", "timer % 40",
+                 "JuvenileBlocks.getGoldenDandelion()"):
+        if _lit not in _hlp:
+            errors.append("golden_dandelion: AgeLockData missing " + _lit)
+    # exact data files consumed by the behaviour
+    _tag = "data/minecraft/tags/entity_type/cannot_be_age_locked.json"
+    if _tag in _zc.namelist():
+        _vals = json.loads(_zc.read(_tag)).get("values", [])
+        if sorted(_vals) != ["minecraft:skeleton_horse", "minecraft:villager", "minecraft:zombie_horse"]:
+            errors.append("golden_dandelion: 26.4 cannot_be_age_locked tag drifted")
+    for _p in ("assets/minecraft/particles/pause_mob_growth.json",
+               "assets/minecraft/particles/reset_mob_growth.json",
+               "data/minecraft/recipe/golden_dandelion.json",
+               "data/minecraft/loot_table/blocks/golden_dandelion.json"):
+        if _p not in _zc.namelist():
+            errors.append("golden_dandelion: 26.4 jar missing " + _p)
+    print("golden_dandelion: 26.4 age-lock bytecode + 1.21.1 carrier contract checked")
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

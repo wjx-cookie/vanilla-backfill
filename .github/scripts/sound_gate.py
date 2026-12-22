@@ -26,6 +26,7 @@ ID_FILES = (
     "common/src/main/java/vanillabackfill/content/frost/FrostIds.java",
     "common/src/main/java/vanillabackfill/content/poplar/PoplarIds.java",
     "common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java",
+    "common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java",
 )
 
 

@@ -2261,6 +2261,62 @@ workflow 的 verify 步骤加 `tee verify.log`，失败注解与 error-detail �
 能读到 verify 输出，不必靠猜。
 
 **清点口径更新**：上一口径剩 39 个完全未动；本轮推进
-`music_disc_flurry`，剩 **38 个**。`golden_dandelion` 的行为载体已定位到
-26.4 `AgeableMob.class` / `Camel.class`（含 dandelion 引用），下一块可
-逐方法核其成长阻止链再落地配方/标签/方块层。
+`music_disc_flurry`，剩 **38 个**。
+
+## golden_dandelion（行为层 + 数据层，源码逐值核对）
+**卡片「幼年生物靠近该花→成长计时被阻止；远离后恢复」是宽泛转述，
+26.4 源码不是 proximity，而是右键使用切换年龄锁定。以钉住 client.jar
+的 `AgeableMob.class` 字节码为准**（逐方法反汇编核过）：
+- `defineSynchedData`：`AGE_LOCKED`（BOOLEAN）默认 false；
+  `add/readAdditionalSaveData` 读写 NBT `"AgeLocked"`。
+- `canUseGoldenDandelion(stack, isBaby, particleTimer, mob)`：`item ==
+  GOLDEN_DANDELION && isBaby && timer == 0 &&
+  !mob.is(EntityTypeTags.CANNOT_BE_AGE_LOCKED)`。
+- `mobInteract` 命中后 `setAgeLockedData()`：`setAgeLocked(!isAgeLocked())`、
+  `setAge(getBabyStartAge())`、`ageLockParticleTimer = 40`；消耗 1 个物品；
+  按切换后的锁定态播 `GOLDEN_DANDELION_USE` / `UNUSE`，解锁时
+  `setPersistenceRequired()`，静音实体不播，均 `SoundSource.PLAYERS`。
+- `canAgeUp() = isBaby() && !isAgeLocked()`；`aiStep` 对活体且
+  `getAge() != 0` 走 `canAgeUp() ? i++ : i--`，再 `setAge(i)`，并每刻
+  `makeAgeLockedParticle`（40 刻节奏，`PAUSE_MOB_GROWTH` /
+  `RESET_MOB_GROWTH`，sprite `minecraft:glint`）。
+
+**1.21.1 承载（不换任何原版层）**：`GoldenDandelionAgeLockMixin` 在
+`AgeableMob` 的 `defineSynchedData` / `mobInteract` / `aiStep` /
+`add/readAdditionalSaveData` 原生钩子上注入；`@Unique` 计时器字段代替
+26.4 的 `ageLockParticleTimer`，`AgeLockData` 持有 accessor、黑名单
+TagKey、`canUse`、`setAgeLockedData`、`makeParticle`。1.21.1 的 aiStep
+本就对 `i<0` 做 `++i`，TAIL 注入对锁定幼体 `setAge(getAge()-2)` 得净
+`i-1`，与 26.4 `!canAgeUp()` 分支逐值一致；粒子计时链按 26.4 语义承载。
+
+**数据/资产（精确）**：`Blocks.java:1034` 的
+`FlowerBlock(MobEffects.SATURATION, 0.35F, ...)`（mapColor PLANT、
+instabreak、offsetType XZ）与 `FlowerPotBlock` 由 `JuvenileBlocks` 在
+双端注册；声音集借 `SoundType.GRASS`、`POPPED` 借 `DESTROY` 与其余组
+同口径。`recipe/golden_dandelion.json`、
+`recipe/yellow_dye_from_golden_dandelion.json` 及两条配方书进度走既有
+converter；`tags/entity_type/cannot_be_age_locked.json`（zombie_horse /
+skeleton_horse / villager，全是 1.21.1 实体）逐字；两个粒子定义逐字；
+`item.golden_dandelion.use/unuse` 进精确音效门禁（132 事件）；创造栏按
+`CreativeModeTabs.lambda$bootstrap$24` 在 `beetroot` 后插入。
+
+**显式缺口（不写死数据/不冒充等价）**：
+- `suspicious_stew_from_golden_dandelion` 的 result 带
+  `minecraft:suspicious_stew_effects` 组件，1.21.1 配方 result 不支持
+  components；注入会产出无饱和效果的汤（可观察行为不同），故整条配方
+  与其配方书进度都不注入。
+- `villager_trade/wandering_trader/emerald_golden_dandelion.json`：1.21.1
+  无 VILLAGER_TRADE 注册表（与 saddle_recipe 同口径）。
+- `Tadpole` 在 26.4 覆盖 `getBabyStartAge()`，本实现用 AgeableMob 默认
+  `-24000`；`BeehiveBlockEntity$Occupant.updateBeeAge`、`Llama.handleEating`
+  等 26.4 其它 isAgeLocked 消费点未逐条复刻。
+- `small_flowers` 标签 26.4 增列了 golden_dandelion，1.21.1 原生标签
+  未整体覆盖（避免 unbound 引用），此差异单列。
+
+**验收**：verify 第 5f 轴把 26.4 `AgeableMob` 九个方法的字节码指纹与
+1.21.1 mixin/helper 的必需字面量双向钉死，阴性测试（把 `-2` 改成
+`-1`）确实 FAIL；`check_mixins.py` 仍验产物 refmap。**运行时行为未经
+游戏内实测**，编译绿与静态契约不等于行为验收。
+
+**清点口径更新（本轮）**：上一口径剩 38 个完全未动；本轮推进
+`golden_dandelion`，剩 **37 个**。

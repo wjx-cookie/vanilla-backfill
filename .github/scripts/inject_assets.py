@@ -165,8 +165,10 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/sets/SetsIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/poplar/PoplarIds.java"))
-             | set(group_block_ids("common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java")))
-PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves"]
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java"))
+             | set(group_block_ids("common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java")))
+PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves",
+                "pause_mob_growth", "reset_mob_growth"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
 # Cards ghast_harness + music_disc_tears: 16 dyed harnesses and the Tears
@@ -183,6 +185,8 @@ COPPER_IDS = group_ids("common/src/main/java/vanillabackfill/content/copper/Copp
 MAYHEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/mayhem/MayhemIds.java", "itemIds")
 # Card music_disc_flurry (冰封雪原): the disc item definition and texture.
 FROST_ITEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java", "itemIds")
+# Card golden_dandelion (幼年与音效变体): the flower's item model/texture.
+JUVENILE_ITEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java", "itemIds")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS,
       "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS, "copper item ids:", COPPER_IDS,
       "1.21.11 item ids:", MAYHEM_IDS)
@@ -226,7 +230,7 @@ def asset_paths_for(ident):
 
 all_asset_paths = set()
 for ident in (IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS
-              + COPPER_IDS + MAYHEM_IDS + FROST_ITEM_IDS):
+              + COPPER_IDS + MAYHEM_IDS + FROST_ITEM_IDS + JUVENILE_ITEM_IDS):
     all_asset_paths |= asset_paths_for(ident)
 # The "sulfur" landed id prefixes sulfur_spike assets in the same
 # channels; sulfur_spike has now landed as a behaviour card, so its asset
@@ -485,6 +489,9 @@ extra_lang_keys = [
     "jukebox_song.minecraft.tears",
     # card music_disc_flurry
     "jukebox_song.minecraft.flurry",
+    # card golden_dandelion
+    "subtitles.item.golden_dandelion.use",
+    "subtitles.item.golden_dandelion.unuse",
     "advancements.husbandry.place_dried_ghast_in_water.title",
     "advancements.husbandry.place_dried_ghast_in_water.description",
     "dataPack.locator_bar.name",
@@ -501,7 +508,7 @@ extra_lang_keys = [
 ]
 incremental = pale_garden_convert.lang_entries(
         lang, (IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS
-               + MAYHEM_IDS + FROST_ITEM_IDS),
+               + MAYHEM_IDS + FROST_ITEM_IDS + JUVENILE_ITEM_IDS),
         extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
@@ -1093,6 +1100,39 @@ if asset_exists("textures/map/decorations/desert_pyramid.png"):
     write("assets/minecraft/textures/map/decorations/desert_pyramid.png",
           read_asset_bin("textures/map/decorations/desert_pyramid.png"), binary=True)
     stats["bugfix_overrides"] += 1
+
+# ---- 5h. golden_dandelion card (幼年与音效变体) ---------------------------
+# Exact 26.4 recipe / recipe-book advancement / verbatim entity tag.
+# The suspicious-stew recipe is intentionally NOT injected: its result
+# carries minecraft:suspicious_stew_effects components, a 26.4-only recipe
+# result shape 1.21.1 cannot express. Injecting it would produce a stew
+# without the saturation effect (a behaviour difference), so it is an
+# explicit gap, not a silent lowering. The villager_trade channel has no
+# 1.21.1 registry either (documented in known_diffs.md).
+JUVENILE_RECIPES = ("golden_dandelion", "yellow_dye_from_golden_dandelion")
+for name in JUVENILE_RECIPES:
+    rel = "recipe/" + name + ".json"
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+    stats["converted_data"] += 1
+    # exact recipe-book unlock advancement shipped for this recipe name
+    matches = [p for p in ENTRIES if p.startswith(DATA + "advancement/recipes/")
+               and p.endswith("/" + name + ".json")]
+    if not matches:
+        sys.exit("26.4 recipe-book advancement missing for " + name)
+    for p in matches:
+        rel = p[len(DATA):]
+        write("data/minecraft/" + rel, pale_garden_convert.convert_advancement(read_data(rel)))
+        stats["converted_data"] += 1
+# 26.4 EntityTypeTags.CANNOT_BE_AGE_LOCKED: all three values are 1.21.1
+# entity types, so the tag is verbatim and the age-lock check can read it.
+JUVENILE_VERBATIM_TAGS = ("tags/entity_type/cannot_be_age_locked.json",)
+for rel in JUVENILE_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

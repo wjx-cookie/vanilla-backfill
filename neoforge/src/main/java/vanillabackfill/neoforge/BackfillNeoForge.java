@@ -71,6 +71,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.CopperAge.registerSounds();
             vanillabackfill.content.Frost.registerSounds();
             vanillabackfill.content.Speleothems.registerSounds();
+            vanillabackfill.content.Juvenile.registerSounds();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ARMOR_MATERIAL) {
             // CopperArmorMaterial.touch() is idempotent; whichever window
@@ -92,6 +93,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Frost.registerBlocks();
             vanillabackfill.content.ContentSets.registerBlocks();
             vanillabackfill.content.Speleothems.registerBlocks();
+            vanillabackfill.content.Juvenile.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             PaleGarden.register();
@@ -105,6 +107,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Frost.registerItems();
             vanillabackfill.content.ContentSets.registerItems();
             vanillabackfill.content.Speleothems.registerItems();
+            vanillabackfill.content.Juvenile.registerItems();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
@@ -115,6 +118,7 @@ public final class BackfillNeoForge {
         // Fabric calls this through Vegetation.register(); RegisterEvent has
         // no PARTICLE_TYPE window wired above, so land it here. Idempotent.
         vanillabackfill.content.vegetation.VegetationParticles.register();
+        vanillabackfill.content.Juvenile.registerParticles();
         vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
     }
 }
