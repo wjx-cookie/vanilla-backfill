@@ -2325,3 +2325,54 @@ skeleton_horse / villager，全是 1.21.1 实体）逐字；两个粒子定义�
 
 **清点口径更新（本轮）**：上一口径剩 38 个完全未动；本轮推进
 `golden_dandelion`，剩 **37 个**。
+
+## note_block_trumpet（A→B 承载 + 精确音效，源码逐值核对）
+**卡片「音符盒上方放对应铜块」是宽泛转述**：26.4 `NoteBlock.setInstrument`
+先查 `pos.above().instrument().worksAboveNoteBlock()`（仅 MOB_HEAD/CUSTOM
+为真，走头颅自定义音效分支），否则取 `pos.below().instrument()`；
+铜块是 BASE_BLOCK（`worksAboveNoteBlock=false`），故**铜块在音符盒下方**
+时 INSTRUMENT 才被设为 TRUMPET*。以钉住 client.jar 字节码为准。
+
+**26.4 侧证据**：`NoteBlockInstrument.<clinit>` 新增四个 BASE_BLOCK 枚举
+（TRUMPET / TRUMPET_EXPOSED / TRUMPET_OXIDIZED / TRUMPET_WEATHERED，
+序列化名 trumpet*，音效 Holder `SoundEvents.NOTE_BLOCK_TRUMPET*`）；
+`SoundEvents.class` 精确 id `block.note_block.trumpet*` 四个；
+`Blocks.java:5085-5101` 的 COPPER_BLOCK 集合按 UNAFFECTED/EXPOSED/
+WEATHERED/OXIDIZED 映射四个音色，CUT_COPPER / CHISELED_COPPER /
+CUT_COPPER_STAIRS / CUT_COPPER_SLAB 经 `Properties.ofFullCopy` 继承，
+其余铜方块（门、活板门、格栅、灯泡、铜箱、雕像、栅栏、锁链、灯笼、
+避雷针）用全新 Properties 保持默认 HARP。连同每组的涂蜡版，
+**精确家族 5×4×2 = 40 个方块 id**，逐一核过：1.21.1 全部存在，
+26.4 jar 的 blockstates 也全部存在。
+`NoteBlock.triggerEvent` 的可观察语义：isTunable 时
+`note = state.getValue(NOTE)`、`pitch = getPitchFromNote(note)`
+（字节码 `(float)Math.pow(2.0, (note-12)/12.0)`）、
+`addParticle(ParticleTypes.NOTE, x+0.5, y+1.2, z+0.5, note/24.0, 0,0)`，
+再以 `SoundSource.RECORDS`、音量 3.0F、该 pitch 播放 instrument 的音效。
+
+**1.21.1 承载**：`NoteBlockInstrument` 枚举无 TRUMPET、
+`BlockBehaviour.BlockStateBase.instrument` 是 final，无法逐值承载；
+`NoteBlockTrumpetMixin` 在原版 `triggerEvent` HEAD 判定下方方块 id 是否
+属于那 40 个，是则按上述 26.4 语义播 `TrumpetInstruments` 注册的四个
+精确 SoundEvent，否则完全走原版。`TrumpetInstruments` 的 40 id 集合与
+四状态→音色映射直接照 26.4 的 switch 生成；四个音效进精确音效硬门禁
+（136 事件），无相似音替代。`tags/block/copper.json` 与
+`tags/item/copper.json`（26.4 的 8 值铜块标签，全为 1.21.1 原生 id）
+逐字注入作数据层保真。
+
+**显式差异（不冒充等价）**：1.21.1 音符盒 BlockState 的 INSTRUMENT 属性
+仍是 HARP（无法表达 trumpet），调试屏/数据包读取该属性与 26.4 不同；
+26.4 用 `playSeededSound(..., random.nextLong())`，1.21.1 侧用
+`playSound`，seed 只影响同帧并发随机，不改变音源/音量/音高/粒子。
+`useWithoutItem` 调音、`neighborChanged` 红石响应、`NOTE` 属性与粒子
+均保留 1.21.1 原生链（TRUMPET 是 BASE_BLOCK，isTunable=true，与 26.4 一致）。
+
+**验收**：verify 第 5g 轴双向钉死 26.4 侧（枚举字节码、四个精确
+SoundEvents id、triggerEvent 常量、pitch 公式）与 1.21.1 侧（40 id 集合、
+mixin 的 `pos.below()`、`NoteBlock.NOTE`、3.0F、粒子常量、音源）。
+本轮还清了一个**门禁自身漏洞**：字面量检查原先读整份源码，注释里写了
+`3.0F` 就能让"改成 2.0F"的阴性测试漏过；现统一用 `code_only()` 去掉
+Java 注释后再比，阴性测试确实 FAIL，阳性 OK。
+
+**清点口径更新（本轮）**：上一口径剩 37 个完全未动；本轮推进
+`note_block_trumpet`，剩 **36 个**。

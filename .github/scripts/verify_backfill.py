@@ -612,6 +612,23 @@ if _zc is not None:
     print("music_disc_flurry: exact 26.4 data/model contract checked")
 
 
+def code_only(text):
+    """Strip Java comments so contract literals must exist in real code."""
+    out = []
+    in_block = False
+    for line in text.split("\n"):
+        t = line.strip()
+        if in_block:
+            if "*/" in t: in_block = False
+            continue
+        if t.startswith("/*"):
+            if "*/" not in t: in_block = True
+            continue
+        if t.startswith("//") or t.startswith("*"): continue
+        out.append(line)
+    return "\n".join(out)
+
+
 # ---- 5f. golden_dandelion age-lock behaviour contract ---------------------
 # The card's observable behaviour (right-click a baby mob to lock/unlock its
 # age) is pinned on the 26.4 side to AgeableMob bytecode evidence and on the
@@ -652,20 +669,21 @@ if _zc is not None and _cdump is not None:
                               % (_m, _lit))
     _mix = (ROOT / "common/src/main/java/vanillabackfill/mixin/GoldenDandelionAgeLockMixin.java").read_text(encoding="utf-8")
     _hlp = (ROOT / "common/src/main/java/vanillabackfill/content/juvenile/AgeLockData.java").read_text(encoding="utf-8")
+    _mix_code = code_only(_mix)
     for _lit in ("method = \"defineSynchedData\"", "method = \"mobInteract\"",
                  "method = \"aiStep\"", "method = \"addAdditionalSaveData\"",
                  "method = \"readAdditionalSaveData\"", "tag.putBoolean(\"AgeLocked\"",
                  "tag.getBoolean(\"AgeLocked\"", "InteractionResult.SUCCESS",
                  "backfill$ageLockParticleTimer", "mob.setAge(mob.getAge() - 2)",
                  "SoundSource.PLAYERS", "player.isCreative()"):
-        if _lit not in _mix:
+        if _lit not in _mix_code:
             errors.append("golden_dandelion: mixin missing " + _lit)
     for _lit in ("EntityDataSerializers.BOOLEAN", "cannot_be_age_locked",
                  "BABY_START_AGE = -24000", "return 40;",
                  "pause_mob_growth", "reset_mob_growth", "timer % 40",
                  "ServerLevel server", "getRandomY()",
                  "JuvenileBlocks.getGoldenDandelion()"):
-        if _lit not in _hlp:
+        if _lit not in code_only(_hlp):
             errors.append("golden_dandelion: AgeLockData missing " + _lit)
     # exact data files consumed by the behaviour
     _tag = "data/minecraft/tags/entity_type/cannot_be_age_locked.json"
@@ -680,6 +698,75 @@ if _zc is not None and _cdump is not None:
         if _p not in _zc.namelist():
             errors.append("golden_dandelion: 26.4 jar missing " + _p)
     print("golden_dandelion: 26.4 age-lock bytecode + 1.21.1 carrier contract checked")
+
+
+# ---- 5g. note_block_trumpet contract ---------------------------------------
+# 26.4 side: the four TRUMPET enum values, their exact SoundEvents ids and
+# the native NoteBlock.triggerEvent constants. 1.21.1 side: the exact 40
+# copper-family ids, the 26.4 pitch formula, volume/source/particle literals
+# in the mixin. No "trumpet exists" claim is allowed without both halves.
+if _zc is not None and _cdump is not None:
+    _ni = _cdump.parse_class(_zc.read(
+        "net/minecraft/world/level/block/state/properties/NoteBlockInstrument.class"))
+    _nitxt = {}
+    for _a, _nm, _de, _at in _ni["methods"]:
+        if "Code" not in _at: continue
+        _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _ln = _r.u4()
+        try:
+            _nitxt[_nm] = _nitxt.get(_nm, "") + "\n" + "\n".join(
+                _cdump.disasm(_r.take(_ln), _ni["cp"]))
+        except Exception: pass
+    _cl = _nitxt.get("<clinit>", "")
+    for _lit in ('"TRUMPET"', '"trumpet"', '"TRUMPET_EXPOSED"',
+                 '"trumpet_exposed"', '"TRUMPET_OXIDIZED"', '"trumpet_oxidized"',
+                 '"TRUMPET_WEATHERED"', '"trumpet_weathered"',
+                 "SoundEvents.NOTE_BLOCK_TRUMPET:", "SoundEvents.NOTE_BLOCK_TRUMPET_EXPOSED:",
+                 "SoundEvents.NOTE_BLOCK_TRUMPET_OXIDIZED:", "SoundEvents.NOTE_BLOCK_TRUMPET_WEATHERED:",
+                 "NoteBlockInstrument$Type.BASE_BLOCK"):
+        if _lit not in _cl:
+            errors.append("note_block_trumpet: 26.4 NoteBlockInstrument.<clinit> missing " + _lit)
+    _se = _cdump.parse_class(_zc.read("net/minecraft/sounds/SoundEvents.class"))
+    _sep = " ".join(_cdump.cp_str(_se["cp"], i) for i in _se["cp"])
+    for _id in ("block.note_block.trumpet", "block.note_block.trumpet_exposed",
+                "block.note_block.trumpet_oxidized", "block.note_block.trumpet_weathered"):
+        if _id not in _sep:
+            errors.append("note_block_trumpet: 26.4 SoundEvents missing " + _id)
+    # 26.4 NoteBlock.triggerEvent / getPitchFromNote exact constants.
+    _nb = _cdump.parse_class(_zc.read("net/minecraft/world/level/block/NoteBlock.class"))
+    _nbt = {}
+    for _a, _nm, _de, _at in _nb["methods"]:
+        if "Code" not in _at: continue
+        _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _ln = _r.u4()
+        try: _nbt[_nm] = "\n".join(_cdump.disasm(_r.take(_ln), _nb["cp"]))
+        except Exception: pass
+    _tr = _nbt.get("triggerEvent", "")
+    for _lit in ("NoteBlockInstrument.isTunable:()Z", "ParticleTypes.NOTE",
+                 "SoundSource.RECORDS", "3.0", "1.2", "24.0",
+                 "NoteBlock.getPitchFromNote:"):
+        if _lit not in _tr:
+            errors.append("note_block_trumpet: 26.4 triggerEvent missing " + _lit)
+    _pf = _nbt.get("getPitchFromNote", "")
+    for _lit in ("Math.pow", "12.0"):
+        if _lit not in _pf:
+            errors.append("note_block_trumpet: 26.4 getPitchFromNote missing " + _lit)
+    # 1.21.1 carriers
+    _ti = (ROOT / "common/src/main/java/vanillabackfill/content/juvenile/TrumpetInstruments.java").read_text(encoding="utf-8")
+    for _lit in ('"copper_block"', '"cut_copper"', '"chiseled_copper"',
+                 '"cut_copper_stairs"', '"cut_copper_slab"',
+                 '"exposed_"', '"weathered_"', '"oxidized_"', '"waxed_"',
+                 "block.note_block.trumpet_exposed", "block.note_block.trumpet_weathered",
+                 "block.note_block.trumpet_oxidized",
+                 "createVariableRangeEvent", "BuiltInRegistries.BLOCK.getKey"):
+        if _lit not in code_only(_ti):
+            errors.append("note_block_trumpet: TrumpetInstruments missing " + _lit)
+    _nm = (ROOT / "common/src/main/java/vanillabackfill/mixin/NoteBlockTrumpetMixin.java").read_text(encoding="utf-8")
+    for _lit in ('method = "triggerEvent"', "pos.below()", "NoteBlock.NOTE",
+                 "Math.pow(2.0, (note - 12) / 12.0)", "ParticleTypes.NOTE",
+                 "SoundSource.RECORDS", "3.0F", "note / 24.0", "1.2",
+                 "cir.setReturnValue(true)", "BackfillGuards.active()"):
+        if _lit not in code_only(_nm):
+            errors.append("note_block_trumpet: mixin missing " + _lit)
+    print("note_block_trumpet: 26.4 bytecode + 1.21.1 carrier contract checked")
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

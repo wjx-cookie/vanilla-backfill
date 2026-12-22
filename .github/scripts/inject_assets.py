@@ -1127,7 +1127,15 @@ for name in JUVENILE_RECIPES:
         stats["converted_data"] += 1
 # 26.4 EntityTypeTags.CANNOT_BE_AGE_LOCKED: all three values are 1.21.1
 # entity types, so the tag is verbatim and the age-lock check can read it.
-JUVENILE_VERBATIM_TAGS = ("tags/entity_type/cannot_be_age_locked.json",)
+JUVENILE_VERBATIM_TAGS = (
+    "tags/entity_type/cannot_be_age_locked.json",
+    # card note_block_trumpet: 26.4 BlockTags/ItemTags.COPPER, all 8 values
+    # are 1.21.1 vanilla block ids (the four weathering copper blocks and
+    # their waxed variants). Additive data-layer fidelity; the trumpet
+    # carrier itself is the NoteBlock.triggerEvent mixin.
+    "tags/block/copper.json",
+    "tags/item/copper.json",
+)
 for rel in JUVENILE_VERBATIM_TAGS:
     if not data_exists(rel):
         sys.exit("26.4 data missing: " + rel)

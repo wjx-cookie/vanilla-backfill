@@ -25,11 +25,15 @@ public final class JuvenileIds {
         return new LinkedHashSet<>(java.util.List.of("golden_dandelion"));
     }
 
-    /** 26.4 SoundEvents.java: item.golden_dandelion.use / .unuse, both
-     *  absent from 1.21.1 and gated on exact 26.4 audio. */
+    /** 26.4 SoundEvents.java: item.golden_dandelion.use / .unuse plus the
+     *  four block.note_block.trumpet* ids. All are absent from 1.21.1 and
+     *  gated on exact 26.4 audio. */
     public static Set<String> soundIds() {
         return new LinkedHashSet<>(java.util.List.of(
-            "item.golden_dandelion.use", "item.golden_dandelion.unuse"
+            "item.golden_dandelion.use", "item.golden_dandelion.unuse",
+            // card note_block_trumpet (26.4 SoundEvents.java)
+            "block.note_block.trumpet", "block.note_block.trumpet_exposed",
+            "block.note_block.trumpet_oxidized", "block.note_block.trumpet_weathered"
         ));
     }
 

@@ -32,7 +32,8 @@
     "HangingEntityTrackingFixMixin",
     "PassengerAutoJumpMixin",
     "ArmorStandPlacementRotationMixin",
-    "GoldenDandelionAgeLockMixin"
+    "GoldenDandelionAgeLockMixin",
+    "NoteBlockTrumpetMixin"
   ],
   "server": [],
   "client": [
