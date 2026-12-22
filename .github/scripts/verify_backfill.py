@@ -100,6 +100,23 @@ def group_block_ids(path):
 errors = []
 
 
+# Sound-gate whitelist integrity: the six official 26.4 dangling ogg refs
+# must actually be referenced by the kept sounds.json, otherwise the
+# whitelist could silently excuse a mistyped event or a substitute audio.
+_sj = RES / "assets/minecraft/sounds.json"
+if _sj.is_file():
+    sys.path.insert(0, str(ROOT / ".github/scripts"))
+    import sound_gate
+    _ref = sound_gate.referenced_ogg(json.loads(_sj.read_text(encoding="utf-8")),
+                                     sound_gate.required_sound_events())
+    _missing = sound_gate.VANILLA_DANGLING_OGG - _ref
+    if _missing:
+        errors.append("sound gate: dangling-ogg whitelist names not referenced "
+                      "by 26.4 sounds.json: " + ", ".join(sorted(_missing)))
+    print("Sound-gate dangling-ogg whitelist: %d names, %d unreferenced"
+          % (len(sound_gate.VANILLA_DANGLING_OGG), len(_missing)))
+
+
 # ---- 1. landed-id coherence ------------------------------------------------
 group_blocks = set()
 for f in ID_FILES:

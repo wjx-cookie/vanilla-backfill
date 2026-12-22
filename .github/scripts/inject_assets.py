@@ -37,7 +37,8 @@ import sys
 import zipfile
 from pathlib import Path
 import pale_garden_convert
-from sound_gate import required_sound_events, referenced_ogg
+from sound_gate import (VANILLA_DANGLING_OGG, required_sound_events,
+                       referenced_ogg)
 
 ROOT = Path(__file__).resolve().parents[2]
 RES = ROOT / "common/src/main/resources"
@@ -302,7 +303,12 @@ else:
                  "(%d extras, first: %s)" % (len(extra_events), ", ".join(extra_events[:8])))
     referenced = referenced_ogg(sounds_json, REQUIRED_SOUND_EVENTS)
     ogg_rel = {p.relative_to(SOUNDS_DIR).as_posix() for p in ogg_paths}
-    missing_ogg = sorted(n for n in referenced if n not in ogg_rel)
+    dangling = referenced & VANILLA_DANGLING_OGG
+    if dangling != VANILLA_DANGLING_OGG:
+        sys.exit("26.4 dangling-ogg whitelist drifted; still referenced: "
+                 + ", ".join(sorted(dangling)))
+    missing_ogg = sorted(n for n in referenced - VANILLA_DANGLING_OGG
+                         if n not in ogg_rel)
     if missing_ogg:
         sys.exit("sounds.json references audio files absent from the downloaded "
                  "26.4 asset index: " + ", ".join(missing_ogg))

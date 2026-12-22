@@ -2419,3 +2419,18 @@ villager_trade 同口径），仅作 Java 表的生成源与验收基准；表�
 **清点口径更新（本轮）**：上一口径剩 36 个完全未动（期间
 `note_block_trumpet` 已另路落地）；本轮推进 `animal_sound_variants`，
 剩 **35 个**。
+
+**本轮一次真实的 CI 门禁冲突与修复**：`39610bd` 的 Inject 步骤失败，
+原因是放大到 179 个事件后，剪枝保留的 26.4 `sounds.json` 里有 6 个 ogg
+引用在 26.4 官方 asset index 中**根本不存在**：
+`entity.baby_cat.ambient.ogg`、`entity.cat.beg_for_food.ogg`、
+`entity.cat.eat.ogg`、`entity.cat.hiss.ogg`、`entity.cat.purr.ogg`、
+`entity.chicken.step.ogg`。这是 Mojang 自己的悬空引用（音效重排遗留），
+不是我们漏下载：`fetch_assets.py` 已把完整通道 sha1 校验并下载。
+`sound_gate.VANILLA_DANGLING_OGG` 显式列出这 6 个名字，注入端只把它们
+排除出"ogg 必须存在"的检查，**不引入任何替代音频、不改 sounds.json
+一个字节**；同时要求这 6 个名字确实出现在保留事件的引用里，verify 再
+断言白名单 ⊆ `referenced_ogg`（防止白名单凭空放行）。1.21.1 原版资源层
+本来就带 classic cat / chicken 音效，这些事件在 26.4 自身即无独立音频。
+另给 workflow 的 Inject 步骤加 `tee inject.log`，失败注解与 error-detail
+现在能读到注入端输出。

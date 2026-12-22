@@ -54,6 +54,26 @@ def required_sound_events(root=ROOT):
     return out
 
 
+# 26.4 sounds.json references these six ogg names, but the official 26.4
+# asset index does NOT carry them (measured on CI: fetch_assets.py downloaded
+# and sha1-verified the complete channel, inject_assets.py then reported
+# these as "references audio files absent from the downloaded 26.4 asset
+# index"). They are Mojang's own dangling references, not files we may
+# substitute: 1.21.1's vanilla resource layer supplies the classic cat /
+# chicken sounds, and no lookalike audio is invented for them. The gate
+# still requires every other referenced ogg to be exactly the 26.4 byte
+# content, and requires each of these names to actually appear in the
+# 26.4 sounds.json references (see verify_backfill.py).
+VANILLA_DANGLING_OGG = frozenset({
+    "entity.baby_cat.ambient.ogg",
+    "entity.cat.beg_for_food.ogg",
+    "entity.cat.eat.ogg",
+    "entity.cat.hiss.ogg",
+    "entity.cat.purr.ogg",
+    "entity.chicken.step.ogg",
+})
+
+
 def referenced_ogg(sounds_json, events):
     """ogg paths (relative to assets/minecraft/sounds/) referenced by events."""
     out = set()
