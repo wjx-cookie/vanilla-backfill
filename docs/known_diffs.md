@@ -2376,3 +2376,46 @@ Java 注释后再比，阴性测试确实 FAIL，阳性 OK。
 
 **清点口径更新（本轮）**：上一口径剩 37 个完全未动；本轮推进
 `note_block_trumpet`，剩 **36 个**。
+
+## animal_sound_variants（分发层 + 精确音效，源码逐值核对）
+26.4 给 cat / chicken / cow / pig / wolf 各一套数据驱动
+`*_sound_variant` 注册表：`finalizeSpawn` 调
+`pickRandomSoundVariant(registryAccess, level.getRandom())` → 存进 synced
+`Holder`；`getSoundSet()` 按 `isBaby()` 取 adult/baby 音效集（cow 的变体
+无年龄分组）；`getAmbientSound` / `getHurtSound` / `getDeathSound` /
+`playStepSound` 读该集的 Optional slot。wolf 侧已由 `wolf_sound_variants`
+卡落地，本卡只补其余四类。钉住 jar 的四类 `finalizeSpawn` /
+`getSoundSet` / `getAmbientSound` 字节码逐条核过：Cat 还有
+`isTame && isInLove → purr`、`isTame && random.nextInt(4)==0 → purreow`、
+否则 ambient 的分支。
+
+**精确数据表**：`AnimalSoundVariantTable.java` 由 26.4 的 16 个
+`data/minecraft/*_sound_variant/*.json` 逐值生成，188 行
+(kind, variant, age, slot) → 音效 id，共 115 个 id；其中 29 个 classic
+adult id 是 1.21.1 原生音效，86 个是 26.4 新增（43 个已由 wolf 卡的
+`VegetationIds` 注册，另 43 个由本卡 `AnimalSoundVariantIds` 进精确音效
+硬门禁，现 179 事件）。`AnimalSoundVariantSounds` 注册这 43 个
+SoundEvent，其余从 `BuiltInRegistries.SOUND_EVENT` 读，不打相似音替代。
+
+**1.21.1 承载**：与已落地的 wolf 卡同款 UUID-stable 均匀选取（26.4 是
+`Registry.getRandom` 每只实体生成时抽一次，随机流不同，明确记为近似），
+`AnimalSoundVariantMixin` 以 `@Mixin({Cat,Chicken,Cow,Pig})` 在四个原生
+可覆写方法上做 guarded HEAD 注入；Cat 的 purr/purreow 分支按 26.4 字节码
+复刻。1.21.1 无 `*_SOUND_VARIANT` 注册表、Holder 网络序列化器与
+`"sound_variant"` NBT 键，故不建注册表、不改原版实体数据定义。
+
+**显式缺口（不写死数据/不冒充等价）**：16 个 `*_sound_variant` JSON
+**不注入**（1.21.1 无注册表读取，复制只会是死数据；与 saddle_recipe 的
+villager_trade 同口径），仅作 Java 表的生成源与验收基准；表中
+`beg_for_food` / `hiss` / `eat` / `growl` / `pant` / `whine` 等 slot 由 26.4
+的 `playEatingSound` 等新增方法消费，1.21.1 无对应钩子，本轮未接线；
+`stray_ambient` 同理。运行时行为未经游戏内实测。
+
+**验收**：verify 第 5h 轴把 16 个 26.4 数据文件与 Java 表逐值对拍、
+核 26.4-only id 集合与四类字节码证据，并对 mixin/helper 的必需字面量
+用 `code_only()` 剥离注释后检查；阴性测试（`nextInt(4)`→`nextInt(3)`）
+确实 FAIL。
+
+**清点口径更新（本轮）**：上一口径剩 36 个完全未动（期间
+`note_block_trumpet` 已另路落地）；本轮推进 `animal_sound_variants`，
+剩 **35 个**。

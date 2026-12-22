@@ -33,7 +33,8 @@
     "PassengerAutoJumpMixin",
     "ArmorStandPlacementRotationMixin",
     "GoldenDandelionAgeLockMixin",
-    "NoteBlockTrumpetMixin"
+    "NoteBlockTrumpetMixin",
+    "AnimalSoundVariantMixin"
   ],
   "server": [],
   "client": [

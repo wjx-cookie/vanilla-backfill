@@ -48,6 +48,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/poplar/PoplarIds.java",
     "common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java",
     "common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java",
+    "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundVariantIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
@@ -767,6 +768,85 @@ if _zc is not None and _cdump is not None:
         if _lit not in code_only(_nm):
             errors.append("note_block_trumpet: mixin missing " + _lit)
     print("note_block_trumpet: 26.4 bytecode + 1.21.1 carrier contract checked")
+
+
+# ---- 5h. animal_sound_variants exact table contract -----------------------
+# 26.4's 16 *_sound_variant/*.json files are the only source of the 188
+# (kind, variant, age, slot) -> sound id mappings. Assert the generated Java
+# table equals them exactly, the 26.4-only sound ids are exactly the ones the
+# sound gate carries, and the mixin/helper reproduce the pinned 26.4
+# getSoundSet / finalizeSpawn / getAmbientSound structure.
+if _zc is not None:
+    _vfiles = sorted(n for n in _zc.namelist()
+                     if "_sound_variant/" in n and n.endswith(".json"))
+    _want = set()
+    _allids = set()
+    for _n in _vfiles:
+        _reg = _n.split("/")[2]
+        _kind = _reg[:-len("_sound_variant")]
+        _variant = _n.rsplit("/", 1)[1][:-5]
+        _d = json.loads(_zc.read(_n))
+        _groups = {"adult": _d.get("adult_sounds", _d),
+                   "baby": _d.get("baby_sounds", {})}
+        for _age, _g in _groups.items():
+            for _slot, _v in _g.items():
+                if isinstance(_v, str) and _v.startswith("minecraft:"):
+                    _sid = _v[len("minecraft:"):]
+                    _key = _slot[:-len("_sound")] if _slot.endswith("_sound") else _slot
+                    _want.add((_kind, _variant, _age, _key, _sid))
+                    _allids.add(_sid)
+    _tbl = code_only((ROOT / "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundVariantTable.java").read_text(encoding="utf-8"))
+    _got = set(re.findall(
+        r'\{"(\w+)", "(\w+)", "(adult|baby)", "(\w+)", "([a-z0-9_.]+)"\}', _tbl))
+    if _got != _want:
+        errors.append("animal_sound_variants: Java table != 26.4 variant data "
+                      "(+%d -%d)" % (len(_got - _want), len(_want - _got)))
+    # classic adult ids are 1.21.1-native; everything else is 26.4-only.
+    _vanilla_ids = {r[4] for r in _want if r[1] == "classic" and r[2] == "adult"}
+    _new26 = _allids - _vanilla_ids
+    _ids_txt = code_only((ROOT / "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundVariantIds.java").read_text(encoding="utf-8"))
+    _declared = set(re.findall(r'"([a-z0-9_.]+)"', _ids_txt))
+    # wolf_sound_variants card already registers 43 of them in VegetationIds.
+    _veg = (ROOT / "common/src/main/java/vanillabackfill/content/vegetation/VegetationIds.java").read_text(encoding="utf-8")
+    _wolf_ids = set(re.findall(r'"([a-z0-9_.]+)"', _veg))
+    if _declared != (_new26 - _wolf_ids):
+        errors.append("animal_sound_variants: 26.4-only sound ids not exactly "
+                      "the ids declared by AnimalSoundVariantIds (+ missing by wolf card)")
+    # bytecode evidence: each of the four animals picks and reads a sound set.
+    if _cdump is not None:
+        for _cls in ("net/minecraft/world/entity/animal/chicken/Chicken",
+                     "net/minecraft/world/entity/animal/cow/Cow",
+                     "net/minecraft/world/entity/animal/pig/Pig",
+                     "net/minecraft/world/entity/animal/feline/Cat"):
+            _c = _cdump.parse_class(_zc.read(_cls + ".class"))
+            _txt = {}
+            for _a, _nm, _de, _at in _c["methods"]:
+                if "Code" not in _at: continue
+                _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _ln = _r.u4()
+                _txt[_nm] = _txt.get(_nm, "") + "\n" + "\n".join(
+                    _cdump.disasm(_r.take(_ln), _c["cp"]))
+            _kind = _cls.rsplit("/", 1)[1]
+            if "pickRandomSoundVariant" not in _txt.get("finalizeSpawn", ""):
+                errors.append("animal_sound_variants: 26.4 " + _kind
+                              + ".finalizeSpawn lacks pickRandomSoundVariant")
+            if "getSoundVariant" not in _txt.get("getSoundSet", ""):
+                errors.append("animal_sound_variants: 26.4 " + _kind
+                              + ".getSoundSet lacks getSoundVariant")
+    _mix = code_only((ROOT / "common/src/main/java/vanillabackfill/mixin/AnimalSoundVariantMixin.java").read_text(encoding="utf-8"))
+    for _lit in ('method = "getAmbientSound"', 'method = "getHurtSound"',
+                 'method = "getDeathSound"', 'method = "playStepSound"',
+                 'mob.playSound(e, 0.15F, 1.0F)', "AnimalSoundSets.ambient(cat)",
+                 "@Mixin({Cat.class, Chicken.class, Cow.class, Pig.class})"):
+        if _lit not in _mix:
+            errors.append("animal_sound_variants: mixin missing " + _lit)
+    _sets = code_only((ROOT / "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundSets.java").read_text(encoding="utf-8"))
+    for _lit in ("nextInt(4)", "isInLove()", "isTame()", '"purreow"',
+                 '"purr"', "!kind.equals(\"cow\")", "floorMod"):
+        if _lit not in _sets:
+            errors.append("animal_sound_variants: AnimalSoundSets missing " + _lit)
+    print("animal_sound_variants: 16 exact 26.4 variant tables (%d rows), "
+          "%d 26.4-only sound ids, bytecode + carrier contract checked"
+          % (len(_want), len(_new26)))
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

@@ -19,6 +19,7 @@ public final class Juvenile {
 
     public static void registerSounds() {
         vanillabackfill.content.juvenile.JuvenileRegistries.registerSounds();
+        vanillabackfill.content.juvenile.AnimalSoundVariantSounds.register();
         vanillabackfill.content.juvenile.TrumpetInstruments.registerSounds();
     }
 
