@@ -519,6 +519,43 @@ print("Bugfix behaviour contract: %d fix contracts, %d resource contracts, "
                                       len(_contract_ids), len(_unbacked),
                                       "checked" if _zc is not None else "skipped (no jar)"))
 
+# ---- 5d. name_tag_recipe exact-lowering contract ---------------------------
+# The 26.4 recipe and recipe-book advancement are lowered by the SAME
+# converter the injector uses, then compared byte-for-byte with what the
+# injector actually wrote into the resources tree. This catches a recipe that
+# merely "looks present" but has a wrong key shape or an unbound criteria
+# field (behaviour at the crafting table / in the recipe book).
+if _zc is not None:
+    import importlib.util
+    _pgc_spec = importlib.util.spec_from_file_location(
+        "pgc_verify", ROOT / ".github/scripts/pale_garden_convert.py")
+    _pgc = importlib.util.module_from_spec(_pgc_spec)
+    _pgc_spec.loader.exec_module(_pgc)
+    _pairs = (("recipe/name_tag.json", _pgc.convert_recipe),
+              ("advancement/recipes/tools/name_tag.json", _pgc.convert_advancement))
+    for _rel, _fn in _pairs:
+        _jpath = "data/minecraft/" + _rel
+        if _jpath not in _zc.namelist():
+            errors.append("name_tag_recipe: 26.4 jar missing " + _jpath)
+            continue
+        _want = _fn(_zc.read(_jpath).decode("utf-8"))
+        if not _want.endswith("\n"):
+            _want += "\n"
+        _got = ROOT / "common/src/main/resources/data/minecraft" / _rel
+        if _got.is_file() and _got.read_text(encoding="utf-8") != _want:
+            errors.append("name_tag_recipe: injected " + _rel
+                          + " differs from exact 26.4 lowering")
+    _tagrel = "tags/item/metal_nuggets.json"
+    _tagpath = "data/minecraft/" + _tagrel
+    if _tagpath in _zc.namelist():
+        _raw = _zc.read(_tagpath).decode("utf-8")
+        _twant = _raw if _raw.endswith("\n") else _raw + "\n"
+        _tgot = ROOT / "common/src/main/resources/data/minecraft" / _tagrel
+        if _tgot.is_file() and _tgot.read_text(encoding="utf-8") != _twant:
+            errors.append("name_tag_recipe: metal_nuggets tag is not verbatim 26.4")
+    print("name_tag_recipe: exact 26.4 lowering contract checked")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

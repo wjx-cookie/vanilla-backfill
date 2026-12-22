@@ -2180,3 +2180,44 @@ class_only_forbids / jar 资源公式），1.21.1 侧是本仓库 mixin 与注�
 `bakeQuad` 方法），`MC-310051` 是把 26.4 `#version 330` shader 的逐值
 算术搬到 1.21.1 `#version 150` post 链结构。302 条索引里其余 273 条
 `待判定` 仍未逐条收口，未经源码核对的一律不算行为一致。
+
+## name_tag_recipe（精确数据层，无行为近似）
+26.4 `data/minecraft/recipe/name_tag.json`（`crafting_shaped`，
+`category=equipment`，pattern `[" X","# "]`，`#`=paper，
+`X`=`#minecraft:metal_nuggets`，result `{id: minecraft:name_tag}`）
+与 `advancement/recipes/tools/name_tag.json`（4 条件 + rewards.recipes）
+用既有 `convert_recipe` / `convert_advancement` 降成 1.21.1 原生形状：
+result `{item}`，key 的 tag 字符串转 `{tag:...}`、`minecraft:paper`
+转 `{item:...}`，`has_the_recipe` 的 `conditions.recipes` 转 `recipe`。
+1.21.1 无 `metal_nuggets` item tag，逐字注入 26.4 的
+`tags/item/metal_nuggets.json`（三值 `copper_nugget`/`iron_nugget`/
+`gold_nugget` 全部可解析，前者由已落地的 copper_nugget 单元注册）。
+verify 第 5d 轴用同一 converter 从钉住 jar 算出期望文本，与 CI 注入产物
+逐字节比对；本地阴/阳测试都跑过（改错 key 形状即 FAIL）。工作台合成与
+配方书解锁走 1.21.1 原生加载器，不需自研行为层。
+
+## 清点口径更新（本轮）
+上一口径剩 **40 个完全未动**；本轮推进 `name_tag_recipe`，剩 **39 个**。
+按 `_spec/groups/分组索引.json` 的 10 组，剩余块为：
+- 长矛与亡灵坐骑（8）：`nautilus`、`zombie_nautilus`、`parched`、
+  `camel_husk`、`zombie_horse_spawn`、`zombie_horseman`、
+  `breath_of_the_nautilus`、`spear_loot_tables`
+- 幼年与音效变体（6）：`golden_dandelion`、`baby_mob_models`、
+  `rabbit_model`、`baby_equipment_render`、`note_block_trumpet`、
+  `animal_sound_variants`（`name_tag_recipe` 本轮已做）
+- 硫黄与洞穴（7）：`potent_sulfur`、`sulfur_cube`、`sulfur_cube_bucket`、
+  `sulphur_caves`、`sulfur_spring`、`sulfur_cube_spawn_egg`、`speleothem`
+- 杨木与斑驳森林（9）：`poplar_trees`、`cushion`、`straw_bed`、
+  `abandoned_camp`、`explorer_maps`、`posteffect`、`compute_command`、
+  `environment_attributes`、`poplar_leaf_particles`
+- 冰封雪原（9）：`frostbite`、`ice_ball`、`freezing`、`freezing_potions`、
+  `cold_sulfur_cube`、`jukebox_playlist`、`music_disc_flurry`、
+  `advancement_uh_oh`、`data_format_26_4`
+
+前五组（收纳与基础数据 7、苍白群系 11、植被与地表 17、恶魂与坐骑 9、
+铜器时代 9 = 53）全部有落地痕迹，但多为资产/显式近似，不等于行为等价。
+`compute_command` 需 26.4 的 `ContextIntProviderArgument` /
+`ValidationWrapper` / `ContextKeySet` / `LootContextSources` 装饰者整套，
+1.21.1 无承载，不能按"自研等价"糊过去；`straw_bed` 需
+`EnvironmentAttributes.STRAW_BED_RULE` / `Stats.SLEEP_IN_STRAW_BED` /
+`AbstractBedBlock`，同属硬骨头。

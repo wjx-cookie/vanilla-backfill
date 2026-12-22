@@ -748,6 +748,30 @@ for rel, fn in GHASTS_CONVERTED:
     write("data/minecraft/" + rel, fn(read_data(rel)))
     stats["converted_data"] += 1
 
+# name_tag_recipe card (幼年与音效变体): 26.4 adds a name-tag crafting
+# recipe and its recipe-book unlock advancement. 1.21.1's native recipe and
+# advancement loaders read exactly the lowered shapes produced by
+# convert_recipe / convert_advancement, so no behaviour layer is needed.
+NAME_TAG_CONVERTED = (
+    ("recipe/name_tag.json", pale_garden_convert.convert_recipe),
+    ("advancement/recipes/tools/name_tag.json", pale_garden_convert.convert_advancement),
+)
+for rel, fn in NAME_TAG_CONVERTED:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, fn(read_data(rel)))
+    stats["converted_data"] += 1
+
+# The recipe key "#minecraft:metal_nuggets" is a 26.4 item tag; 1.21.1 has
+# no such tag, so it must be carried too. All three values resolve on 1.21.1:
+# iron_nugget / gold_nugget are vanilla, copper_nugget is registered by the
+# already-landed copper_nugget unit. Written verbatim (no value changes).
+NAME_TAG_ITEM_TAG = "tags/item/metal_nuggets.json"
+if not data_exists(NAME_TAG_ITEM_TAG):
+    sys.exit("26.4 data missing: " + NAME_TAG_ITEM_TAG)
+write("data/minecraft/" + NAME_TAG_ITEM_TAG, read_data(NAME_TAG_ITEM_TAG))
+stats["tags"] += 1
+
 # locator_bar: the 12 HUD sprites are 26.4 original assets. 1.21.1 has no
 # locator bar renderer, so they are additive assets in the jar (never
 # overwriting a vanilla file); the client-side bar logic is an explicit gap.
