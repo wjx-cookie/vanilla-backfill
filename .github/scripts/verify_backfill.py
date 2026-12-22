@@ -663,6 +663,7 @@ if _zc is not None and _cdump is not None:
     for _lit in ("EntityDataSerializers.BOOLEAN", "cannot_be_age_locked",
                  "BABY_START_AGE = -24000", "return 40;",
                  "pause_mob_growth", "reset_mob_growth", "timer % 40",
+                 "ServerLevel server", "getRandomY()",
                  "JuvenileBlocks.getGoldenDandelion()"):
         if _lit not in _hlp:
             errors.append("golden_dandelion: AgeLockData missing " + _lit)

@@ -68,12 +68,17 @@ public final class AgeLockData {
      *  the mob; the timer then decrements. The sprite is minecraft:glint
      *  (assets/minecraft/particles/*.json is injected verbatim). */
     public static int makeParticle(Level level, Mob mob, int timer, boolean locked) {
-        if (timer % 40 == 0 && !level.isClientSide) {
+        // 1.21.1 has no Level.sendParticles and no Entity.getRandomY(double):
+        // the native carriers are ServerLevel.sendParticles and getRandomY().
+        // 26.4's getRandomY(0.2) is a small vertical offset on the random
+        // point; 1.21.1's no-arg version is the nearest native equivalent,
+        // recorded as a particle-position approximation in known_diffs.md.
+        if (timer % 40 == 0 && level instanceof net.minecraft.server.level.ServerLevel server) {
             double d = locked ? 0.2 : 0.0;
             net.minecraft.world.phys.Vec3 vec = new net.minecraft.world.phys.Vec3(
-                    mob.getRandomX(1.0), mob.getRandomY(0.2) + mob.getBbHeight() + d,
+                    mob.getRandomX(1.0), mob.getRandomY() + mob.getBbHeight() + d,
                     mob.getRandomZ(1.0));
-            level.sendParticles(locked
+            server.sendParticles(locked
                             ? JuvenileRegistries.particle("pause_mob_growth")
                             : JuvenileRegistries.particle("reset_mob_growth"),
                     vec.x, vec.y, vec.z, 1, 0.0, 0.0, 0.0, 0.0);

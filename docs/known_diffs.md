@@ -2310,6 +2310,11 @@ skeleton_horse / villager，全是 1.21.1 实体）逐字；两个粒子定义�
 - `Tadpole` 在 26.4 覆盖 `getBabyStartAge()`，本实现用 AgeableMob 默认
   `-24000`；`BeehiveBlockEntity$Occupant.updateBeeAge`、`Llama.handleEating`
   等 26.4 其它 isAgeLocked 消费点未逐条复刻。
+- 粒子位置：26.4 `makeAgeLockedParticle` 用 `Entity.getRandomY(0.2)` 与
+  `Level.sendParticles`；1.21.1 只有 `getRandomY()` 无参版与
+  `ServerLevel.sendParticles`（`323537e` 的 CI 编译错查出的真实 API 差异），
+  故粒子发射点采用原生等价承载，随机 Y 的 0.2 偏移无可表达承载，属
+  **粒子位置近似**，非年龄锁定行为差异。
 - `small_flowers` 标签 26.4 增列了 golden_dandelion，1.21.1 原生标签
   未整体覆盖（避免 unbound 引用），此差异单列。
 
