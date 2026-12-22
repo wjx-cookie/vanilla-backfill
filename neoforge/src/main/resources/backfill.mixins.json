@@ -34,7 +34,8 @@
     "ArmorStandPlacementRotationMixin",
     "GoldenDandelionAgeLockMixin",
     "NoteBlockTrumpetMixin",
-    "AnimalSoundVariantMixin"
+    "AnimalSoundVariantMixin",
+    "AnimalSoundVariantStepMixin"
   ],
   "server": [],
   "client": [

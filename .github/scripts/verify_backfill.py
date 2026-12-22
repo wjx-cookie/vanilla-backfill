@@ -853,7 +853,7 @@ if _zc is not None:
             if "getSoundVariant" not in _txt.get("getSoundSet", ""):
                 errors.append("animal_sound_variants: 26.4 " + _kind
                               + ".getSoundSet lacks getSoundVariant")
-    _mix = code_only((ROOT / "common/src/main/java/vanillabackfill/mixin/AnimalSoundVariantMixin.java").read_text(encoding="utf-8"))
+    _mix = code_only((ROOT / "common/src/main/java/vanillabackfill/mixin/AnimalSoundVariantMixin.java").read_text(encoding="utf-8")) + code_only((ROOT / "common/src/main/java/vanillabackfill/mixin/AnimalSoundVariantStepMixin.java").read_text(encoding="utf-8"))
     for _lit in ('method = "getAmbientSound"', 'method = "getHurtSound"',
                  'method = "getDeathSound"', 'method = "playStepSound"',
                  'mob.playSound(e, 0.15F, 1.0F)', "AnimalSoundSets.ambient(cat)",

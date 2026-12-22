@@ -2439,3 +2439,6 @@ ogg 集合轴上没同步（报 "sound ogg set != referenced set, missing 6"）�
 `e34e157` 的 Build 又查出一处真实 1.21.1 API 差异：26.4 的 Cat 在
 `net.minecraft.world.entity.animal.feline.Cat`，1.21.1 是
 `net.minecraft.world.entity.animal.Cat`；已按 1.21.1 包路径改正。
+`fbfa8d1` 的 Build 还报 `@Mixin` 多类时 `playStepSound` 无法确定
+descriptor：已把脚步声钩子拆到 `@Mixin(Mob.class)` 单独承载（1.21.1 在 Mob
+声明该方法），其余三个音效钩子留在四类 mixin 上，行为语义不变。
