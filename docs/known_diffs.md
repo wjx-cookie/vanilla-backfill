@@ -2436,3 +2436,6 @@ villager_trade 同口径），仅作 Java 表的生成源与验收基准；表�
 现在能读到注入端输出。`d41c374` 的 Verify 又暴露同一白名单在 verify 的
 ogg 集合轴上没同步（报 "sound ogg set != referenced set, missing 6"），
 已让两个门禁共用 `VANILLA_DANGLING_OGG` 的排除口径，不会再互相打架。
+`e34e157` 的 Build 又查出一处真实 1.21.1 API 差异：26.4 的 Cat 在
+`net.minecraft.world.entity.animal.feline.Cat`，1.21.1 是
+`net.minecraft.world.entity.animal.Cat`；已按 1.21.1 包路径改正。
