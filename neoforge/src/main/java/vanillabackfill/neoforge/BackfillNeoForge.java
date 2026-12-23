@@ -111,6 +111,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.ContentSets.registerItems();
             vanillabackfill.content.Speleothems.registerItems();
             vanillabackfill.content.Juvenile.registerItems();
+            vanillabackfill.content.Extras.register();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();

@@ -190,6 +190,8 @@ MAYHEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/mayhem/Mayh
 FROST_ITEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/frost/FrostIds.java", "itemIds")
 # Card golden_dandelion (幼年与音效变体): the flower's item model/texture.
 JUVENILE_ITEM_IDS = group_ids("common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java", "itemIds")
+# Cards cushion (16 dyed ids) + sulfur_cube_spawn_egg: identity layer only.
+EXTRAS_IDS = group_ids("common/src/main/java/vanillabackfill/content/extras/ExtrasIds.java", "itemIds")
 print("Backfilled block ids:", len(IDS), "particle ids:", PARTICLE_IDS, "storage item ids:", STORAGE_IDS,
       "egg item ids:", EGG_IDS, "ghasts item ids:", GHASTS_IDS, "copper item ids:", COPPER_IDS,
       "1.21.11 item ids:", MAYHEM_IDS)
@@ -233,7 +235,8 @@ def asset_paths_for(ident):
 
 all_asset_paths = set()
 for ident in (IDS + PARTICLE_IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS
-              + COPPER_IDS + MAYHEM_IDS + FROST_ITEM_IDS + JUVENILE_ITEM_IDS):
+              + COPPER_IDS + MAYHEM_IDS + FROST_ITEM_IDS + JUVENILE_ITEM_IDS
+              + EXTRAS_IDS):
     all_asset_paths |= asset_paths_for(ident)
 # The "sulfur" landed id prefixes sulfur_spike assets in the same
 # channels; sulfur_spike has now landed as a behaviour card, so its asset
@@ -525,10 +528,14 @@ extra_lang_keys = [
     # MC-311966: 1.21.1 calls the Command key "Cmd"; 26.4 uses "Command".
     # Additive backfill namespace lang overrides the vanilla key at runtime.
     "options.quitShortcuts.tooltip",
+    # card advancement_uh_oh
+    "advancements.husbandry.uh_oh.title",
+    "advancements.husbandry.uh_oh.description",
 ]
 incremental = pale_garden_convert.lang_entries(
         lang, (IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS
-               + MAYHEM_IDS + FROST_ITEM_IDS + JUVENILE_ITEM_IDS),
+               + MAYHEM_IDS + FROST_ITEM_IDS + JUVENILE_ITEM_IDS
+               + EXTRAS_IDS),
         extra_lang_keys)
 missing_lang = sorted({"block.minecraft." + i for i in IDS} - set(incremental))
 if missing_lang:
@@ -588,7 +595,14 @@ def convert_loot(raw):
     d = json.loads(raw)
     pools = []
     for p in d.get("pools", []):
-        np = {"bonus_rolls": 0.0, "rolls": float(p.get("rolls", 1))}
+        # 26.4 may encode rolls/bonus_rolls as a NumberProvider object
+        # ({"type":"minecraft:uniform",...}) or as a plain number. 1.21.1's
+        # LootPool codec reads the same two shapes, so keep objects verbatim
+        # and only normalise plain numbers to float.
+        rolls = p.get("rolls", 1)
+        bonus = p.get("bonus_rolls", 0.0)
+        np = {"bonus_rolls": float(bonus) if isinstance(bonus, (int, float)) else bonus,
+              "rolls": float(rolls) if isinstance(rolls, (int, float)) else rolls}
         cs = []
         if "condition" in p:
             cv = cond_26_to_121(json.loads(json.dumps(p["condition"])))
@@ -1162,6 +1176,83 @@ for rel in JUVENILE_VERBATIM_TAGS:
         sys.exit("26.4 data missing: " + rel)
     write("data/minecraft/" + rel, read_data(rel))
     stats["tags"] += 1
+
+
+# ---- 5f. 本轮五卡批量：精确数据/资产层 -----------------------------------
+# spear_loot_tables: 26.4 ships spear entries in six vanilla-structure
+# chest loot tables. 1.21.1 reads exactly these paths for the same
+# structures and every referenced id is vanilla or already landed, so the
+# lowered 26.4 tables are live data, not dead copies. The two
+# abandoned_camp_* tables reference unlanded 26.4 map items and are NOT
+# injected: they would make 1.21.1's loot loader drop the whole table.
+SPEAR_CHEST_LOOT = (
+    "loot_table/chests/bastion_treasure.json",
+    "loot_table/chests/buried_treasure.json",
+    "loot_table/chests/end_city_treasure.json",
+    "loot_table/chests/underwater_ruin_big.json",
+    "loot_table/chests/underwater_ruin_small.json",
+    "loot_table/chests/village/village_weaponsmith.json",
+)
+for rel in SPEAR_CHEST_LOOT:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    cv = convert_loot(read_data(rel))
+    if cv is None:
+        unsupported.append("loot conversion failed: " + rel)
+        continue
+    write("data/minecraft/" + rel, cv)
+    stats["loot"] += 1
+
+# zombie_horse_spawn: 1.21.1's EntityType.ZOMBIE_HORSE reads this exact
+# entity loot table key, so the lowered 26.4 original is live data. The
+# item tag has no 1.21.1 consumer (26.4 feeding behaviour) but contains
+# only vanilla ids, so it is written verbatim and documented as a gap.
+ZOMBIE_HORSE_LOOT = "loot_table/entities/zombie_horse.json"
+if not data_exists(ZOMBIE_HORSE_LOOT):
+    sys.exit("26.4 data missing: " + ZOMBIE_HORSE_LOOT)
+cv = convert_loot(read_data(ZOMBIE_HORSE_LOOT))
+if cv is None:
+    unsupported.append("loot conversion failed: " + ZOMBIE_HORSE_LOOT)
+else:
+    write("data/minecraft/" + ZOMBIE_HORSE_LOOT, cv)
+    stats["loot"] += 1
+ZOMBIE_HORSE_FOOD_TAG = "tags/item/zombie_horse_food.json"
+if not data_exists(ZOMBIE_HORSE_FOOD_TAG):
+    sys.exit("26.4 data missing: " + ZOMBIE_HORSE_FOOD_TAG)
+write("data/minecraft/" + ZOMBIE_HORSE_FOOD_TAG, read_data(ZOMBIE_HORSE_FOOD_TAG))
+stats["tags"] += 1
+
+# advancement_uh_oh: 26.4's husbandry/uh_oh.json, lowered by the same
+# convert_advancement used by the recipe-book cards. Its two criteria use
+# 26.4 entity sub-predicates and the sulfur_cube entity, neither of which
+# 1.21.1 has; the advancement loads but cannot be earned naturally. That
+# is an explicit gap in known_diffs.md, not a silent substitution.
+UH_OH_ADVANCEMENT = "advancement/husbandry/uh_oh.json"
+if not data_exists(UH_OH_ADVANCEMENT):
+    sys.exit("26.4 data missing: " + UH_OH_ADVANCEMENT)
+write("data/minecraft/" + UH_OH_ADVANCEMENT,
+      pale_garden_convert.convert_advancement(read_data(UH_OH_ADVANCEMENT)))
+stats["converted_data"] += 1
+
+# cushion: 16 shaped recipes from <color>_wool_slab (all landed by the
+# wool_stairs_slabs card) + 16 shapeless dye recipes, and their 32
+# recipe-book unlock advancements. 1.21.1's native recipe / advancement
+# loaders read exactly the lowered shapes, so the crafting chain is live.
+CUSHION_COLORS = ("white", "orange", "magenta", "light_blue", "yellow", "lime",
+                  "pink", "gray", "light_gray", "cyan", "purple", "blue",
+                  "brown", "green", "red", "black")
+for color in CUSHION_COLORS:
+    for name in (color + "_cushion", "dye_" + color + "_cushion"):
+        rel = "recipe/" + name + ".json"
+        if not data_exists(rel):
+            sys.exit("26.4 data missing: " + rel)
+        write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+        stats["converted_data"] += 1
+        adv = "advancement/recipes/decorations/" + name + ".json"
+        if not data_exists(adv):
+            sys.exit("26.4 data missing: " + adv)
+        write("data/minecraft/" + adv, pale_garden_convert.convert_advancement(read_data(adv)))
+        stats["converted_data"] += 1
 
 print("Injection stats:", stats)
 if unsupported:

@@ -49,6 +49,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java",
     "common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java",
     "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundVariantIds.java",
+    "common/src/main/java/vanillabackfill/content/extras/ExtrasIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
@@ -1033,6 +1034,189 @@ if _zc is not None:
     if "NAUTILUS_EFFECT_ICON" not in _inj or '"effect.minecraft.breath_of_the_nautilus"' not in _inj:
         errors.append("breath_of_the_nautilus: injector icon/lang missing")
     print("breath_of_the_nautilus: exact 26.4 MobEffect + icon/lang contract checked")
+
+
+# ---- 5k. five-card batch exact contract -----------------------------------
+# spear_loot_tables, sulfur_cube_spawn_egg, zombie_horse_spawn,
+# advancement_uh_oh, cushion: each pins its 26.4 source files to the
+# injected resources and to the 1.21.1 carrier literals. Semantic checks
+# for the loot tables (whose converter lives inside inject_assets.py) plus
+# byte-exact checks for everything the shared converters can recompute.
+if _zc is not None:
+    import importlib.util
+    _pgc_spec = importlib.util.spec_from_file_location(
+        "pgc_batch", ROOT / ".github/scripts/pale_garden_convert.py")
+    _pgc = importlib.util.module_from_spec(_pgc_spec)
+    _pgc_spec.loader.exec_module(_pgc)
+    _dm = ROOT / "common/src/main/resources/data/minecraft"
+
+    def lowered(_rel, _fn):
+        _j = "data/minecraft/" + _rel
+        if _j not in _zc.namelist():
+            errors.append("batch: 26.4 jar missing " + _j)
+            return None
+        _w = _fn(_zc.read(_j).decode("utf-8"))
+        return _w if _w.endswith("\n") else _w + "\n"
+
+    def verbatim(_rel):
+        _j = "data/minecraft/" + _rel
+        if _j not in _zc.namelist():
+            errors.append("batch: 26.4 jar missing " + _j)
+            return None
+        _w = _zc.read(_j).decode("utf-8")
+        return _w if _w.endswith("\n") else _w + "\n"
+
+    def check(_rel, _want):
+        if _want is None:
+            return
+        _got = _dm / _rel
+        if not _got.is_file():
+            errors.append("batch: injected " + _rel + " missing")
+        elif _got.read_text(encoding="utf-8") != _want:
+            errors.append("batch: injected " + _rel
+                          + " differs from exact 26.4 lowering")
+
+    # 1) spear_loot_tables: six vanilla-structure chest tables. The
+    # injected table must be the same entry-name multiset as the 26.4 one,
+    # carry every 26.4 spear entry, and have no 26.4-only "modifier" left.
+    _spear_loot = (
+        "loot_table/chests/bastion_treasure.json",
+        "loot_table/chests/buried_treasure.json",
+        "loot_table/chests/end_city_treasure.json",
+        "loot_table/chests/underwater_ruin_big.json",
+        "loot_table/chests/underwater_ruin_small.json",
+        "loot_table/chests/village/village_weaponsmith.json",
+    )
+    def loot_names(_d):
+        _out = []
+        def walk(o):
+            if isinstance(o, dict):
+                if isinstance(o.get("name"), str): _out.append(o["name"])
+                for v in o.values(): walk(v)
+            elif isinstance(o, list):
+                for v in o: walk(v)
+        walk(_d)
+        return _out
+    _spear26 = set()
+    for _rel in _spear_loot:
+        _j = "data/minecraft/" + _rel
+        if _j not in _zc.namelist():
+            errors.append("spear_loot_tables: 26.4 jar missing " + _j); continue
+        _src = json.loads(_zc.read(_j))
+        _names = loot_names(_src)
+        _spear26 |= {n for n in _names if "spear" in n or "nautilus_armor" in n
+                     or "copper_horse_armor" in n or "copper_" in n}
+        _got = _dm / _rel
+        if not _got.is_file():
+            errors.append("spear_loot_tables: injected " + _rel + " missing"); continue
+        _g = json.loads(_got.read_text(encoding="utf-8"))
+        if _names != loot_names(_g):
+            errors.append("spear_loot_tables: " + _rel + " entry-name sequence drifted")
+        if _src.get("type") != _g.get("type"):
+            errors.append("spear_loot_tables: " + _rel + " type drifted")
+        if "modifier" in _got.read_text(encoding="utf-8"):
+            errors.append("spear_loot_tables: " + _rel + " still has 26.4 modifier")
+        if not any(n.endswith("_spear") for n in _names):
+            errors.append("spear_loot_tables: 26.4 " + _rel + " has no spear entry")
+    # Every 26.4-only id these tables reference must be a landed id.
+    _plan = (ROOT / "common/src/main/java/vanillabackfill/RegistrationPlan.java").read_text(encoding="utf-8")
+    _guard = set(re.findall(r'"minecraft:([a-z0-9_.]+)"', _plan))
+    for _i in sorted(_spear26):
+        _short = _i[len("minecraft:"):]
+        if _short not in _guard:
+            errors.append("spear_loot_tables: unlanded 26.4 id " + _i)
+    # The two abandoned_camp tables reference unlanded 26.4 map items:
+    # their absence is an explicit, verified gap, not a silent omission.
+    for _rel in ("loot_table/chests/abandoned_camp_common_chest.json",
+                 "loot_table/chests/abandoned_camp_secret_chest.json"):
+        if (_dm / _rel).is_file():
+            errors.append("spear_loot_tables: unsafe " + _rel + " was injected")
+
+    # 2) zombie_horse_spawn: entity loot + food tag, exact 26.4 data.
+    _zh = "loot_table/entities/zombie_horse.json"
+    _zj = "data/minecraft/" + _zh
+    if _zj in _zc.namelist():
+        _src = json.loads(_zc.read(_zj))
+        _got = _dm / _zh
+        if not _got.is_file():
+            errors.append("zombie_horse_spawn: entity loot missing")
+        elif loot_names(_src) != loot_names(json.loads(_got.read_text(encoding="utf-8"))):
+            errors.append("zombie_horse_spawn: entity loot entries drifted")
+        elif json.loads(_got.read_text(encoding="utf-8")).get("random_sequence") != _src.get("random_sequence"):
+            errors.append("zombie_horse_spawn: random_sequence drifted")
+    check("tags/item/zombie_horse_food.json", verbatim("tags/item/zombie_horse_food.json"))
+
+    # 3) advancement_uh_oh: lowered 26.4 advancement + two additive lang keys.
+    check("advancement/husbandry/uh_oh.json",
+          lowered("advancement/husbandry/uh_oh.json", _pgc.convert_advancement))
+    _langp = RES / "assets/backfill/lang/en_us.json"
+    if _langp.is_file():
+        _lang = json.loads(_langp.read_text(encoding="utf-8"))
+        for _k in ("advancements.husbandry.uh_oh.title",
+                   "advancements.husbandry.uh_oh.description"):
+            if _k not in _lang:
+                errors.append("advancement_uh_oh: lang missing " + _k)
+
+    # 4) cushion: 32 recipes + 32 recipe-book advancements + 16 exact
+    # item assets, all pinned to the 26.4 jar.
+    _colors = ("white", "orange", "magenta", "light_blue", "yellow", "lime",
+               "pink", "gray", "light_gray", "cyan", "purple", "blue",
+               "brown", "green", "red", "black")
+    for _c in _colors:
+        for _n in (_c + "_cushion", "dye_" + _c + "_cushion"):
+            check("recipe/" + _n + ".json",
+                  lowered("recipe/" + _n + ".json", _pgc.convert_recipe))
+            check("advancement/recipes/decorations/" + _n + ".json",
+                  lowered("advancement/recipes/decorations/" + _n + ".json",
+                          _pgc.convert_advancement))
+        for _rel in ("assets/minecraft/models/item/" + _c + "_cushion.json",
+                     "assets/minecraft/textures/item/" + _c + "_cushion.png"):
+            _j = _rel
+            if _j not in _zc.namelist():
+                errors.append("cushion: 26.4 jar missing " + _j); continue
+            _got = RES / _rel
+            if _got.is_file() and _got.read_bytes() != (_zc.read(_j) if _j.endswith(".png")
+                    else (_zc.read(_j) if _zc.read(_j).endswith(b"\n") else _zc.read(_j) + b"\n")):
+                errors.append("cushion: " + _rel + " not byte-identical to 26.4")
+
+    # 5) sulfur_cube_spawn_egg: exact 26.4 assets + lang + creative placement.
+    for _rel in ("assets/minecraft/models/item/sulfur_cube_spawn_egg.json",
+                 "assets/minecraft/textures/item/sulfur_cube_spawn_egg.png"):
+        if _rel not in _zc.namelist():
+            errors.append("sulfur_cube_spawn_egg: 26.4 jar missing " + _rel); continue
+        _got = RES / _rel
+        if _got.is_file() and _got.read_bytes() != (_zc.read(_rel) if _rel.endswith(".png")
+                else (_zc.read(_rel) if _zc.read(_rel).endswith(b"\n") else _zc.read(_rel) + b"\n")):
+            errors.append("sulfur_cube_spawn_egg: " + _rel + " not byte-identical")
+
+    # 6) 1.21.1 carrier literals: identity-layer registration, guard seed,
+    # creative placements, and the injector's channel wiring.
+    _ex = code_only((ROOT / "common/src/main/java/vanillabackfill/content/extras/ExtrasIds.java").read_text(encoding="utf-8"))
+    for _c in _colors:
+        if '"' + _c + '_cushion"' not in _ex:
+            errors.append("cushion: ExtrasIds missing " + _c + "_cushion")
+    _it = code_only((ROOT / "common/src/main/java/vanillabackfill/content/extras/ExtrasItems.java").read_text(encoding="utf-8"))
+    for _lit in ("BuiltInRegistries.ITEM", "stacksTo(16)", "ExtrasIds.itemIds()"):
+        if _lit not in _it:
+            errors.append("batch: ExtrasItems missing " + _lit)
+    _fab = code_only((ROOT / "fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java").read_text(encoding="utf-8"))
+    _nfb = code_only((ROOT / "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java").read_text(encoding="utf-8"))
+    if "Extras.register()" not in _fab or "Extras.register()" not in _nfb:
+        errors.append("batch: Extras.register not wired on both loaders")
+    _ct = code_only((ROOT / "common/src/main/java/vanillabackfill/CreativeTabPlacements.java").read_text(encoding="utf-8"))
+    for _lit in ('"colored_blocks", "bed", "white_cushion"',
+                 '"spawn_eggs", "sniffer_spawn_egg", "sulfur_cube_spawn_egg"',
+                 '"spawn_eggs", "sulfur_cube_spawn_egg", "copper_golem_spawn_egg"'):
+        if _lit not in _ct:
+            errors.append("batch: creative placement missing " + _lit)
+    _inj = (ROOT / ".github/scripts/inject_assets.py").read_text(encoding="utf-8")
+    for _lit in ("EXTRAS_IDS", "SPEAR_CHEST_LOOT", "ZOMBIE_HORSE_LOOT",
+                 "UH_OH_ADVANCEMENT", "CUSHION_COLORS"):
+        if _lit not in _inj:
+            errors.append("batch: injector missing " + _lit)
+    print("five-card batch: 6 spear chest loot tables, zombie_horse loot/tag, "
+          "uh_oh advancement, 32 cushion recipes/advancements, "
+          "16 cushion + 1 spawn-egg exact assets, carrier literals checked")
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

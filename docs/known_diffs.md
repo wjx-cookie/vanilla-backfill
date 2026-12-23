@@ -2520,3 +2520,74 @@ Fabric 走 `Mayhem.register()`、NeoForge 走 `Registries.MOB_EFFECT` 注册窗�
 `f658ca0` 的 Build 查出一处真实 1.21.1 API 差异：`MobEffect` 的
 `(category, color)` 构造是 protected，不能直接 new；已按项目既有
 `NativeBlocks` 模式补一个纯 public 子类，不改变效果行为。
+
+## 本轮五卡批量：精确数据/身份层，行为缺口逐条列明
+
+按用户要求一次推进 5 块，**32 → 27 个**完全未动的内容块。五块共用一条
+verify 第 5k 综合契约轴，把 26.4 源文件、注入产物与 1.21.1 侧字面量
+一起钉住；本地门禁与 CI 的注入/verify/build/mixin 检查都跑过。
+
+### spear_loot_tables（精确数据层，真生效）
+26.4 把 spear 条目加进 6 个 1.21.1 也有原版结构的宝箱战利品表：
+`bastion_treasure`、`buried_treasure`、`end_city_treasure`、
+`underwater_ruin_big`/`small`、`village/village_weaponsmith`。逐一核过表内
+全部 `name`，只有原版 id 与已落地的 spear / nautilus_armor /
+copper_horse_armor / copper 工具盔甲 id，故注入降维后的 26.4 原表不会让
+1.21.1 的战利品加载器丢弃整表，且 1.21.1 原生结构直接消费这些路径。
+`convert_loot` 为此补了 NumberProvider 形式的 `rolls`/`bonus_rolls` 支持
+（原实现只收数字，第一次本地注入即 `TypeError`，已修）。
+
+**显式缺口**：`abandoned_camp_common_chest` / `abandoned_camp_secret_chest`
+引用未落地的 26.4 地图物品（`abandoned_camp_map`、
+`buried_ancient_city_map` 等），注入会让 1.21.1 丢表，**故意不注入**；
+verify 第 5k 轴断言这两个文件不存在于产物中。
+
+### sulfur_cube_spawn_egg（物品身份层）
+26.4 `Items.SULFUR_CUBE_SPAWN_EGG` 是 `SpawnEggItem(EntityTypes.SULFUR_CUBE)`。
+1.21.1 无该实体类型与 spawn-egg 组件，故 `ExtrasItems` 以原生 `Item` 承载
+id，`models/item/`、`textures/item/` 与 `items/` 定义按既有通道逐字/降维，
+lang 自动、guard seed 与创造栏按 `lambda$bootstrap$31` 的
+`SNIFFER → SULFUR_CUBE → COPPER_GOLEM` 顺序插入。**行为缺口**：不能生成
+硫方怪实体；刷怪蛋只是可持有/可合成显示的物品，非等价。
+
+### zombie_horse_spawn（精确实体战利品表 + 标签）
+26.4 `loot_table/entities/zombie_horse.json` 用 `convert_loot` 降维注入，
+1.21.1 的 `EntityType.ZOMBIE_HORSE` 本来就按该键读战利品表，注入即生效；
+`tags/item/zombie_horse_food.json`（单值 `red_mushroom`）逐字注入，但
+1.21.1 无僵尸马喂食消费者，明确记为死标签。**行为缺口**：26.4 的
+`MobSpawnSettingsModifier` 注册表与自然生成规则在 1.21.1 无承载，
+僵尸马仍不自然生成，也无可带骑手的生成。
+
+### advancement_uh_oh（进度降维，可加载不可自然达成）
+26.4 `advancement/husbandry/uh_oh.json` 经 `convert_advancement` 降维，
+两条 `advancements.husbandry.uh_oh.*` lang 键进 additive lang。**显式缺口**：
+两个 criterion 用 26.4 的 entity sub-predicate 形状
+（`minecraft:entity_type: minecraft:sulfur_cube`）与 26.4 触发器，
+1.21.1 无 `sulfur_cube` 实体；进度能在 1.21.1 加载，但不会自然达成，
+不伪造等价触发链。
+
+### cushion（16 色物品身份层 + 完整合成链）
+26.4 `Items.CUSHION` 是 `ColorCollection` 生成的 16 个 `<dye>_cushion`，
+`CushionItem` 用 `stacksTo(16)` + `CUSHION_COLOR` 组件 + `cookingFuel`。
+1.21.1 无该组件，故 `ExtrasItems` 以 `stacksTo(16)` 的原生 `Item` 承载 16
+个 id；`ExtrasIds` 显式列出 17 个字面量供注入器选择通道。精确落地：
+16 个 `models/item/` + 16 张 `textures/item/` 逐字；
+32 个配方（16 个 `<color>_wool_slab` 合成 + 16 个染色）与 32 个配方书进度
+经 `convert_recipe` / `convert_advancement` 降维，输入 `<color>_wool_slab`
+已由 `wool_stairs_slabs` 卡落地，所以工作台与配方书链在 1.21.1 原生加载器
+上真生效；创造栏按 `lambda$bootstrap$5` 的 `BED → CUSHION(16) → CANDLE`
+顺序链式插入 `colored_blocks`。
+
+**显式缺口**：16 张 `textures/entity/cushion/*.png` 由 26.4 `CushionModel`
+消费，1.21.1 无该模型/实体，故不注入死贴图；`CUSHION_COLOR` 组件、
+`entity.minecraft.cushion` 与坐垫放置/起身/破坏行为均不落地。
+
+**验收**：verify 第 5k 轴钉住 6 个战利品表的条目名序列与 26.4-only id
+必须已落地、2 个危险表必须缺席、zombie_horse 表/标签、uh_oh 降维与 lang、
+32 组配方/进度逐字节、17 项资产字节、`ExtrasIds`/`ExtrasItems`/双端注册/
+创造栏/注入器通道字面量。另把 `ExtrasIds.java` 加进 `ID_FILES`，让既有
+landed-item coherence 自动覆盖这 17 个 id（现 71 声明 id、319 guard id）。
+
+**清点口径更新**：上一口径剩 32 个完全未动；本轮推进
+`spear_loot_tables`、`sulfur_cube_spawn_egg`、`zombie_horse_spawn`、
+`advancement_uh_oh`、`cushion`，剩 **27 个**。

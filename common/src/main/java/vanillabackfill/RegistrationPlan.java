@@ -52,6 +52,24 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         // card music_disc_bounce (26.4 ice batch)
                         "minecraft:music_disc_bounce",
                         // card breath_of_the_nautilus (mob effect)
+                        // cards cushion (16) + sulfur_cube_spawn_egg
+                        "minecraft:white_cushion",
+                        "minecraft:orange_cushion",
+                        "minecraft:magenta_cushion",
+                        "minecraft:light_blue_cushion",
+                        "minecraft:yellow_cushion",
+                        "minecraft:lime_cushion",
+                        "minecraft:pink_cushion",
+                        "minecraft:gray_cushion",
+                        "minecraft:light_gray_cushion",
+                        "minecraft:cyan_cushion",
+                        "minecraft:purple_cushion",
+                        "minecraft:blue_cushion",
+                        "minecraft:brown_cushion",
+                        "minecraft:green_cushion",
+                        "minecraft:red_cushion",
+                        "minecraft:black_cushion",
+                        "minecraft:sulfur_cube_spawn_egg",
                         "minecraft:breath_of_the_nautilus",
                         // card poplar_leaf_particles (3 coloured leaves)
                         "minecraft:red_poplar_leaves", "minecraft:orange_poplar_leaves",
