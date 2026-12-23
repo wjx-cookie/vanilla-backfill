@@ -1019,7 +1019,8 @@ if _zc is not None:
                 errors.append("breath_of_the_nautilus: 26.4 MobEffects.<clinit> missing " + _lit)
     _me = code_only((ROOT / "common/src/main/java/vanillabackfill/content/mayhem/MayhemEffects.java").read_text(encoding="utf-8"))
     for _lit in ("BuiltInRegistries.MOB_EFFECT", "MobEffectCategory.BENEFICIAL",
-                 "65518", "MayhemIds.mobEffectIds()"):
+                 "65518", "MayhemIds.mobEffectIds()", "class Native extends MobEffect",
+                 "new Native(MobEffectCategory.BENEFICIAL, 65518)"):
         if _lit not in _me:
             errors.append("breath_of_the_nautilus: MayhemEffects missing " + _lit)
     _nf = code_only((ROOT / "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java").read_text(encoding="utf-8"))

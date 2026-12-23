@@ -2502,8 +2502,9 @@ PoplarProvider 常量字节码、两条发射链字节码、`Blocks` 常量池�
 `BREATH_OF_THE_NAUTILUS = register(MobEffectIds.BREATH_OF_THE_NAUTILUS,
 new MobEffect(MobEffectCategory.BENEFICIAL, 65518))`：纯效果，无自定义
 效果类、无每刻回调、无属性修饰。1.21.1 有 `BuiltInRegistries.MOB_EFFECT`、
-`MobEffectCategory` 与 `(category, color)` 构造，故 `MayhemEffects` 是原生
-精确承载；图标 `textures/mob_effect/breath_of_the_nautilus.png` 逐字注入，
+`MobEffectCategory` 与 `(category, color)` 构造（1.21.1 为 protected，
+用不覆写行为的 `Native` 子类暴露，与 `NativeBlocks` 同口径），故
+`MayhemEffects` 是原生精确承载；图标 `textures/mob_effect/breath_of_the_nautilus.png` 逐字注入，
 `effect.minecraft.breath_of_the_nautilus` 进 additive lang，guard seed 同步，
 Fabric 走 `Mayhem.register()`、NeoForge 走 `Registries.MOB_EFFECT` 注册窗口。
 
@@ -2515,3 +2516,7 @@ Fabric 走 `Mayhem.register()`、NeoForge 走 `Registries.MOB_EFFECT` 注册窗�
 
 **清点口径更新**：上一口径剩 33 个完全未动；本轮推进
 `breath_of_the_nautilus`，剩 **32 个**。
+
+`f658ca0` 的 Build 查出一处真实 1.21.1 API 差异：`MobEffect` 的
+`(category, color)` 构造是 protected，不能直接 new；已按项目既有
+`NativeBlocks` 模式补一个纯 public 子类，不改变效果行为。
