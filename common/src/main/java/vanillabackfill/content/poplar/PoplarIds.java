@@ -8,9 +8,10 @@ import java.util.Set;
  *  2294, 2818, 3001, 3223, 3343, 3443) against 1.21.1 native carriers.
  *
  *  The three coloured leaves are now landed by card poplar_leaf_particles
- *  (PoplarLeavesBlock + PoplarParticles). Deliberately NOT listed:
- *  poplar_sapling / potted_poplar_sapling (need the unlanded poplar_trees
- *  tree grower), signs/hanging signs (need the poplar sign item + atlas),
+ *  (PoplarLeavesBlock + PoplarParticles); poplar_sapling /
+ *  potted_poplar_sapling by card poplar_trees (TreeGrower + injected
+ *  configured features). Deliberately NOT listed: signs/hanging signs
+ *  (need the poplar sign item + atlas),
  *  and poplar_shelf (covered by the copper-age shelf card). Those are
  *  explicit gaps in docs/known_diffs.md; listing an id here makes the
  *  injector pull its 26.4 assets, so an unlanded id must never appear. */
@@ -35,7 +36,9 @@ public final class PoplarIds {
             "shelf_mushroom",
             "red_shrub",
             // card poplar_leaf_particles (26.4 Blocks.java:735-764)
-            "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves"
+            "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves",
+            // card poplar_trees (26.4 Blocks.java:333-342, :2754)
+            "poplar_sapling", "potted_poplar_sapling"
         ));
     }
 
@@ -52,7 +55,9 @@ public final class PoplarIds {
     /** 26.4 ParticleTypes: three coloured poplar leaf particles. */
     public static Set<String> particleIds() {
         return new LinkedHashSet<>(java.util.List.of(
-            "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves"
+            "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves",
+            // card poplar_trees (26.4 Blocks.java:333-342, :2754)
+            "poplar_sapling", "potted_poplar_sapling"
         ));
     }
 

@@ -36,12 +36,34 @@ public final class FrostIds {
         ));
     }
 
+    /** Cards freezing / ice_ball / frostbite: effect, particle, entity and
+     *  potion ids on 1.21.1's native registries. */
+    public static Set<String> mobEffectIds() {
+        return new LinkedHashSet<>(java.util.List.of("freezing"));
+    }
+
+    public static Set<String> particleIds() {
+        return new LinkedHashSet<>(java.util.List.of("freezing"));
+    }
+
+    public static Set<String> entityIds() {
+        return new LinkedHashSet<>(java.util.List.of("ice_ball", "frostbite"));
+    }
+
+    public static Set<String> potionIds() {
+        return new LinkedHashSet<>(java.util.List.of("freezing", "long_freezing"));
+    }
+
     /** Cards music_disc_flurry (26.4 Items.java:2564-2566) and
      *  music_disc_bounce (26.4 Items.java:2549-2551): both register a
      *  stack-to-1 UNCOMMON disc with jukeboxPlayable(JukeboxSongs.X). */
     public static Set<String> itemIds() {
         return new LinkedHashSet<>(java.util.List.of(
-            "music_disc_flurry", "music_disc_bounce"));
+            "music_disc_flurry", "music_disc_bounce",
+            // card ice_ball (26.4 Items.java ICE_BALL, stacksTo(16))
+            "ice_ball",
+            // card frostbite (26.4 Items.java FROSTBITE_SPAWN_EGG)
+            "frostbite_spawn_egg"));
     }
 
     /** 26.4 SoundEvents.java:1361 BRITTLE_ICE_CRACK, :1357
@@ -52,7 +74,13 @@ public final class FrostIds {
     public static Set<String> soundIds() {
         return new LinkedHashSet<>(java.util.List.of(
             "block.brittle_ice.crack", "block.ice_crystal.ambient",
-            "music_disc.flurry", "music_disc.bounce"
+            "music_disc.flurry", "music_disc.bounce",
+            // card ice_ball: throw / break (26.4 SoundEvents constant pool)
+            "entity.ice_ball.throw", "entity.ice_ball.break",
+            // card freezing: APPLY_EFFECT_FREEZING = event.mob_effect.freezing
+            "event.mob_effect.freezing",
+            // card frostbite: 26.4 SoundEvents FROSTBITE_* / throw
+            "entity.frostbite.throw"
         ));
     }
 }

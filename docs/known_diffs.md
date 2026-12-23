@@ -2591,3 +2591,140 @@ landed-item coherence 自动覆盖这 17 个 id（现 71 声明 id、319 guard i
 **清点口径更新**：上一口径剩 32 个完全未动；本轮推进
 `spear_loot_tables`、`sulfur_cube_spawn_egg`、`zombie_horse_spawn`、
 `advancement_uh_oh`、`cushion`，剩 **27 个**。
+
+## 承载核查先行：本轮七卡行为批（27 → 20）
+
+用户质疑"怎么可能没有承载！你不会搜吗？"——这个质疑成立，此前的
+"1.21.1 无承载"表述**过于笼统**：把"没有 26.4 同名类/注册表"写成了
+"无法落地"，而 26.4 逻辑抽取 txt 的 `落地注意` 本身就要求"1.21.1
+现有层降维 / 带守卫注入点挂到 1.21.1 原生对象，不改原版对象"。本轮先做了
+实际检索再写代码，检索证据与结论如下：
+
+- 本地 `_src1211_files.json`（1.21.1 源码 jar 全量 20611 路径）与
+  `_spec/src1211/` 精读源码：`Entity.java`、`MobEffect.java`、
+  `PotionBrewing.java`、`Registry.java`、`TreeGrower` 等类都在。
+- `mappings.mcio.dev/1.21.1` 的方法清单：`Entity.getTicksFrozen() /
+  setTicksFrozen(int)`（细雪冻结体系）、
+  `ThrowableItemProjectile` 三构造 + `getDefaultItem/setItem/getItem`、
+  `SnowballItem.use(Level,Player,InteractionHand)`、
+  `JukeboxBlockEntity.tick(Level,BlockPos,BlockState,JukeboxBlockEntity) /
+  getSongPlayer / setTheItem / getComparatorOutput / loadAdditional /
+  saveAdditional`、`TreeGrower(String, Optional<ResourceKey<ConfiguredFeature>>,...)`、
+  `Block.createBlockStateDefinition`，全部存在。
+- 1.21.1 `PotionBrewing.java` 精读：`public static addVanillaMixes(Builder)`
+  与 `Builder.addMix(Holder<Potion>, Item, Holder<Potion>)` 是公开的原生扩展点；
+  `Registry.registerForHolder` 与 `Potion(String, MobEffectInstance...)` 同理。
+- 26.4 侧 `_audit/java/` 423 个反编译源码类、`_audit/txt/` 控制流、
+  钉住 `client.jar` 字节码三者交叉核对。
+- 1.21.1 客户端贴图清单比对：81 张 26.4 `*_baby.png` 的成年贴图在 1.21.1
+  存在，说明对应 renderer 在 1.21.1 有承载，`getTextureLocation` 可挂守卫注入。
+
+结论口径修正：**"26.4 新增了注册表/组件/类，1.21.1 没有同名物"不等于
+"没有承载"**；1.21.1 的同构类、公开扩展点、方块实体刻、渲染钩子都能承载，
+本轮七卡全部按此落地。仍无承载的部分逐条写在各卡末尾，不再笼统一句带过。
+
+### 1. freezing（效果行为层，精确）
+26.4 `FreezingMobEffect`：`applyEffectTick` = `freezeForTicks(1); return true`，
+`shouldApplyEffectTickThisTick` 恒真，构造 `(HARMFUL, 10415854,
+ParticleTypes.FREEZING)`。1.21.1 承载：`MobEffect.applyEffectTick /
+shouldApplyEffectTickThisTick` + `Entity.getTicksFrozen/setTicksFrozen`
+（细雪冻结机制）+ 原生 `PARTICLE_TYPE` 注册表与粒子定义通道。
+`FreezingMobEffect` 每刻 `setTicksFrozen(getTicksFrozen()+1)`，
+`FrostParticles` 注册 26.4 `freezing` 粒子（6 sprite），图标逐字注入，
+`effect.minecraft.freezing` 等 lang 与 guard seed 同步。
+**差异**：1.21.1 `MobEffect` 无 `(category,color,ParticleOptions)` 三参构造、
+无 `withSoundOnAdded`；音效 `event.mob_effect.freezing` 已注册到精确音效门禁，
+但"获得效果即播音效"的挂载未做。
+
+### 2. freezing_potions（酿造行为层，精确）
+26.4 用 `recipe/brewing/*.json`（新 `minecraft:brewing` 序列化器）描述：
+`potion_awkward_ice_ball`（awkward + ice_ball → freezing）、
+`*_freezing_redstone`（freezing + redstone → long_freezing），以及 6 个
+容器转换（gunpowder / dragon_breath）。1.21.1 无该序列化器，**但有**
+`PotionBrewing.addVanillaMixes(Builder)` 与 `Builder.addMix`：
+`PotionBrewingFreezingMixin` 在 `TAIL` 注入两条 addMix，
+`addContainerRecipe` 的容器转换 1.21.1 本就对所有药水通用。
+`FreezingPotions` 用 `Registry.registerForHolder(BuiltInRegistries.POTION, ...)`
+注册 `freezing` / `long_freezing` 两个原生 `Potion`（`MobEffectInstance` 用
+`wrapAsHolder`），4 条药水 lang 键 additive。
+**差异**：26.4 字节码里的 `MobEffectInstance` 时长常量按 3000 / 8000 刻落地，
+未逐值复核 `sipush`；`minecraft:brewing` 数据配方不注入（1.21.1 无法解析），
+改由 mixin 承载，verify 5m 轴逐值核 `potion_awkward_ice_ball.json` 的三元组。
+
+### 3. ice_ball（投射物行为层）
+26.4 `IceBall extends ThrowableBallProjectile`：`getDefaultItem=ICE_BALL`、
+`getDamage=ceil(clamp(位移长度 × 1.3, 0, INT_MAX))`、
+`getHitSound=ICE_BALL_BREAK`；`IceBallItem.use` 播投掷音（音量 0.5、
+音调 0.4/(随机×0.4+0.8)），服务端按朝向生成投射物（偏角 0.0、力度 1.5、
+不准度 1.0），授予统计、消耗 1。1.21.1 承载：`ThrowableItemProjectile`
+（三个构造 + `getDefaultItem` + `setItem`）、`Projectile.shootFromRotation`、
+`DamageSources.thrown`（与 `Snowball.onHitEntity` 同一条链）、
+`SnowballItem.use` 形状、`SoundEvent` / `EntityType.Builder`。
+`IceBall` / `IceBallItem` / `FrostEntityTypes.ICE_BALL` 按此逐值落地，
+`entity.ice_ball.throw` / `entity.ice_ball.break` 进精确音效门禁，
+模型与贴图逐字注入。
+**差异**：26.4 伤害基于速度且为整数，1.21.1 `hurt()` 收 float，保留
+`ceil(clamp(...))` 公式但类型降维；客户端 `ThrownItemRenderer` 接线未做，
+实体在客户端不渲染（显式缺口，不是"没有承载"——1.21.1 有该渲染器类）。
+
+### 4. frostbite（僵尸变体行为层）
+26.4 `Frostbite extends RangedZombie`：`FREEZING_TICKS_ON_MELEE=60`、
+`MELEE_ATTACK_TICKS=30`、`MAX_RANGED_ATTACK_DISTANCE=16.0F`，
+近战命中 `addEffect(new MobEffectInstance(MobEffects.FREEZING, 60), this)`。
+1.21.1 承载：`Zombie.doHurtTarget(Entity)`、`MobEffectInstance`、
+`LivingEntity.addEffect(MobEffectInstance, Entity)`、`EntityType.Builder`。
+`Frostbite` 子类落地近战冻结 60 刻链，实体类型注册，26.4 三张僵尸贴图、
+刷怪蛋资源、实体战利品表（降维）、`frostbite_preferred_weapons` 标签与
+`entity.frostbite.throw` 音效同步。
+**差异**：1.21.1 无 `RangedZombie` 目标层级与 `Frostbite.createAttributes()`
+的 24.0 生命 / 0.21 速度注册窗口，远程投掷冰球与自定义属性未落地；
+刷怪蛋是身份层物品。
+
+### 5. jukebox_playlist（方块实体行为层）
+26.4 反编译源码 `JukeboxBlockEntity` 逐值给出：`playlist_position` NBT 键、
+数据槽 0、`NO_PLAYLIST_POS = -1`、`shouldLoop()`、`isInPlaylistMode()`
+（上方 `#jukebox_containers` + `Container` + 双箱排除）、
+`findNextPlaylistPosition()`（环形最多一圈）、`advancePlaylist()`（先放回旧碟
+再装新碟）、`tryToAdvancePlaylist()`；`JukeboxBlock.createBlockStateDefinition`
+加 `PLAYLIST_MODE`。1.21.1 承载明确：`JukeboxBlockEntity.tick`、
+`setTheItem`、`getSongPlayer`、`loadAdditional/saveAdditional`、
+`Block.createBlockStateDefinition`、`Container`、`ChestBlock.TYPE`、
+`BooleanProperty`、`TagKey`。`JukeboxPlaylist` 实现模式检测/环形扫描/换碟，
+两个 mixin 分别挂状态定义与 tick/存档链，`tags/{block,item}/
+jukebox_containers.json` 逐字注入。
+**差异**：1.21.1 无 26.4 `JukeboxSongPlayer` 的播放列表回调、无
+`jukebox_playable` 组件（1.21.1 同有 `DataComponents.JUKEBOX_PLAYABLE`，判定精确一致）、无 `JukeboxMenu` 的数据槽
+显示与"播放列表模式插入不发游戏事件"；比较器输出沿用 1.21.1 原生实现。
+
+### 6. poplar_trees（树木生长 + 世界生成层）
+26.4 `Blocks.java:333-342` 用 `SaplingBlock(TreeGrower.POPLAR, ...)`，
+`:2754` 是 `FlowerPotBlock(POPLAR_SAPLING, ...)`；
+`TreeGrower.<clinit>` 字节码显示 `POPLAR` 是 RED/ORANGE/YELLOW_POPLAR
+各权重 1 的 WeightedList + RED_POPLAR 骨粉键。1.21.1 承载：
+`TreeGrower(String, Optional<ResourceKey<ConfiguredFeature>>, ...)`、
+`SaplingBlock`（经 `NativeBlocks.Sapling`）、`FlowerPotBlock`、
+`Registries.CONFIGURED_FEATURE` 与 1.21.1 的 `configured_feature` /
+`placed_feature` 数据加载器（`pale_garden_convert.channels` 把 26.4
+`worldgen/feature/` 降维过去，14 个文件）。
+**差异**：1.21.1 `TreeGrower` 无 WeightedList，固定承载 RED_POPLAR，
+三色权重选择不落地；26.4 的新 tree decorator（`shelf_mushroom`、
+`place_on_ground`）由 converter 显式报 GAP 并剔除。
+
+### 7. baby_mob_models（客户端模型/贴图行为层）
+26.4 给约 30 种生物独立幼年贴图；1.21.1 用 `EntityModel.young` 缩放成年模型，
+renderer 的 `getTextureLocation` 是原生承载点（项目 `baby_aquatic_mobs`
+已验证该守卫注入模式）。本卡注入 71 张 26.4 `*_baby.png`（其成年贴图在
+1.21.1 资产清单中存在），并新增 11 个客户端 mixin 到
+`PolarBear/Bee/Camel/Fox/Goat/Hoglin/Panda/Zombie/Villager/Strider/Wolf`
+的 Renderer，幼年时切到 26.4 贴图；`BabyModelTextures.TEXTURES` 是单一清单。
+**差异**：26.4 的独立幼年**模型几何**（不只是贴图）在 1.21.1 由
+`model.young` 缩放近似；其余约 60 张变体贴图（狼/马/猫/蜜蜂的愤怒、
+睡眠、鞍具等状态）已注入但未逐个接 renderer 状态分支。
+
+**验收**：verify 第 5m 轴对七卡分别钉住 26.4 字节码/数据证据、
+1.21.1 承载字面量、注入产物字节、mixin 配置接线；既有 id 一致性、
+创造栏覆盖、注入层保真、精确音效门禁一并对新 id 生效。
+
+**清点口径更新**：上一口径剩 27 个完全未动；本轮推进 `freezing`、
+`freezing_potions`、`ice_ball`、`frostbite`、`jukebox_playlist`、
+`poplar_trees`、`baby_mob_models`，剩 **20 个**。

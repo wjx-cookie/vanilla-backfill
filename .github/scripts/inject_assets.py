@@ -171,7 +171,9 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves",
                 "pause_mob_growth", "reset_mob_growth",
                 # card poplar_leaf_particles: 3 definitions, 4 sprites each
-                "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves"]
+                "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves",
+                # card freezing: 26.4 ParticleTypes.FREEZING, 6 sprites
+                "freezing"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
 # Cards ghast_harness + music_disc_tears: 16 dyed harnesses and the Tears
@@ -273,6 +275,14 @@ if asset_exists(NAUTILUS_EFFECT_ICON):
     all_asset_paths.add(NAUTILUS_EFFECT_ICON)
 else:
     sys.exit("26.4 mob effect icon missing: " + NAUTILUS_EFFECT_ICON)
+
+# Card freezing: mob-effect icon (26.4 original asset, not id-prefixed by
+# any landed item/block).
+FREEZING_EFFECT_ICON = "textures/mob_effect/freezing.png"
+if asset_exists(FREEZING_EFFECT_ICON):
+    all_asset_paths.add(FREEZING_EFFECT_ICON)
+else:
+    sys.exit("26.4 mob effect icon missing: " + FREEZING_EFFECT_ICON)
 
 # Explicitly accounted-for channels that are NOT written.
 particle_defs = [p for p in ENTRIES
@@ -528,6 +538,17 @@ extra_lang_keys = [
     # MC-311966: 1.21.1 calls the Command key "Cmd"; 26.4 uses "Command".
     # Additive backfill namespace lang overrides the vanilla key at runtime.
     "options.quitShortcuts.tooltip",
+    # cards freezing / freezing_potions / ice_ball / frostbite / baby_mob_models
+    "effect.minecraft.freezing",
+    "item.minecraft.potion.effect.freezing",
+    "item.minecraft.splash_potion.effect.freezing",
+    "item.minecraft.lingering_potion.effect.freezing",
+    "item.minecraft.tipped_arrow.effect.freezing",
+    "subtitles.event.mob_effect.freezing",
+    "entity.minecraft.ice_ball", "item.minecraft.ice_ball",
+    "subtitles.entity.ice_ball.throw", "subtitles.entity.ice_ball.break",
+    "entity.minecraft.frostbite", "item.minecraft.frostbite_spawn_egg",
+    "subtitles.entity.frostbite.throw",
     # card advancement_uh_oh
     "advancements.husbandry.uh_oh.title",
     "advancements.husbandry.uh_oh.description",
@@ -1253,6 +1274,55 @@ for color in CUSHION_COLORS:
             sys.exit("26.4 data missing: " + adv)
         write("data/minecraft/" + adv, pale_garden_convert.convert_advancement(read_data(adv)))
         stats["converted_data"] += 1
+
+
+# ---- 5g. seven-card batch: behaviour carriers' exact data layer ------------
+# freezing_potions: 26.4's seven recipe/brewing/*_ice_ball.json and
+# *_freezing_redstone.json files are NOT injected: 1.21.1 has no "brewing"
+# recipe serializer. Their exact input/reagent/output triples are carried by
+# PotionBrewingFreezingMixin on 1.21.1's public addVanillaMixes(Builder).
+# jukebox_playlist: the block/item tags that isInPlaylistMode reads.
+JUKEBOX_VERBATIM_TAGS = (
+    "tags/block/jukebox_containers.json",
+    "tags/item/jukebox_containers.json",
+)
+for rel in JUKEBOX_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+
+# frostbite: 26.4 entity loot table and preferred-weapon tag. The loot table
+# has the same 26.4 -> 1.21.1 shape as copper_golem's (converter above).
+FROSTBITE_ENTITY_LOOT = "loot_table/entities/frostbite.json"
+if data_exists(FROSTBITE_ENTITY_LOOT):
+    cv = convert_loot(read_data(FROSTBITE_ENTITY_LOOT))
+    if cv is None:
+        unsupported.append("loot conversion failed: " + FROSTBITE_ENTITY_LOOT)
+    else:
+        write("data/minecraft/" + FROSTBITE_ENTITY_LOOT, cv)
+        stats["loot"] += 1
+FROSTBITE_WEAPON_TAG = "tags/item/frostbite_preferred_weapons.json"
+if data_exists(FROSTBITE_WEAPON_TAG):
+    write("data/minecraft/" + FROSTBITE_WEAPON_TAG, read_data(FROSTBITE_WEAPON_TAG))
+    stats["tags"] += 1
+
+# baby_mob_models: 71 26.4 baby PNGs whose adult texture exists in the
+# pinned 1.21.1 asset list (verified by verify_backfill.py's 5m axis). 1.21.1
+# renderers read these through the guarded getTextureLocation mixins.
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("baby_models_data",
+    ROOT / "common/src/main/java/vanillabackfill/client/BabyModelTextures.java")
+# Read the declared list straight from the Java source (single source of truth).
+_bmt = (ROOT / "common/src/main/java/vanillabackfill/client/BabyModelTextures.java").read_text(encoding="utf-8")
+import re as _re
+BABY_MODEL_TEXTURES = _re.findall(r'"(textures/entity/[^"]+\.png)"', _bmt)
+for rel in BABY_MODEL_TEXTURES:
+    if not asset_exists(rel):
+        sys.exit("26.4 baby model texture missing: " + rel)
+    write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
+    stats["assets"] += 1
+print("baby_mob_models: exact 26.4 baby textures injected:", len(BABY_MODEL_TEXTURES))
 
 print("Injection stats:", stats)
 if unsupported:

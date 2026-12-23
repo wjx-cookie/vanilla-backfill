@@ -13,8 +13,28 @@ public final class Frost {
 
     public static void register() {
         registerSounds();
+        registerEffects();
+        registerParticles();
+        registerEntityTypes();
+        registerPotions();
         registerBlocks();
         registerItems();
+    }
+
+    public static void registerEffects() {
+        vanillabackfill.content.frost.FrostEffects.register();
+    }
+
+    public static void registerParticles() {
+        vanillabackfill.content.frost.FrostParticles.register();
+    }
+
+    public static void registerEntityTypes() {
+        vanillabackfill.content.frost.FrostEntityTypes.register();
+    }
+
+    public static void registerPotions() {
+        vanillabackfill.content.frost.FreezingPotions.register();
     }
 
     public static void registerSounds() {

@@ -35,7 +35,10 @@
     "GoldenDandelionAgeLockMixin",
     "NoteBlockTrumpetMixin",
     "AnimalSoundVariantMixin",
-    "AnimalSoundVariantStepMixin"
+    "AnimalSoundVariantStepMixin",
+    "JukeboxPlaylistBlockMixin",
+    "JukeboxPlaylistBlockEntityMixin",
+    "PotionBrewingFreezingMixin"
   ],
   "server": [],
   "client": [
@@ -49,7 +52,18 @@
     "CowVariantTextureMixin",
     "PigVariantTextureMixin",
     "ChickenVariantTextureMixin",
-    "FaceBakeryUvShrinkFixMixin"
+    "FaceBakeryUvShrinkFixMixin",
+    "PolarBearBabyModelMixin",
+    "BeeBabyModelMixin",
+    "CamelBabyModelMixin",
+    "FoxBabyModelMixin",
+    "GoatBabyModelMixin",
+    "HoglinBabyModelMixin",
+    "PandaBabyModelMixin",
+    "ZombieBabyModelMixin",
+    "VillagerBabyModelMixin",
+    "StriderBabyModelMixin",
+    "WolfBabyModelMixin"
   ],
   "injectors": {
     "defaultRequire": 0

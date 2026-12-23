@@ -2,17 +2,22 @@ package vanillabackfill.content.poplar;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Optional;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Registry;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FenceBlock;
+import net.minecraft.world.level.block.FlowerPotBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.material.MapColor;
@@ -85,6 +90,26 @@ public final class PoplarBlocks {
         out.put("poplar_planks", planks);
         // card red_shrub: 26.4 Blocks.java:924, native BushBlock carrier
         out.put("red_shrub", RedShrub.create());
+        // card poplar_trees: 26.4 Blocks.java:333-342 uses
+        // SaplingBlock(TreeGrower.POPLAR, ...); :2754 FlowerPotBlock of it.
+        // 26.4 TreeGrower.POPLAR is a WeightedList of RED/ORANGE/YELLOW_POPLAR
+        // (each weight 1) plus RED_POPLAR for bonemeal. 1.21.1's
+        // TreeGrower(String, Optional<ResourceKey<ConfiguredFeature>>, ...)
+        // has no WeightedList carrier, so the native single-regular-variant
+        // shape carries RED_POPLAR and the other two are injected as
+        // configured/placed features for worldgen to read (known_diffs.md).
+        Block sapling = new vanillabackfill.content.palegarden.NativeBlocks.Sapling(
+                new TreeGrower("poplar", Optional.empty(), Optional.of(
+                        ResourceKey.create(Registries.CONFIGURED_FEATURE,
+                                vanillabackfill.content.ContentSets.vanilla("red_poplar"))),
+                        Optional.empty()),
+                BlockBehaviour.Properties.of().mapColor(MapColor.METAL).noCollission()
+                        .randomTicks().instabreak().sound(SoundType.GRASS)
+                        .pushReaction(PushReaction.DESTROY));
+        out.put("poplar_sapling", sapling);
+        out.put("potted_poplar_sapling", new FlowerPotBlock(sapling,
+                BlockBehaviour.Properties.of().instabreak().noOcclusion()
+                        .pushReaction(PushReaction.DESTROY)));
         // card poplar_leaf_particles: 26.4 Blocks.java:735-764, three
         // UntintedParticleLeavesBlock(0.01F, particle, ambientSoundPlayer).
         // 1.21.1 has no BlockSoundSets.POPLAR_LEAVES / ambient sound player:

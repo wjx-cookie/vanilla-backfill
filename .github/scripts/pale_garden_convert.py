@@ -358,11 +358,19 @@ FEATURE_NAMES = ["flower_pale_garden", "pale_forest_flower", "pale_garden_vegeta
                  "pale_oak", "pale_oak_bonemeal", "pale_oak_creaking",
                  "cactus",  # card cactus_flower: bonemeal feature-placer target
                  "fallen_birch_tree", "fallen_jungle_tree", "fallen_oak_tree",
-                 "fallen_spruce_tree", "fallen_super_birch_tree"]
+                 "fallen_spruce_tree", "fallen_super_birch_tree",
+                 # card poplar_trees: 26.4 worldgen/feature -> 1.21.1 configured_feature
+                 "red_poplar", "orange_poplar", "yellow_poplar",
+                 "red_poplar_leaf_litter", "orange_poplar_leaf_litter",
+                 "yellow_poplar_leaf_litter", "fallen_poplar_tree"]
 PLACED_NAMES = ["flower_pale_garden", "pale_garden_flowers", "pale_garden_vegetation",
                 "pale_moss_patch", "pale_oak_checked", "pale_oak_creaking_checked",
                 "fallen_birch_tree", "fallen_jungle_tree", "fallen_oak_tree",
-                "fallen_spruce_tree", "fallen_super_birch_tree"]
+                "fallen_spruce_tree", "fallen_super_birch_tree",
+                # card poplar_trees
+                "red_poplar", "orange_poplar", "yellow_poplar",
+                "red_poplar_leaf_litter", "orange_poplar_leaf_litter",
+                "yellow_poplar_leaf_litter", "fallen_poplar_tree"]
 RECIPE_NAMES = ["chiseled_resin_bricks", "chiseled_resin_bricks_from_resin_bricks_stonecutting",
                 "creaking_heart", "pale_moss_carpet", "pale_oak_boat", "pale_oak_button",
                 "pale_oak_chest_boat", "pale_oak_door", "pale_oak_fence", "pale_oak_fence_gate",

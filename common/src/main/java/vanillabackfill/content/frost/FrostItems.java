@@ -48,6 +48,23 @@ public final class FrostItems {
     public static synchronized void register() {
         if (registered) return;
         for (String id : FrostIds.itemIds()) {
+            Item.Properties props;
+            if (id.equals("ice_ball")) {
+                // 26.4 Items.java: ICE_BALL = registerItem(ItemIds.ICE_BALL,
+                // IceBallItem::new, new Item.Properties().stacksTo(16)...)
+                ITEMS.put(id, Registry.register(BuiltInRegistries.ITEM,
+                        vanillabackfill.content.Frost.vanilla(id),
+                        new IceBallItem(new Item.Properties().stacksTo(16))));
+                continue;
+            }
+            if (id.equals("frostbite_spawn_egg")) {
+                // 26.4 spawn egg item: identity only (entity behaviour is
+                // carried by FrostEntityTypes, no 1.21.1 spawn-egg component).
+                ITEMS.put(id, Registry.register(BuiltInRegistries.ITEM,
+                        vanillabackfill.content.Frost.vanilla(id),
+                        new Item(new Item.Properties())));
+                continue;
+            }
             ResourceKey<JukeboxSong> song = id.equals("music_disc_bounce") ? BOUNCE : FLURRY;
             ITEMS.put(id, Registry.register(BuiltInRegistries.ITEM,
                     vanillabackfill.content.Frost.vanilla(id),

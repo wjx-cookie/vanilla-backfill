@@ -1219,6 +1219,210 @@ if _zc is not None:
           "16 cushion + 1 spawn-egg exact assets, carrier literals checked")
 
 
+# ---- 5m. seven-card behaviour-batch contract ------------------------------
+# User challenge: "怎么可能没有承载". This axis pins, for each of the seven
+# cards, the 26.4 source evidence AND the concrete 1.21.1 native carrier
+# (class / method / registry) the implementation hooks, plus the injected
+# exact bytes. It fails if any card's carrier claim is only a comment.
+if _zc is not None:
+    _SRC = ROOT / "common/src/main/java/vanillabackfill"
+    def src(rel):
+        return code_only((_SRC / rel).read_text(encoding="utf-8"))
+    def bcode(cn, method=None):
+        if _cdump is None: return ""
+        _c = _cdump.parse_class(_zc.read(cn + ".class"))
+        _out = []
+        for _a, _nm, _de, _at in _c["methods"]:
+            if method is not None and _nm != method: continue
+            if "Code" not in _at: continue
+            _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _l = _r.u4()
+            _out.append("\n".join(_cdump.disasm(_r.take(_l), _c["cp"])))
+        return "\n".join(_out)
+    def cp(cn):
+        if _cdump is None: return ""
+        _c = _cdump.parse_class(_zc.read(cn + ".class"))
+        return " ".join(_cdump.cp_str(_c["cp"], i) for i in _c["cp"])
+    def verbatim(_jrel, _rrel=None):
+        _r = _rrel or _jrel
+        if _jrel not in _zc.namelist():
+            errors.append("seven-card: 26.4 jar missing " + _jrel); return
+        _got = RES / _r if _r.startswith("assets/") else (ROOT / "common/src/main/resources" / _r)
+        _want = _zc.read(_jrel)
+        if not _jrel.endswith(".png") and not _want.endswith(b"\n"): _want += b"\n"
+        if _got.is_file() and _got.read_bytes() != _want:
+            errors.append("seven-card: " + _r + " not byte-identical to 26.4")
+
+    # 1) freezing: 26.4 bytecode freezeForTicks(1) / shouldApply->true;
+    # 1.21.1 Entity.getTicksFrozen/setTicksFrozen is the carrier (checked
+    # against mappings.mcio.dev 1.21.1 Entity method list).
+    _fm = bcode("net/minecraft/world/effect/FreezingMobEffect")
+    for _lit in ("LivingEntity.freezeForTicks", "shouldApplyEffectTickThisTick"):
+        if _lit not in _fm and _lit not in cp("net/minecraft/world/effect/FreezingMobEffect"):
+            errors.append("freezing: 26.4 FreezingMobEffect evidence missing " + _lit)
+    _fe = src("content/frost/FreezingMobEffect.java")
+    for _lit in ("extends MobEffect", "applyEffectTick(LivingEntity",
+                 "setTicksFrozen(entity.getTicksFrozen() + 1)",
+                 "shouldApplyEffectTickThisTick(int duration, int amplifier)"):
+        if _lit not in _fe:
+            errors.append("freezing: carrier missing " + _lit)
+    verbatim("assets/minecraft/textures/mob_effect/freezing.png")
+    _fp = json.loads(_zc.read("assets/minecraft/particles/freezing.json"))
+    if len(_fp.get("textures", [])) != 6:
+        errors.append("freezing: 26.4 particle definition != 6 sprites")
+    for _t in _fp.get("textures", []):
+        _n = _t.split(":")[-1]
+        verbatim("assets/minecraft/textures/particle/" + _n + ".png")
+    if '"freezing"' not in (ROOT / ".github/scripts/inject_assets.py").read_text(encoding="utf-8"):
+        errors.append("freezing: injector particle channel missing")
+
+    # 2) freezing_potions: 26.4 Potions.<clinit> + the exact brewing
+    # recipe triple the mixin carries on 1.21.1 addVanillaMixes.
+    _pc = bcode("net/minecraft/world/item/alchemy/Potions", "<clinit>")
+    for _lit in ("PotionIds.FREEZING", "PotionIds.LONG_FREEZING", "MobEffects.FREEZING"):
+        if _lit not in _pc:
+            errors.append("freezing_potions: 26.4 Potions.<clinit> missing " + _lit)
+    _brew = json.loads(_zc.read("data/minecraft/recipe/brewing/potion_awkward_ice_ball.json"))
+    if (_brew.get("input", {}).get("potion_contents", {}).get("potions") != "minecraft:awkward"
+            or _brew.get("reagent", {}).get("item") != "minecraft:ice_ball"
+            or _brew.get("output", {}).get("components", {}).get("minecraft:potion_contents", {}).get("potion")
+               != "minecraft:freezing"):
+        errors.append("freezing_potions: 26.4 awkward+ice_ball recipe shape drifted")
+    _pm = src("mixin/PotionBrewingFreezingMixin.java")
+    for _lit in ("@Mixin(PotionBrewing.class)", 'method = "addVanillaMixes"',
+                 "builder.addMix(Potions.AWKWARD, Items.ICE_BALL, FreezingPotions.freezing())",
+                 "Items.REDSTONE", "FreezingPotions.longFreezing()"):
+        if _lit not in _pm:
+            errors.append("freezing_potions: carrier missing " + _lit)
+    _pot = src("content/frost/FreezingPotions.java")
+    for _lit in ("Registry.registerForHolder(BuiltInRegistries.POTION", "new Potion("):
+        if _lit not in _pot:
+            errors.append("freezing_potions: potion carrier missing " + _lit)
+
+    # 3) ice_ball: 26.4 Items/SoundEvents evidence + 1.21.1
+    # ThrowableItemProjectile / SnowballItem-shaped carriers.
+    _icp = cp("net/minecraft/world/item/Items") + cp("net/minecraft/sounds/SoundEvents")
+    for _lit in ("ICE_BALL", "entity.ice_ball.throw", "entity.ice_ball.break"):
+        if _lit not in _icp:
+            errors.append("ice_ball: 26.4 evidence missing " + _lit)
+    _ib = cp("net/minecraft/world/entity/projectile/throwableitemprojectile/IceBall")
+    # 26.4 stores the 1.3F damage as Float constant 1.2999999523162842 and
+    # the clamp bound as 2147483648.0, plus field BASE_DAMAGE / getDamage.
+    for _lit in ("1.2999999523162842", "2147483648.0", "BASE_DAMAGE", "getDamage"):
+        if _lit not in _ib:
+            errors.append("ice_ball: 26.4 damage evidence missing " + _lit)
+    _ice = src("content/frost/IceBall.java")
+    for _lit in ("extends ThrowableItemProjectile", "getDefaultItem()", "onHitEntity(EntityHitResult",
+                 "damageSources().thrown", "BASE_DAMAGE = 1.3", "entity.ice_ball.break"):
+        if _lit not in _ice:
+            errors.append("ice_ball: carrier missing " + _lit)
+    _ii = src("content/frost/IceBallItem.java")
+    for _lit in ("PROJECTILE_FORCE = 1.5F", "INACCURACY = 1.0F", "shootFromRotation",
+                 "entity.ice_ball.throw", "InteractionResultHolder<ItemStack>"):
+        if _lit not in _ii:
+            errors.append("ice_ball: item carrier missing " + _lit)
+    verbatim("assets/minecraft/models/item/ice_ball.json")
+    verbatim("assets/minecraft/textures/item/ice_ball.png")
+
+    # 4) frostbite: 26.4 Frostbite (RangedZombie) melee-freezing chain on
+    # 1.21.1 Zombie.doHurtTarget + MobEffectInstance.
+    _fb = cp("net/minecraft/world/entity/monster/zombie/Frostbite")
+    for _lit in ("FREEZING_TICKS_ON_MELEE", "RangedZombie", "FROSTBITE"):
+        if _lit not in _fb:
+            errors.append("frostbite: 26.4 evidence missing " + _lit)
+    _fbs = src("content/frost/Frostbite.java")
+    for _lit in ("extends Zombie", "FREEZING_TICKS_ON_MELEE = 60", "doHurtTarget(Entity",
+                 "new MobEffectInstance(", "wrapAsHolder(FrostEffects.get(\"freezing\"))"):
+        if _lit not in _fbs:
+            errors.append("frostbite: carrier missing " + _lit)
+    verbatim("assets/minecraft/textures/entity/zombie/frostbite.png")
+    _fl = ROOT / "common/src/main/resources/data/minecraft/loot_table/entities/frostbite.json"
+    if not _fl.is_file():
+        errors.append("frostbite: entity loot table not injected")
+
+    # 5) jukebox_playlist: 26.4 JukeboxBlockEntity playlist chain on 1.21.1's
+    # tick / setTheItem / loadAdditional / saveAdditional injection points.
+    _jc = cp("net/minecraft/world/level/block/entity/JukeboxBlockEntity")
+    for _lit in ("playlist_position", "tryToAdvancePlaylist", "isInPlaylistMode"):
+        if _lit not in _jc:
+            errors.append("jukebox_playlist: 26.4 evidence missing " + _lit)
+    _jbb = cp("net/minecraft/world/level/block/JukeboxBlock")
+    if "PLAYLIST_MODE" not in _jbb:
+        errors.append("jukebox_playlist: 26.4 JukeboxBlock evidence missing PLAYLIST_MODE")
+    _jp = src("content/frost/JukeboxPlaylist.java")
+    for _lit in ('BooleanProperty.create("playlist_mode")', "isInPlaylistMode(LevelReader",
+                 "findNextPlaylistPosition(Container", "advancePlaylist(Container",
+                 "ChestBlock.TYPE", "TagKey.create(Registries.BLOCK"):
+        if _lit not in _jp:
+            errors.append("jukebox_playlist: carrier missing " + _lit)
+    _jem = src("mixin/JukeboxPlaylistBlockEntityMixin.java")
+    for _lit in ('method = "tick"', 'method = "saveAdditional"', 'method = "loadAdditional"',
+                 "JukeboxPlaylist.PLAYLIST_POSITION_TAG", "entity::setTheItem"):
+        if _lit not in _jem:
+            errors.append("jukebox_playlist: block-entity carrier missing " + _lit)
+    _jbm = src("mixin/JukeboxPlaylistBlockMixin.java")
+    if 'method = "createBlockStateDefinition"' not in _jbm:
+        errors.append("jukebox_playlist: block state carrier missing")
+    for _t in ("tags/block/jukebox_containers.json", "tags/item/jukebox_containers.json"):
+        verbatim("data/minecraft/" + _t, _t)
+
+    # 6) poplar_trees: 26.4 TreeGrower.POPLAR weighted list on 1.21.1's
+    # TreeGrower(String, Optional<ResourceKey<ConfiguredFeature>>, ...).
+    _tg = bcode("net/minecraft/world/level/block/grower/TreeGrower", "<clinit>")
+    for _lit in ("TreeFeatures.RED_POPLAR", "TreeFeatures.ORANGE_POPLAR",
+                 "TreeFeatures.YELLOW_POPLAR", "TreeGrower.POPLAR"):
+        if _lit not in _tg:
+            errors.append("poplar_trees: 26.4 TreeGrower evidence missing " + _lit)
+    _pb = src("content/poplar/PoplarBlocks.java")
+    for _lit in ("new TreeGrower(\"poplar\"", "Registries.CONFIGURED_FEATURE",
+                 "red_poplar", "new FlowerPotBlock(sapling"):
+        if _lit not in _pb:
+            errors.append("poplar_trees: carrier missing " + _lit)
+    _pconv = (ROOT / ".github/scripts/pale_garden_convert.py").read_text(encoding="utf-8")
+    for _lit in ('"red_poplar"', '"orange_poplar"', '"yellow_poplar"'):
+        if _lit not in _pconv:
+            errors.append("poplar_trees: worldgen channel missing " + _lit)
+    for _n in ("red_poplar", "orange_poplar", "yellow_poplar", "fallen_poplar_tree"):
+        _f = ROOT / "common/src/main/resources/data/minecraft/worldgen/configured_feature" / (_n + ".json")
+        if not _f.is_file():
+            errors.append("poplar_trees: configured_feature " + _n + " not injected")
+
+    # 7) baby_mob_models: 71 exact 26.4 baby PNGs whose adult texture exists
+    # in the pinned 1.21.1 asset list, plus 11 guarded renderer mixins.
+    _bmt = src("client/BabyModelTextures.java")
+    _tex = __import__("re").findall(r'"(textures/entity/[^"]+\.png)"', _bmt)
+    if len(_tex) != 71:
+        errors.append("baby_mob_models: expected 71 baby textures, got %d" % len(_tex))
+    for _t in _tex:
+        verbatim("assets/minecraft/" + _t)
+    _names = ("PolarBear", "Bee", "Camel", "Fox", "Goat", "Hoglin", "Panda",
+              "Zombie", "Villager", "Strider", "Wolf")
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        _d = json.loads((ROOT / _f).read_text(encoding="utf-8"))
+        for _n in _names:
+            _mn = _n + "BabyModelMixin"
+            if _mn not in _d.get("client", []):
+                errors.append("baby_mob_models: " + _mn + " absent from " + _f)
+            _mj = ROOT / "common/src/main/java/vanillabackfill/mixin" / (_mn + ".java")
+            if _mj.is_file():
+                _t = code_only(_mj.read_text(encoding="utf-8"))
+                if ("@Mixin(" + _n + "Renderer.class)" not in _t
+                        or 'method = "getTextureLocation"' not in _t
+                        or "isBaby()" not in _t):
+                    errors.append("baby_mob_models: " + _mn + " carrier shape drifted")
+    # 1.21.1 side: every baby texture's adult PNG exists in the pinned
+    # 1.21.1 source-jar file list (the real "carrier" evidence).
+    _l1211 = ROOT.parent / "_src1211_files.json"
+    if _l1211.is_file():
+        _a = set(json.loads(_l1211.read_text(encoding="utf-8")))
+        for _t in _tex:
+            if "assets/minecraft/" + _t.replace("_baby.png", ".png") not in _a:
+                errors.append("baby_mob_models: no 1.21.1 adult carrier for " + _t)
+    print("seven-card behaviour batch: 26.4 evidence + 1.21.1 native carriers "
+          "(MobEffect/PotionBrewing/ThrowableItemProjectile/Zombie/JukeboxBlockEntity/"
+          "TreeGrower/renderers) + exact injected bytes checked")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

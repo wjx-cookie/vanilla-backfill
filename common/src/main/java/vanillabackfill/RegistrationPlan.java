@@ -70,6 +70,11 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:red_cushion",
                         "minecraft:black_cushion",
                         "minecraft:sulfur_cube_spawn_egg",
+                        // cards freezing / freezing_potions / ice_ball / frostbite
+                        "minecraft:freezing", "minecraft:ice_ball", "minecraft:frostbite",
+                        "minecraft:frostbite_spawn_egg",
+                        // card poplar_trees
+                        "minecraft:poplar_sapling", "minecraft:potted_poplar_sapling",
                         "minecraft:breath_of_the_nautilus",
                         // card poplar_leaf_particles (3 coloured leaves)
                         "minecraft:red_poplar_leaves", "minecraft:orange_poplar_leaves",
