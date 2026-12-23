@@ -1289,7 +1289,7 @@ if _zc is not None:
         errors.append("freezing_potions: 26.4 awkward+ice_ball recipe shape drifted")
     _pm = src("mixin/PotionBrewingFreezingMixin.java")
     for _lit in ("@Mixin(PotionBrewing.class)", 'method = "addVanillaMixes"',
-                 "builder.addMix(Potions.AWKWARD, Items.ICE_BALL, FreezingPotions.freezing())",
+                 "builder.addMix(Potions.AWKWARD, FrostItems.get(\"ice_ball\"), FreezingPotions.freezing())",
                  "Items.REDSTONE", "FreezingPotions.longFreezing()"):
         if _lit not in _pm:
             errors.append("freezing_potions: carrier missing " + _lit)

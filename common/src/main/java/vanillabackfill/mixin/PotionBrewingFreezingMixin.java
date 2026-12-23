@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import vanillabackfill.content.frost.FreezingPotions;
+import vanillabackfill.content.frost.FrostItems;
 
 /** Card freezing_potions: 26.4 ships recipe/brewing/potion_awkward_ice_ball.json
  *  (AWKWARD + ice_ball -> FREEZING) and the *_freezing_redstone.json mixes
@@ -21,7 +22,7 @@ import vanillabackfill.content.frost.FreezingPotions;
 public class PotionBrewingFreezingMixin {
     @Inject(method = "addVanillaMixes", at = @At("TAIL"))
     private static void backfill$freezingMixes(PotionBrewing.Builder builder, CallbackInfo ci) {
-        builder.addMix(Potions.AWKWARD, Items.ICE_BALL, FreezingPotions.freezing());
+        builder.addMix(Potions.AWKWARD, FrostItems.get("ice_ball"), FreezingPotions.freezing());
         builder.addMix(FreezingPotions.freezing(), Items.REDSTONE,
                 FreezingPotions.longFreezing());
     }

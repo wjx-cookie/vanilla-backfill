@@ -10,11 +10,11 @@ import net.minecraft.world.entity.MobCategory;
  *  landed GhastsEntityTypes / CopperEntityTypes). */
 public final class FrostEntityTypes {
     public static final EntityType<IceBall> ICE_BALL = EntityType.Builder
-            .of(IceBall::new, MobCategory.MISC)
+            .<IceBall>of((type, level) -> new IceBall(type, level), MobCategory.MISC)
             .sized(0.25F, 0.25F).clientTrackingRange(4).updateInterval(10)
             .build("ice_ball");
     public static final EntityType<Frostbite> FROSTBITE = EntityType.Builder
-            .of(Frostbite::new, MobCategory.MONSTER)
+            .<Frostbite>of((type, level) -> new Frostbite(type, level), MobCategory.MONSTER)
             .sized(0.6F, 1.95F).clientTrackingRange(8)
             .build("frostbite");
     private static boolean registered;

@@ -1,5 +1,6 @@
 package vanillabackfill.mixin;
 
+import net.minecraft.world.entity.animal.Panda;
 import net.minecraft.client.renderer.entity.PandaRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;

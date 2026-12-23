@@ -1,5 +1,6 @@
 package vanillabackfill.mixin;
 
+import net.minecraft.world.entity.animal.PolarBear;
 import net.minecraft.client.renderer.entity.PolarBearRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;

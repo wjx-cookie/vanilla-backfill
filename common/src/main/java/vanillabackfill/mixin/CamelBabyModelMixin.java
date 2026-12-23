@@ -1,5 +1,6 @@
 package vanillabackfill.mixin;
 
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.client.renderer.entity.CamelRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;

@@ -1,5 +1,6 @@
 package vanillabackfill.mixin;
 
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.client.renderer.entity.VillagerRenderer;
 import net.minecraft.resources.ResourceLocation;
 import org.spongepowered.asm.mixin.Mixin;
