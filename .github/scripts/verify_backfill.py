@@ -620,8 +620,8 @@ if _zc is not None:
     if _song.get("description", {}).get("translate") != "jukebox_song.minecraft.flurry":
         errors.append("music_disc_flurry: jukebox_song description key drifted")
     _fi = (ROOT / "common/src/main/java/vanillabackfill/content/frost/FrostItems.java").read_text(encoding="utf-8")
-    for _lit in ("stacksTo(1)", "Rarity.UNCOMMON", "jukeboxPlayable(FLURRY)",
-                 'Frost.vanilla("flurry")', "Registries.JUKEBOX_SONG"):
+    for _lit in ("stacksTo(1)", "Rarity.UNCOMMON", "jukeboxPlayable(song)",
+                 'key("flurry")', "Registries.JUKEBOX_SONG"):
         if _lit not in _fi:
             errors.append("music_disc_flurry: FrostItems missing " + _lit)
     # 26.4 Items.class must actually declare the disc with JukeboxSongs.FLURRY.
@@ -649,6 +649,55 @@ def code_only(text):
         if t.startswith("//") or t.startswith("*"): continue
         out.append(line)
     return "\n".join(out)
+
+
+# ---- 5e2. music_disc_bounce exact contract --------------------------------
+# Same shape as the flurry axis: three verbatim 26.4 files (model, texture,
+# jukebox_song data) plus the exact registered item properties. Text files
+# are compared against the injector's specified bytes (source + newline).
+if _zc is not None:
+    _bd = {
+        "assets/minecraft/models/item/music_disc_bounce.json": "assets/minecraft/models/item/music_disc_bounce.json",
+        "assets/minecraft/textures/item/music_disc_bounce.png": "assets/minecraft/textures/item/music_disc_bounce.png",
+        "data/minecraft/jukebox_song/bounce.json": "data/minecraft/jukebox_song/bounce.json",
+    }
+    for _jrel, _irel in _bd.items():
+        if _jrel not in _zc.namelist():
+            errors.append("music_disc_bounce: 26.4 jar missing " + _jrel)
+            continue
+        _got = ROOT / "common/src/main/resources" / _irel
+        if not _got.is_file():
+            continue
+        _src = _zc.read(_jrel)
+        if _irel.endswith(".png"):
+            _ok = _got.read_bytes() == _src
+        else:
+            _want = _src if _src.endswith(b"\n") else _src + b"\n"
+            _ok = _got.read_bytes() == _want
+        if not _ok:
+            errors.append("music_disc_bounce: injected " + _irel
+                          + " is not byte-identical to 26.4")
+    _bsong = (json.loads(_zc.read("data/minecraft/jukebox_song/bounce.json"))
+              if "data/minecraft/jukebox_song/bounce.json" in _zc.namelist() else {})
+    for _k, _v in (("comparator_output", 8), ("length_in_seconds", 234.0),
+                   ("sound_event", "minecraft:music_disc.bounce")):
+        if _bsong.get(_k) != _v:
+            errors.append("music_disc_bounce: 26.4 jukebox_song %s != %s" % (_k, _v))
+    if _bsong.get("description", {}).get("translate") != "jukebox_song.minecraft.bounce":
+        errors.append("music_disc_bounce: jukebox_song description key drifted")
+    _bfi = code_only((ROOT / "common/src/main/java/vanillabackfill/content/frost/FrostItems.java").read_text(encoding="utf-8"))
+    for _lit in ('stacksTo(1)', 'Rarity.UNCOMMON', 'jukeboxPlayable(song)',
+                 'key("bounce")', 'id.equals("music_disc_bounce")',
+                 'Registries.JUKEBOX_SONG'):
+        if _lit not in _bfi:
+            errors.append("music_disc_bounce: FrostItems missing " + _lit)
+    if _cdump is not None:
+        _bc = _cdump.parse_class(_zc.read("net/minecraft/world/item/Items.class"))
+        _bcp = " ".join(_cdump.cp_str(_bc["cp"], i) for i in _bc["cp"])
+        for _lit in ("MUSIC_DISC_BOUNCE", "jukeboxPlayable", "BOUNCE"):
+            if _lit not in _bcp:
+                errors.append("music_disc_bounce: 26.4 Items bytecode missing " + _lit)
+    print("music_disc_bounce: exact 26.4 data/model contract checked")
 
 
 # ---- 5f. golden_dandelion age-lock behaviour contract ---------------------
@@ -868,6 +917,80 @@ if _zc is not None:
     print("animal_sound_variants: 16 exact 26.4 variant tables (%d rows), "
           "%d 26.4-only sound ids, bytecode + carrier contract checked"
           % (len(_want), len(_new26)))
+
+
+# ---- 5i. poplar_leaf_particles exact contract -----------------------------
+# 26.4 side: 3 particle definitions with 4 sprites each, PoplarProvider's
+# six constants, UntintedParticleLeavesBlock -> ParticleUtils.spawnParticleBelow
+# and FallingParticlesLeavesBlock.makeFallingLeavesParticles bytecode.
+# 1.21.1 side: PoplarLeavesBlock's exact carrier literals, the three particle
+# ids, and both loaders' client provider registration.
+if _zc is not None:
+    _ppids = ("red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves")
+    for _pid in _ppids:
+        _def = "assets/minecraft/particles/" + _pid + ".json"
+        if _def not in _zc.namelist():
+            errors.append("poplar_leaf_particles: 26.4 jar missing " + _def)
+            continue
+        _tex = json.loads(_zc.read(_def)).get("textures", [])
+        if len(_tex) != 4:
+            errors.append("poplar_leaf_particles: " + _pid + " != 4 sprites")
+        for _t in _tex:
+            _n = _t[len("minecraft:"):] if _t.startswith("minecraft:") else _t
+            if "assets/minecraft/textures/particle/" + _n + ".png" not in _zc.namelist():
+                errors.append("poplar_leaf_particles: missing sprite " + _n)
+    if _cdump is not None:
+        def _code(cn):
+            _c = _cdump.parse_class(_zc.read(cn + ".class"))
+            _out = {}
+            for _a, _nm, _de, _at in _c["methods"]:
+                if "Code" not in _at: continue
+                _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _ln = _r.u4()
+                _out[_nm] = _out.get(_nm, "") + "\n" + "\n".join(
+                    _cdump.disasm(_r.take(_ln), _c["cp"]))
+            return _out
+        _pp = _code("net/minecraft/client/particle/FallingLeavesParticle$PoplarProvider")
+        _pc = _pp.get("createParticle", "")
+        for _lit in ("0.07000000029802322", "10.0", "0.020999999716877937",
+                     "FallingLeavesParticle.<init>"):
+            if _lit not in _pc:
+                errors.append("poplar_leaf_particles: PoplarProvider missing " + _lit)
+        _ul = _code("net/minecraft/world/level/block/UntintedParticleLeavesBlock")
+        if "ParticleUtils.spawnParticleBelow" not in _ul.get("spawnFallingLeavesParticle", ""):
+            errors.append("poplar_leaf_particles: 26.4 leaf block lacks spawnParticleBelow")
+        _fl = _code("net/minecraft/world/level/block/FallingParticlesLeavesBlock")
+        _fm = _fl.get("makeFallingLeavesParticles", "")
+        for _lit in ("BlockPos.below", "Direction.UP", "isFaceFull",
+                     "leafParticleChance", "RandomSource.nextFloat"):
+            if _lit not in _fm:
+                errors.append("poplar_leaf_particles: 26.4 falling leaves missing " + _lit)
+        _bc = _cdump.parse_class(_zc.read("net/minecraft/world/level/block/Blocks.class"))
+        _bcp = " ".join(_cdump.cp_str(_bc["cp"], i) for i in _bc["cp"])
+        for _lit in ("RED_POPLAR_LEAVES", "ORANGE_POPLAR_LEAVES", "YELLOW_POPLAR_LEAVES"):
+            if _lit not in _bcp:
+                errors.append("poplar_leaf_particles: 26.4 Blocks missing " + _lit)
+    _plb = code_only((ROOT / "common/src/main/java/vanillabackfill/content/poplar/PoplarLeavesBlock.java").read_text(encoding="utf-8"))
+    for _lit in ("0.01F", "Block.isFaceFull", "Direction.UP", "ParticleUtils.spawnParticleBelow",
+                 "random.nextFloat()", "super.animateTick", "pos.below()"):
+        if _lit in ("0.01F",):
+            # 0.01F lives in PoplarBlocks.create, checked below
+            continue
+        if _lit not in _plb:
+            errors.append("poplar_leaf_particles: PoplarLeavesBlock missing " + _lit)
+    _pbl = code_only((ROOT / "common/src/main/java/vanillabackfill/content/poplar/PoplarBlocks.java").read_text(encoding="utf-8"))
+    if _pbl.count("new PoplarLeavesBlock(0.01F,") != 3:
+        errors.append("poplar_leaf_particles: PoplarBlocks != 3 blocks at 0.01F")
+    _pid_src = code_only((ROOT / "common/src/main/java/vanillabackfill/content/poplar/PoplarIds.java").read_text(encoding="utf-8"))
+    for _pid in _ppids:
+        if '"' + _pid + '"' not in _pid_src:
+            errors.append("poplar_leaf_particles: PoplarIds missing " + _pid)
+    for _f in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabricClient.java",
+               "neoforge/src/main/java/vanillabackfill/neoforge/ClientParticleProviders.java"):
+        _t = code_only((ROOT / _f).read_text(encoding="utf-8"))
+        if "PoplarIds.particleIds()" not in _t or "FallingLeavesParticleClient.Provider::new" not in _t:
+            errors.append("poplar_leaf_particles: client providers not wired in " + _f)
+    print("poplar_leaf_particles: 3 exact 26.4 particle defs (12 sprites), "
+          "PoplarProvider + falling-leaves bytecode + 1.21.1 carrier checked")
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

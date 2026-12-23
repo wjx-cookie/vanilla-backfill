@@ -15,6 +15,7 @@ public final class ContentSets {
 
     public static void register() {
         vanillabackfill.content.poplar.PoplarSounds.register();
+        vanillabackfill.content.poplar.PoplarParticles.register();
         registerBlocks();
         registerItems();
     }

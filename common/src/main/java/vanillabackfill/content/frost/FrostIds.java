@@ -36,10 +36,12 @@ public final class FrostIds {
         ));
     }
 
-    /** Card music_disc_flurry: 26.4 Items.java:2564-2566 registers
-     *  MUSIC_DISC_FLURRY with jukeboxPlayable(JukeboxSongs.FLURRY). */
+    /** Cards music_disc_flurry (26.4 Items.java:2564-2566) and
+     *  music_disc_bounce (26.4 Items.java:2549-2551): both register a
+     *  stack-to-1 UNCOMMON disc with jukeboxPlayable(JukeboxSongs.X). */
     public static Set<String> itemIds() {
-        return new LinkedHashSet<>(java.util.List.of("music_disc_flurry"));
+        return new LinkedHashSet<>(java.util.List.of(
+            "music_disc_flurry", "music_disc_bounce"));
     }
 
     /** 26.4 SoundEvents.java:1361 BRITTLE_ICE_CRACK, :1357
@@ -50,7 +52,7 @@ public final class FrostIds {
     public static Set<String> soundIds() {
         return new LinkedHashSet<>(java.util.List.of(
             "block.brittle_ice.crack", "block.ice_crystal.ambient",
-            "music_disc.flurry"
+            "music_disc.flurry", "music_disc.bounce"
         ));
     }
 }

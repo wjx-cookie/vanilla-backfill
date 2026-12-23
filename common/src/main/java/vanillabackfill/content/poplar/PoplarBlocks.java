@@ -64,6 +64,19 @@ public final class PoplarBlocks {
                 .sound(SoundType.WOOD).ignitedByLava();
     }
 
+    /** 26.4 leavesProperties(BlockSoundSets.POPLAR_LEAVES).mapColor(color),
+     *  carried by 1.21.1 natives (same shape as PaleOakSet's leaves). */
+    private static BlockBehaviour.Properties leaves(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(0.2F)
+                .randomTicks().sound(SoundType.GRASS).noOcclusion()
+                .isValidSpawn((state, level, pos, type) ->
+                        type == net.minecraft.world.entity.EntityType.OCELOT
+                                || type == net.minecraft.world.entity.EntityType.PARROT)
+                .isSuffocating((state, level, pos) -> false).ignitedByLava()
+                .pushReaction(PushReaction.DESTROY)
+                .isRedstoneConductor((state, level, pos) -> false);
+    }
+
     private static void create(Map<String, Block> out) {
         Block planks = new Block(BlockBehaviour.Properties.of()
                 .mapColor(MapColor.COLOR_LIGHT_GRAY)
@@ -72,6 +85,16 @@ public final class PoplarBlocks {
         out.put("poplar_planks", planks);
         // card red_shrub: 26.4 Blocks.java:924, native BushBlock carrier
         out.put("red_shrub", RedShrub.create());
+        // card poplar_leaf_particles: 26.4 Blocks.java:735-764, three
+        // UntintedParticleLeavesBlock(0.01F, particle, ambientSoundPlayer).
+        // 1.21.1 has no BlockSoundSets.POPLAR_LEAVES / ambient sound player:
+        // SoundType.GRASS + no ambient sound, documented in known_diffs.md.
+        out.put("red_poplar_leaves", new PoplarLeavesBlock(0.01F,
+                PoplarParticles.get("red_poplar_leaves"), leaves(MapColor.COLOR_RED)));
+        out.put("orange_poplar_leaves", new PoplarLeavesBlock(0.01F,
+                PoplarParticles.get("orange_poplar_leaves"), leaves(MapColor.COLOR_ORANGE)));
+        out.put("yellow_poplar_leaves", new PoplarLeavesBlock(0.01F,
+                PoplarParticles.get("yellow_poplar_leaves"), leaves(MapColor.COLOR_YELLOW)));
         out.put("poplar_log", new RotatedPillarBlock(
                 log(MapColor.COLOR_LIGHT_GRAY, MapColor.PODZOL)));
         out.put("stripped_poplar_log", new RotatedPillarBlock(

@@ -49,6 +49,11 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:music_disc_tears",
                         // card music_disc_flurry (26.4 ice batch)
                         "minecraft:music_disc_flurry",
+                        // card music_disc_bounce (26.4 ice batch)
+                        "minecraft:music_disc_bounce",
+                        // card poplar_leaf_particles (3 coloured leaves)
+                        "minecraft:red_poplar_leaves", "minecraft:orange_poplar_leaves",
+                        "minecraft:yellow_poplar_leaves",
                         // card golden_dandelion (幼年与音效变体)
                         "minecraft:golden_dandelion", "minecraft:potted_golden_dandelion",
                         // copper age items + armour material holder

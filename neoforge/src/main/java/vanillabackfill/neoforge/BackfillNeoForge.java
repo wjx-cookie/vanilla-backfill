@@ -119,6 +119,7 @@ public final class BackfillNeoForge {
         // no PARTICLE_TYPE window wired above, so land it here. Idempotent.
         vanillabackfill.content.vegetation.VegetationParticles.register();
         vanillabackfill.content.Juvenile.registerParticles();
+        vanillabackfill.content.poplar.PoplarParticles.register();
         vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
     }
 }

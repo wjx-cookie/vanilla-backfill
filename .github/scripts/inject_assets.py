@@ -169,7 +169,9 @@ IDS = sorted(set(landed_ids("common/src/main/java/vanillabackfill/content/Backfi
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/speleothem/SpeleothemIds.java"))
              | set(group_block_ids("common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java")))
 PARTICLE_IDS = ["trail", "firefly", "pale_oak_leaves",
-                "pause_mob_growth", "reset_mob_growth"]
+                "pause_mob_growth", "reset_mob_growth",
+                # card poplar_leaf_particles: 3 definitions, 4 sprites each
+                "red_poplar_leaves", "orange_poplar_leaves", "yellow_poplar_leaves"]
 STORAGE_IDS = landed_ids("common/src/main/java/vanillabackfill/content/storage/StorageBannerPatterns.java")
 EGG_IDS = landed_ids("common/src/main/java/vanillabackfill/content/vegetation/VegetationEggs.java")
 # Cards ghast_harness + music_disc_tears: 16 dyed harnesses and the Tears
@@ -495,6 +497,8 @@ extra_lang_keys = [
     "jukebox_song.minecraft.tears",
     # card music_disc_flurry
     "jukebox_song.minecraft.flurry",
+    # card music_disc_bounce
+    "jukebox_song.minecraft.bounce",
     # card golden_dandelion
     "subtitles.item.golden_dandelion.use",
     "subtitles.item.golden_dandelion.unuse",
@@ -748,7 +752,8 @@ if pale_garden_convert.GAPS:
 # has no such registry was checked against 1.21.1 source and is wrong.
 # music_disc_flurry (冰封雪原): 1.21.1 reads data/minecraft/jukebox_song/
 # *.json through Registries.JUKEBOX_SONG, so flurry.json is verbatim too.
-GHASTS_VERBATIM = ("jukebox_song/tears.json", "jukebox_song/flurry.json")
+GHASTS_VERBATIM = ("jukebox_song/tears.json", "jukebox_song/flurry.json",
+                   "jukebox_song/bounce.json")
 for rel in GHASTS_VERBATIM:
     if not data_exists(rel):
         sys.exit("26.4 data missing: " + rel)

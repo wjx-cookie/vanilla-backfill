@@ -2442,3 +2442,57 @@ ogg 集合轴上没同步（报 "sound ogg set != referenced set, missing 6"）�
 `fbfa8d1` 的 Build 还报 `@Mixin` 多类时 `playStepSound` 无法确定
 descriptor：已把脚步声钩子拆到 `@Mixin(Mob.class)` 单独承载（1.21.1 在 Mob
 声明该方法），其余三个音效钩子留在四类 mixin 上，行为语义不变。
+
+## music_disc_bounce（精确，与 flurry 同构）
+26.4 `Items.java:2549-2551` 是 `stacksTo(1) / Rarity.UNCOMMON /
+jukeboxPlayable(JukeboxSongs.BOUNCE)`，`data/minecraft/jukebox_song/bounce.json`
+逐字注入（comparator_output 8、length_in_seconds 234.0、
+sound_event `minecraft:music_disc.bounce`、描述键
+`jukebox_song.minecraft.bounce`），模型与贴图逐字；
+`music_disc.bounce` 进精确音效硬门禁。`FrostItems` 改为按 id 选
+FLURRY / BOUNCE 两个原生 `JUKEBOX_SONG` 键，播放链仍全由 1.21.1 原生
+唱片机消费。创造栏按 `lambda$bootstrap$18` 的
+`TEARS → LAVA_CHICKEN → BOUNCE → FLURRY`（跳过未落地 LAVA_CHICKEN）把
+bounce 接在 tears 后、flurry 接在 bounce 后。verify 第 5e2 轴对钉住 jar
+校验三文件字节、jukebox_song 四字段、FrostItems 字面量与 26.4
+`Items.class` 字节码证据。
+
+**清点口径更新**：上一口径剩 35 个完全未动；本轮推进
+`music_disc_bounce`，剩 **34 个**。
+
+## poplar_leaf_particles（粒子/方块层精确，环境音为显式缺口）
+26.4 `Blocks.java:735-764` 的三色杨树叶：`UntintedParticleLeavesBlock(0.01F,
+ParticleTypes.<color>_POPLAR_LEAVES, Optional.of(AmbientLeavesBlockSoundPlayer.of(
+SoundEvents.POPLAR_LEAVES_AMBIENT, BlockTags.REQUIRED_FOR_POPLAR_LEAF_AMBIENCE)), p)`，
+属性 `leavesProperties(BlockSoundSets.POPLAR_LEAVES).mapColor(...)`。钉住字节码
+逐值核过 `FallingParticlesLeavesBlock.makeFallingLeavesParticles`（below 方块
+`!isFaceFull(..., Direction.UP)` 判定与 `random.nextFloat() >= 0.01F` 早退）、
+`UntintedParticleLeavesBlock.spawnFallingLeavesParticle` →
+`ParticleUtils.spawnParticleBelow`，以及 `FallingLeavesParticle$PoplarProvider`
+的六常量（0.07F / 10.0F / swirl=true / flowAway=false / 2.0F / 0.021F，与
+已落地的 PaleOakProvider 完全相同）。
+
+**1.21.1 承载**：`PoplarLeavesBlock extends LeavesBlock` 覆写 `animateTick`
+复刻上述发射链（1.21.1 原生 `Block.isFaceFull`、`ParticleUtils.spawnParticleBelow`），
+三个 `SimpleParticleType` 由 `PoplarParticles` 注册，客户端复用
+`FallingLeavesParticleClient.Provider`（Fabric / NeoForge 各注册 3 个）。
+三色方块按 26.4 mapColor 与原生 `SoundType.GRASS` 承载，注入器把
+3 个粒子定义（各 4 sprite，共 12 张贴图）、blockstates / models / items /
+textures / 战利品表按既有 IDS 与 PARTICLE_IDS 通道逐字或按既有 converter
+降维注入；创造栏按 `lambda$bootstrap$7` 接在 `pale_oak_leaves` 后，
+guard seed 与 landedItemIds 同步。
+
+**显式缺口（不冒充等价）**：26.4 的 `AmbientLeavesBlockSoundPlayer`、
+`block_sound_set/poplar_leaves.json`、
+`tags/block/required_for_poplar_leaf_ambience.json` 与
+`SoundEvents.POPLAR_LEAVES_AMBIENT` 在 1.21.1 无注册表/播放器承载，
+环境音不落地，相关 JSON 不注入（避免死数据）；方块声音用原生
+`SoundType.GRASS` 近似，与其余组同口径。运行时粒子发射未经游戏内实测。
+
+**验收**：verify 第 5i 轴钉住 26.4 三个粒子定义与 12 张 sprite、
+PoplarProvider 常量字节码、两条发射链字节码、`Blocks` 常量池，以及
+1.21.1 侧 `PoplarLeavesBlock` 必需字面量、3 个 `0.01F` 构造、Ids 与双端
+客户端 provider 接线。
+
+**清点口径更新**：上一口径剩 34 个完全未动；本轮推进
+`poplar_leaf_particles`，剩 **33 个**。

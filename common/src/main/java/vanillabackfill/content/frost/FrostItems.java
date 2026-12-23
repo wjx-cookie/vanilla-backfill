@@ -19,7 +19,8 @@ import net.minecraft.world.item.Rarity;
  *  The 26.4 items/ definition is a plain "minecraft:model" pointing at
  *  minecraft:item/music_disc_flurry, whose parent is
  *  template_music_disc with the flurry texture; both are injected verbatim
- *  by the asset channel (1.21.1 reads models/item/).
+ *  by the asset channel (1.21.1 reads models/item/). Bounce uses
+ *  the identical 26.4 registration shape with JukeboxSongs.BOUNCE.
  *
  *  1.21.1 HAS the JUKEBOX_SONG datapack registry and
  *  Item.Properties.jukeboxPlayable, so the injected
@@ -33,18 +34,25 @@ public final class FrostItems {
     private static boolean registered;
     private FrostItems() {}
 
-    /** 26.4 JukeboxSongs.FLURRY / data/minecraft/jukebox_song/flurry.json. */
-    public static final ResourceKey<JukeboxSong> FLURRY =
-            ResourceKey.create(Registries.JUKEBOX_SONG,
-                    vanillabackfill.content.Frost.vanilla("flurry"));
+    /** 26.4 JukeboxSongs.FLURRY / BOUNCE and their
+     *  data/minecraft/jukebox_song/*.json holders, both on 1.21.1's
+     *  native Registries.JUKEBOX_SONG datapack registry. */
+    public static final ResourceKey<JukeboxSong> FLURRY = key("flurry");
+    public static final ResourceKey<JukeboxSong> BOUNCE = key("bounce");
+
+    private static ResourceKey<JukeboxSong> key(String path) {
+        return ResourceKey.create(Registries.JUKEBOX_SONG,
+                vanillabackfill.content.Frost.vanilla(path));
+    }
 
     public static synchronized void register() {
         if (registered) return;
         for (String id : FrostIds.itemIds()) {
+            ResourceKey<JukeboxSong> song = id.equals("music_disc_bounce") ? BOUNCE : FLURRY;
             ITEMS.put(id, Registry.register(BuiltInRegistries.ITEM,
                     vanillabackfill.content.Frost.vanilla(id),
                     new Item(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)
-                            .jukeboxPlayable(FLURRY))));
+                            .jukeboxPlayable(song))));
         }
         registered = true;
     }

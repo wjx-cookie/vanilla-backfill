@@ -24,5 +24,9 @@ public final class ClientParticleProviders {
         event.registerSpriteSet(
                 vanillabackfill.content.palegarden.Particles.get("pale_oak_leaves"),
                 FallingLeavesParticleClient.Provider::new);
+        for (String id : vanillabackfill.content.poplar.PoplarIds.particleIds()) {
+            event.registerSpriteSet(vanillabackfill.content.poplar.PoplarParticles.get(id),
+                    FallingLeavesParticleClient.Provider::new);
+        }
     }
 }

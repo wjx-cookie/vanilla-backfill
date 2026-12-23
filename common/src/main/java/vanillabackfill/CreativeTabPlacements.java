@@ -208,6 +208,11 @@ public final class CreativeTabPlacements {
             new Placement("natural_blocks", "sulfur", "sulfur_spike"),
             new Placement("natural_blocks", "cherry_log", "pale_oak_log"),
             new Placement("natural_blocks", "cherry_leaves", "pale_oak_leaves"),
+            // 26.4 CreativeModeTabs.lambda$bootstrap$7: PALE_OAK_LEAVES,
+            // RED_POPLAR_LEAVES, ORANGE_POPLAR_LEAVES, YELLOW_POPLAR_LEAVES.
+            new Placement("natural_blocks", "pale_oak_leaves", "red_poplar_leaves"),
+            new Placement("natural_blocks", "red_poplar_leaves", "orange_poplar_leaves"),
+            new Placement("natural_blocks", "orange_poplar_leaves", "yellow_poplar_leaves"),
             new Placement("natural_blocks", "cherry_sapling", "pale_oak_sapling"),
             new Placement("natural_blocks", "fern", "short_dry_grass"),
             new Placement("natural_blocks", "short_dry_grass", "bush"),
@@ -297,10 +302,10 @@ public final class CreativeTabPlacements {
             new Placement("tools_and_utilities", "pale_oak_boat", "pale_oak_chest_boat"),
             new Placement("tools_and_utilities", "music_disc_pigstep", "music_disc_tears"),
             // 26.4 CreativeModeTabs lambda$bootstrap$18: MUSIC_DISC_TEARS,
-            // LAVA_CHICKEN, BOUNCE, FLURRY. The two middle discs are cards
-            // that have not landed, so FLURRY chains after TEARS (the exact
-            // nearest landed predecessor).
-            new Placement("tools_and_utilities", "music_disc_tears", "music_disc_flurry"),
+            // LAVA_CHICKEN, BOUNCE, FLURRY. LAVA_CHICKEN has not landed;
+            // BOUNCE and FLURRY chain after TEARS in exact 26.4 order.
+            new Placement("tools_and_utilities", "music_disc_tears", "music_disc_bounce"),
+            new Placement("tools_and_utilities", "music_disc_bounce", "music_disc_flurry"),
             // 26.4 CreativeModeTabs.lambda$bootstrap$24 (FOOD_AND_DRINKS):
             // ... BEETROOT, GOLDEN_DANDELION, DRIED_KELP ...
             new Placement("food_and_drinks", "beetroot", "golden_dandelion"),
@@ -469,6 +474,7 @@ public final class CreativeTabPlacements {
             "magenta_wool_stairs",
             "mangrove_shelf",
             "golden_dandelion",
+            "music_disc_bounce",
             "music_disc_flurry",
             "music_disc_tears",
             "netherite_horse_armor",
@@ -501,6 +507,9 @@ public final class CreativeTabPlacements {
             "pale_oak_fence_gate",
             "pale_oak_hanging_sign",
             "pale_oak_leaves",
+            "red_poplar_leaves",
+            "orange_poplar_leaves",
+            "yellow_poplar_leaves",
             "pale_oak_log",
             "pale_oak_planks",
             "pale_oak_pressure_plate",
