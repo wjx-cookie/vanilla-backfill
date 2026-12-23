@@ -993,6 +993,47 @@ if _zc is not None:
           "PoplarProvider + falling-leaves bytecode + 1.21.1 carrier checked")
 
 
+# ---- 5j. breath_of_the_nautilus exact effect contract ---------------------
+# 26.4 MobEffects.<clinit> registers a plain MobEffect(BENEFICIAL, 65518);
+# 1.21.1 has the same native registry/constructor, so the effect must be an
+# exact carrier with the verbatim 26.4 icon sprite and additive lang key.
+if _zc is not None:
+    _eff_rel = "assets/minecraft/textures/mob_effect/breath_of_the_nautilus.png"
+    if _eff_rel not in _zc.namelist():
+        errors.append("breath_of_the_nautilus: 26.4 jar missing icon")
+    else:
+        _got = RES / _eff_rel
+        if _got.is_file() and _got.read_bytes() != _zc.read(_eff_rel):
+            errors.append("breath_of_the_nautilus: icon not byte-identical to 26.4")
+    if _cdump is not None:
+        _ec = _cdump.parse_class(_zc.read("net/minecraft/world/effect/MobEffects.class"))
+        _ecl = ""
+        for _a, _nm, _de, _at in _ec["methods"]:
+            if _nm == "<clinit>" and "Code" in _at:
+                _r = _cdump.Reader(_at["Code"]); _r.u2(); _r.u2(); _ln = _r.u4()
+                _ecl = "\n".join(_cdump.disasm(_r.take(_ln), _ec["cp"]))
+        for _lit in ("MobEffectIds.BREATH_OF_THE_NAUTILUS",
+                     "MobEffectCategory.BENEFICIAL", "65518",
+                     "net/minecraft/world/effect/MobEffect.<init>:(Lnet/minecraft/world/effect/MobEffectCategory;I)V"):
+            if _lit not in _ecl:
+                errors.append("breath_of_the_nautilus: 26.4 MobEffects.<clinit> missing " + _lit)
+    _me = code_only((ROOT / "common/src/main/java/vanillabackfill/content/mayhem/MayhemEffects.java").read_text(encoding="utf-8"))
+    for _lit in ("BuiltInRegistries.MOB_EFFECT", "MobEffectCategory.BENEFICIAL",
+                 "65518", "MayhemIds.mobEffectIds()"):
+        if _lit not in _me:
+            errors.append("breath_of_the_nautilus: MayhemEffects missing " + _lit)
+    _nf = code_only((ROOT / "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java").read_text(encoding="utf-8"))
+    if "Registries.MOB_EFFECT" not in _nf or "Mayhem.registerEffects()" not in _nf:
+        errors.append("breath_of_the_nautilus: NeoForge MOB_EFFECT window not wired")
+    _fb = code_only((ROOT / "fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java").read_text(encoding="utf-8"))
+    if "Mayhem.register()" not in _fb:
+        errors.append("breath_of_the_nautilus: Fabric Mayhem.register not wired")
+    _inj = (ROOT / ".github/scripts/inject_assets.py").read_text(encoding="utf-8")
+    if "NAUTILUS_EFFECT_ICON" not in _inj or '"effect.minecraft.breath_of_the_nautilus"' not in _inj:
+        errors.append("breath_of_the_nautilus: injector icon/lang missing")
+    print("breath_of_the_nautilus: exact 26.4 MobEffect + icon/lang contract checked")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

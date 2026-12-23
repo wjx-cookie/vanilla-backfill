@@ -2496,3 +2496,22 @@ PoplarProvider 常量字节码、两条发射链字节码、`Blocks` 常量池�
 
 **清点口径更新**：上一口径剩 34 个完全未动；本轮推进
 `poplar_leaf_particles`，剩 **33 个**。
+
+## breath_of_the_nautilus（精确状态效果，无行为近似）
+26.4 `MobEffects.<clinit>` 在偏移 1100 注册
+`BREATH_OF_THE_NAUTILUS = register(MobEffectIds.BREATH_OF_THE_NAUTILUS,
+new MobEffect(MobEffectCategory.BENEFICIAL, 65518))`：纯效果，无自定义
+效果类、无每刻回调、无属性修饰。1.21.1 有 `BuiltInRegistries.MOB_EFFECT`、
+`MobEffectCategory` 与 `(category, color)` 构造，故 `MayhemEffects` 是原生
+精确承载；图标 `textures/mob_effect/breath_of_the_nautilus.png` 逐字注入，
+`effect.minecraft.breath_of_the_nautilus` 进 additive lang，guard seed 同步，
+Fabric 走 `Mayhem.register()`、NeoForge 走 `Registries.MOB_EFFECT` 注册窗口。
+
+**显式缺口**：26.4 的鹦鹉螺实体（nautilus / zombie_nautilus）与其给予效果
+的路径未落地，所以本卡只保证"获得该效果 → HUD 图标/时长/类别/颜色正确"，
+不保证由实体自然施加；相关药水/标签数据若 26.4 有，1.21.1 无对应消费点，
+不注入死数据。verify 第 5j 轴核 26.4 `<clinit>` 字节码指纹、图标字节、
+1.21.1 注册字面量与双端接线。
+
+**清点口径更新**：上一口径剩 33 个完全未动；本轮推进
+`breath_of_the_nautilus`，剩 **32 个**。

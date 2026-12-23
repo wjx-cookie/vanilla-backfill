@@ -263,6 +263,14 @@ for rel in SHELF_TEMPLATES:
     else:
         sys.exit("26.4 shelf template missing: " + rel)
 
+# Card breath_of_the_nautilus: the mob-effect icon is not id-prefixed by
+# any landed item/block, so select it explicitly (26.4 original asset).
+NAUTILUS_EFFECT_ICON = "textures/mob_effect/breath_of_the_nautilus.png"
+if asset_exists(NAUTILUS_EFFECT_ICON):
+    all_asset_paths.add(NAUTILUS_EFFECT_ICON)
+else:
+    sys.exit("26.4 mob effect icon missing: " + NAUTILUS_EFFECT_ICON)
+
 # Explicitly accounted-for channels that are NOT written.
 particle_defs = [p for p in ENTRIES
                  if p.startswith(ASSETS + PARTICLE_DEF_CHANNEL)
@@ -499,6 +507,8 @@ extra_lang_keys = [
     "jukebox_song.minecraft.flurry",
     # card music_disc_bounce
     "jukebox_song.minecraft.bounce",
+    # card breath_of_the_nautilus
+    "effect.minecraft.breath_of_the_nautilus",
     # card golden_dandelion
     "subtitles.item.golden_dandelion.use",
     "subtitles.item.golden_dandelion.unuse",

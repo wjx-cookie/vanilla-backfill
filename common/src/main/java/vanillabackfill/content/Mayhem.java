@@ -14,7 +14,12 @@ public final class Mayhem {
     }
 
     public static void register() {
+        registerEffects();
         registerItems();
+    }
+
+    public static void registerEffects() {
+        vanillabackfill.content.mayhem.MayhemEffects.register();
     }
 
     public static void registerItems() {

@@ -73,6 +73,9 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Speleothems.registerSounds();
             vanillabackfill.content.Juvenile.registerSounds();
         }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.MOB_EFFECT) {
+            vanillabackfill.content.Mayhem.registerEffects();
+        }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ARMOR_MATERIAL) {
             // CopperArmorMaterial.touch() is idempotent; whichever window
             // fires first creates the holder, the other reuses it.

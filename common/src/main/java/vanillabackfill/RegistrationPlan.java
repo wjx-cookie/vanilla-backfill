@@ -51,6 +51,8 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:music_disc_flurry",
                         // card music_disc_bounce (26.4 ice batch)
                         "minecraft:music_disc_bounce",
+                        // card breath_of_the_nautilus (mob effect)
+                        "minecraft:breath_of_the_nautilus",
                         // card poplar_leaf_particles (3 coloured leaves)
                         "minecraft:red_poplar_leaves", "minecraft:orange_poplar_leaves",
                         "minecraft:yellow_poplar_leaves",

@@ -19,6 +19,11 @@ public final class MayhemIds {
     /** 26.4 Items.java: 2497-2519 (WOODEN/STONE/COPPER/IRON/GOLDEN/
      *  DIAMOND/NETHERITE_SPEAR), 2622-2628 (5 nautilus armours) and 2400
      *  (NETHERITE_HORSE_ARMOR). None of these ids exist in 1.21.1. */
+    /** Card breath_of_the_nautilus: 26.4 MobEffects.BREATH_OF_THE_NAUTILUS. */
+    public static Set<String> mobEffectIds() {
+        return new LinkedHashSet<>(java.util.List.of("breath_of_the_nautilus"));
+    }
+
     public static Set<String> itemIds() {
         return new LinkedHashSet<>(java.util.List.of(
             "wooden_spear", "stone_spear", "copper_spear", "iron_spear",
