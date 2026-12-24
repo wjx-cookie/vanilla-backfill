@@ -29,6 +29,7 @@ ID_FILES = (
     "common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java",
     "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundVariantIds.java",
     "common/src/main/java/vanillabackfill/content/extras/ExtrasIds.java",
+    "common/src/main/java/vanillabackfill/content/sulfur/SulfurIds.java",
 )
 
 

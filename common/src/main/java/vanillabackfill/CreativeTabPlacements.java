@@ -370,7 +370,10 @@ public final class CreativeTabPlacements {
             new Placement("spawn_eggs", "zombie_nautilus_spawn_egg", "parched_spawn_egg"),
             new Placement("spawn_eggs", "parched_spawn_egg", "camel_husk_spawn_egg"),
             new Placement("functional_blocks", "yellow_bed", "straw_bed"),
-            new Placement("ingredients", "angler_pottery_sherd", "explorer_pottery_sherd")
+            new Placement("ingredients", "angler_pottery_sherd", "explorer_pottery_sherd"),
+            // seven-card batch #3: sulfur bucket and potent sulfur block
+            new Placement("ingredients", "bucket", "sulfur_cube_bucket"),
+            new Placement("building_blocks", "sulfur_block", "potent_sulfur")
         );
     }
 
@@ -379,6 +382,7 @@ public final class CreativeTabPlacements {
      *  PaleGardenIds.itemIds() does). */
     public static Set<String> landedItemIds() {
         return Set.of(
+            "sulfur_cube_bucket", "potent_sulfur",
             "nautilus_spawn_egg", "zombie_nautilus_spawn_egg",
             "parched_spawn_egg", "camel_husk_spawn_egg",
             "straw_bed", "explorer_pottery_sherd",

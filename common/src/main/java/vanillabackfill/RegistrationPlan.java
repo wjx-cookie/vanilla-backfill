@@ -70,6 +70,19 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:red_cushion",
                         "minecraft:black_cushion",
                         "minecraft:sulfur_cube_spawn_egg",
+                        // seven-card batch #3: potent_sulfur / sulfur_cube /
+                        // sulfur_cube_bucket / baby_equipment_render /
+                        // sulfur_spring / speleothem / abandoned_camp
+                        "minecraft:potent_sulfur", "minecraft:sulfur_cube",
+                        "minecraft:sulfur_cube_bucket", "minecraft:sulfur_cube_content",
+                        "minecraft:block.potent_sulfur.geyser_eruption",
+                        "minecraft:block.potent_sulfur.geyser_continuous_eruption",
+                        "minecraft:block.potent_sulfur.noxious_gas",
+                        "minecraft:entity.sulfur_cube.squish",
+                        "minecraft:entity.sulfur_cube.death",
+                        "minecraft:entity.sulfur_cube.absorb",
+                        "minecraft:item.bucket.fill_sulfur_cube",
+                        "minecraft:item.bucket.empty_sulfur_cube",
                         // seven-card batch #2: nautilus / zombie_nautilus /
                         // parched / camel_husk / rabbit_model / straw_bed /
                         // explorer_maps (entity + item + sound ids)

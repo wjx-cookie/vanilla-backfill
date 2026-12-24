@@ -50,6 +50,7 @@ ID_FILES = [
     "common/src/main/java/vanillabackfill/content/juvenile/JuvenileIds.java",
     "common/src/main/java/vanillabackfill/content/juvenile/AnimalSoundVariantIds.java",
     "common/src/main/java/vanillabackfill/content/extras/ExtrasIds.java",
+    "common/src/main/java/vanillabackfill/content/sulfur/SulfurIds.java",
 ]
 BACKFILL_BLOCKS = "common/src/main/java/vanillabackfill/content/BackfillBlocks.java"
 PLAN = "common/src/main/java/vanillabackfill/RegistrationPlan.java"
@@ -1609,6 +1610,214 @@ if _zc is not None:
     print("seven-card batch #2: 26.4 evidence + 1.21.1 native carriers "
           "(WaterAnimal/AbstractSkeleton/Camel/RabbitRenderer/BedBlock/"
           "TreasureMapForEmeralds) + exact injected bytes checked")
+
+
+# ---- 5o. seven-card batch #3 ---------------------------------------------
+# Cards baby_equipment_render, potent_sulfur, sulfur_cube,
+# sulfur_cube_bucket, sulfur_spring, speleothem, abandoned_camp. Each has an
+# explicitly searched 1.21.1 carrier (BaseEntityBlock/BlockEntityTicker,
+# EntityType.Builder/Mob, DataComponentType, StructureTemplateManager,
+# HumanoidArmorLayer.ARMOR_TEXTURE_CACHE, tags/Feature registries) or is
+# documented as a 26.4-only channel whose exact values are pinned here.
+if _zc is not None:
+    _S3 = ROOT / "common/src/main/java/vanillabackfill"
+    def s3(rel):
+        return code_only((_S3 / rel).read_text(encoding="utf-8"))
+    _res3 = ROOT / "common/src/main/resources"
+    def exact3(jrel, rrel=None):
+        _r = rrel or jrel
+        if jrel not in _zc.namelist():
+            errors.append("seven3: 26.4 jar missing " + jrel); return
+        _got = _res3 / _r
+        _want = _zc.read(jrel)
+        if not _r.endswith((".png", ".nbt")) and not _want.endswith(b"\n"):
+            _want += b"\n"
+        if not _got.is_file() or _got.read_bytes() != _want:
+            errors.append("seven3: " + _r + " not byte-identical to 26.4")
+
+    # (1) baby_equipment_render: nine exact 26.4 humanoid_baby PNGs.
+    _bet = s3("client/BabyEquipmentTextures.java")
+    _btex = __import__("re").findall(r'"(textures/entity/equipment/humanoid_baby/[^"]+\.png)"', _bet)
+    if len(_btex) != 9:
+        errors.append("baby_equipment_render: expected 9 baby textures, got %d" % len(_btex))
+    for _t in _btex: exact3("assets/minecraft/" + _t)
+    for _lit in ("isBabyEquipmentTarget", "isBaby()", "baby(String material)",
+                 "ARMOR_TEXTURE_CACHE"):
+        if _lit not in _bet:
+            errors.append("baby_equipment_render: carrier audit missing " + _lit)
+
+    # (2) potent_sulfur: 26.4 block/entity evidence + 1.21.1 ticker carrier.
+    for _cn in ("net/minecraft/world/level/block/PotentSulfurBlock",
+                "net/minecraft/world/level/block/entity/PotentSulfurBlockEntity",
+                "net/minecraft/world/level/block/state/properties/PotentSulfurState"):
+        if _cn + ".class" not in _zc.namelist():
+            errors.append("potent_sulfur: 26.4 class missing " + _cn)
+    _psbe = cp("net/minecraft/world/level/block/entity/PotentSulfurBlockEntity")
+    for _lit in ("GEYSER_SALT", "SERVER_NAUSEA_EFFECT_TICKER",
+                 "SERVER_WAITING_COUNTDOWN_TICKER", "LAUNCH_ENTITY_TICKER", "countdown"):
+        if _lit not in _psbe:
+            errors.append("potent_sulfur: 26.4 evidence missing " + _lit)
+    _pss = s3("content/sulfur/PotentSulfurState.java")
+    for _lit in ('DRY("dry")', 'WET("wet")', 'DORMANT("dormant")',
+                 'ERUPTING("erupting")', 'CONTINUOUS("continuous")',
+                 "StringRepresentable"):
+        if _lit not in _pss:
+            errors.append("potent_sulfur: state enum missing " + _lit)
+    _psb = s3("content/sulfur/PotentSulfurBlock.java")
+    for _lit in ("extends BaseEntityBlock", "createTickerHelper",
+                 'EnumProperty.create("state", PotentSulfurState.class)',
+                 "newBlockEntity(BlockPos pos", "ALLOWED_WATER_BLOCKS_ABOVE = 4"):
+        if _lit not in _psb:
+            errors.append("potent_sulfur: block carrier missing " + _lit)
+    _pse = s3("content/sulfur/PotentSulfurBlockEntity.java")
+    for _lit in ("extends BlockEntity", "SERVER_NAUSEA_EFFECT_TICKER",
+                 "SERVER_WAITING_COUNTDOWN_TICKER", "EFFECT_DURATION_IN_TICKS = 80",
+                 "EFFECT_RANGE = 3.0F", "GEYSER_SALT = -904011478L",
+                 "GEYSER_BASE_LAUNCH_SPEED = 0.3F", "GEYSER_LAUNCH_FORCE = 0.2F",
+                 "PARTICLE_FREQUENCY_TICKS = 20", "SOUND_FREQUENCY_TICKS = 40",
+                 "MobEffects.CONFUSION", "GameEvent.BLOCK_DEACTIVATE",
+                 'tag.putInt("countdown"'):
+        if _lit not in _pse:
+            errors.append("potent_sulfur: block-entity carrier missing " + _lit)
+    for _rel in ("blockstates/potent_sulfur.json", "models/block/potent_sulfur.json",
+                 "textures/block/potent_sulfur.png"):
+        exact3("assets/minecraft/" + _rel)
+    for _rel in ("recipe/potent_sulfur.json", "loot_table/blocks/potent_sulfur.json",
+                 "advancement/recipes/building_blocks/potent_sulfur.json"):
+        if not (_res3 / "data/minecraft" / _rel).is_file():
+            errors.append("potent_sulfur: lowered data missing " + _rel)
+
+    # (3) sulfur_cube: 26.4 SulfurCube constants + 13 archetype ids/tags.
+    _sc = s3("content/sulfur/SulfurCube.java")
+    for _lit in ("extends Mob", "SPLIT_COUNT = 2", "MIN_SIZE = 1", "MAX_SIZE = 2",
+                 "PICKUP_TIMER_DURATION = 100", "PUSH_DISTANCE_THRESHOLD = 1.3D",
+                 "FLOATING_AMPLITUDE = 0.2F", "FLOATING_FREQUENCY = 0.4F",
+                 "EXTRA_KNOCKBACK_DAMPENING = 0.25F"):
+        if _lit not in _sc:
+            errors.append("sulfur_cube: carrier missing " + _lit)
+    _sid = s3("content/sulfur/SulfurIds.java")
+    _arch = __import__("re").findall(r'"([a-z_]+)"', _sid[_sid.find("archetypeIds()"):])
+    _arch = [a for a in _arch if a in ("bouncy", "cold", "explosive", "fast_flat",
+        "fast_sliding", "high_resistance", "hot", "light", "regular", "slow_bouncy",
+        "slow_flat", "slow_sliding", "sticky")]
+    if len(set(_arch)) != 13:
+        errors.append("sulfur_cube: expected 13 archetype ids, got %d" % len(set(_arch)))
+    for _a in _arch:
+        for _p in ("data/minecraft/sulfur_cube_archetype/" + _a + ".json",
+                   "data/minecraft/tags/item/sulfur_cube_archetype/" + _a + ".json"):
+            if _p not in _zc.namelist():
+                errors.append("sulfur_cube: 26.4 evidence missing " + _p)
+        exact3("data/minecraft/tags/item/sulfur_cube_archetype/" + _a + ".json")
+    for _rel in ("damage_type/sulfur_cube_hot.json", "tags/item/sulfur_cube_food.json",
+                 "tags/item/sulfur_cube_swallowable.json",
+                 "tags/damage_type/sulfur_cube_with_block_immune_to.json"):
+        exact3("data/minecraft/" + _rel)
+    for _rel in ("particles/sulfur_cube_goo.json", "textures/particle/sulfur_cube_goo.png",
+                 "textures/entity/sulfur_cube/sulfur_cube_inner.png",
+                 "textures/entity/sulfur_cube/sulfur_cube_outer.png"):
+        exact3("assets/minecraft/" + _rel)
+    if not (_res3 / "data/minecraft/loot_table/entities/sulfur_cube.json").is_file():
+        errors.append("sulfur_cube: lowered entity loot missing")
+
+    # (4) sulfur_cube_bucket: 26.4 component evidence + 1.21.1 component
+    # identity + the two exact bucket sound ids.
+    if "net/minecraft/world/item/component/SulfurCubeContent.class" not in _zc.namelist():
+        errors.append("sulfur_cube_bucket: 26.4 component class missing")
+    _scb = s3("content/sulfur/SulfurCubeBucket.java")
+    for _lit in ("DataComponentType.<ItemStack>builder()", "ItemStack.SIMPLE_ITEM_CODEC",
+                 '"sulfur_cube_content"', '"sulfur_cube_bucket"',
+                 "entity.minecraft.sulfur_cube.content", "registerComponent()", "registerItem()"):
+        if _lit not in _scb:
+            errors.append("sulfur_cube_bucket: carrier missing " + _lit)
+    for _l in ('"item.bucket.fill_sulfur_cube"', '"item.bucket.empty_sulfur_cube"'):
+        if _l not in _sid:
+            errors.append("sulfur_cube_bucket: exact sound id missing " + _l)
+    for _rel in ("models/item/sulfur_cube_bucket.json", "textures/item/sulfur_cube_bucket.png"):
+        exact3("assets/minecraft/" + _rel)
+
+    # (5) sulfur_spring: ten exact 26.4 structure NBTs + pinned config values.
+    _ss = s3("content/worldgen/SulfurSpringFeatures.java")
+    _sst = __import__("re").findall(r'"(spring/sulfur_spring[^"]+)"', _ss)
+    if len(_sst) != 10:
+        errors.append("sulfur_spring: expected 10 structure ids, got %d" % len(_sst))
+    for _lit in ("ROOT_PLACEMENT_ATTEMPTS = 20", "ROOT_RADIUS = 3",
+                 "REQUIRED_VERTICAL_SPACE_FOR_TREE = 5", "ROOT_COLUMN_MAX_HEIGHT = 184",
+                 "MAX_LEVEL_DEVIATION = 2", "LEVEL_TEST_DISTANCE = 8",
+                 '"minecraft:sulfur"', '"#minecraft:azalea_root_replaceable"'):
+        if _lit not in _ss:
+            errors.append("sulfur_spring: pinned 26.4 config missing " + _lit)
+    _rooted = json.loads(_zc.read("data/minecraft/worldgen/feature/rooted_sulfur_spring.json"))
+    if (_rooted.get("root_placement_attempts") != 20 or _rooted.get("root_radius") != 3
+            or _rooted.get("required_vertical_space_for_tree") != 5
+            or _rooted.get("root_column_max_height") != 184):
+        errors.append("sulfur_spring: 26.4 rooted feature config drifted")
+
+    # (6) speleothem: exact 26.4 crevasse config + tag + pinned constants.
+    _crev = json.loads(_zc.read("data/minecraft/worldgen/feature/ice_crevasse.json"))
+    if (_crev.get("max_length") != 16 or _crev.get("max_width") != 4
+            or _crev.get("tapering") != 0.6 or _crev.get("turn_factor") != 0.05
+            or _crev.get("twistiness") != 4.0 or _crev.get("min_footprint") != 10):
+        errors.append("speleothem: 26.4 ice_crevasse config drifted")
+    _cf = s3("content/worldgen/CrevasseFeatureIds.java")
+    for _lit in ("MAX_LENGTH = 16", "MAX_WIDTH = 4", "TAPERING = 0.6F",
+                 "TURN_FACTOR = 0.05F", "TWISTINESS = 4.0F", "MAX_DAMAGE = 40",
+                 "GROWTH_CHANCE = 0.011377778D", "CIRCLE_SAMPLE_ARC_LENGTH = 6.0D",
+                 '"ice_crevasse_replaceables"'):
+        if _lit not in _cf:
+            errors.append("speleothem: pinned 26.4 constants missing " + _lit)
+    exact3("data/minecraft/tags/block/ice_crevasse_replaceables.json")
+    if (_res3 / "data/minecraft/tags/block/speleothems.json").is_file() is False:
+        errors.append("speleothem: landed speleothems tag missing")
+
+    # (7) abandoned_camp: exact 26.4 structure templates / loot / textures.
+    _ac = s3("content/worldgen/SulfurSpringFeatures.java")  # shared batch wiring
+    if not (_res3 / "data/minecraft/loot_table/barrels/abandoned_camp_barrel.json").is_file():
+        errors.append("abandoned_camp: lowered barrel loot missing")
+    # The two chest tables name 26.4-only map items; injecting them would
+    # make 1.21.1's loot loader discard the whole table (5f axis too).
+    for _rel in ("loot_table/chests/abandoned_camp_common_chest.json",
+                 "loot_table/chests/abandoned_camp_secret_chest.json"):
+        if (_res3 / "data/minecraft" / _rel).is_file():
+            errors.append("abandoned_camp: unsafe chest loot was injected " + _rel)
+    for _rel in ("textures/item/abandoned_camp_map.png",
+                 "textures/map/decorations/abandoned_camp.png",
+                 "models/item/abandoned_camp_map.json"):
+        exact3("assets/minecraft/" + _rel)
+    _camp = json.loads(_zc.read("data/minecraft/loot_table/chests/abandoned_camp_common_chest.json"))
+    _names = [e.get("name") for p in _camp.get("pools", []) for e in p.get("entries", [])]
+    if "minecraft:map" not in _names:
+        errors.append("abandoned_camp: 26.4 chest loot evidence drifted")
+
+    # All 26.4 structure NBTs must be injected byte-identically.
+    _nbt = [n for n in _zc.namelist()
+            if n.startswith("data/minecraft/structure/") and n.endswith(".nbt")
+            and ("abandoned_camp/" in n or "spring/sulfur_spring" in n)]
+    _missing_nbt = 0
+    for _n in _nbt:
+        _got = _res3 / _n
+        if not _got.is_file() or _got.read_bytes() != _zc.read(_n):
+            _missing_nbt += 1
+    if _missing_nbt:
+        errors.append("seven3: %d structure NBTs missing / not byte-identical" % _missing_nbt)
+    print("seven-card batch #3: %d structure NBTs byte-checked, 26.4 evidence "
+          "+ 1.21.1 carriers + exact injected bytes checked" % len(_nbt))
+
+    # Shared wiring: guard seed, creative placements, both loaders, sound gate.
+    _plan3 = (ROOT / "common/src/main/java/vanillabackfill/RegistrationPlan.java").read_text(encoding="utf-8")
+    for _id in ("potent_sulfur", "sulfur_cube", "sulfur_cube_bucket",
+                "sulfur_cube_content", "block.potent_sulfur.geyser_eruption",
+                "item.bucket.fill_sulfur_cube"):
+        if '"minecraft:' + _id + '"' not in _plan3:
+            errors.append("seven3: guard seed missing " + _id)
+    _ct3 = (ROOT / "common/src/main/java/vanillabackfill/CreativeTabPlacements.java").read_text(encoding="utf-8")
+    for _id in ("sulfur_cube_bucket", "potent_sulfur"):
+        if '"' + _id + '"' not in _ct3:
+            errors.append("seven3: creative placement missing " + _id)
+    for _loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+                    "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+        _t = (ROOT / _loader).read_text(encoding="utf-8")
+        if "Sulfurs.register()" not in _t and "sulfur.SulfurRegistries" not in _t:
+            errors.append("seven3: sulfur registries not wired into " + _loader)
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

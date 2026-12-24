@@ -64,6 +64,7 @@ public final class BackfillNeoForge {
         // registrations in the matching window, never in the mod constructor.
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE) {
             vanillabackfill.content.StorageBasics.registerComponents();
+            vanillabackfill.content.sulfur.SulfurRegistries.registerComponents();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.SOUND_EVENT) {
             vanillabackfill.content.vegetation.VegetationSounds.register();
@@ -71,6 +72,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.CopperAge.registerSounds();
             vanillabackfill.content.Frost.registerSounds();
             vanillabackfill.content.mounts.MountSounds.register();
+            vanillabackfill.content.sulfur.SulfurRegistries.registerSounds();
             vanillabackfill.content.Speleothems.registerSounds();
             vanillabackfill.content.Juvenile.registerSounds();
         }
@@ -93,6 +95,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.ghasts.GhastsEntityTypes.register();
             vanillabackfill.content.Frost.registerEntityTypes();
             vanillabackfill.content.mounts.MountEntityTypes.register();
+            vanillabackfill.content.sulfur.SulfurRegistries.registerEntityTypes();
             vanillabackfill.content.CopperAge.registerEntityTypeIds();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
@@ -107,9 +110,11 @@ public final class BackfillNeoForge {
             vanillabackfill.content.ContentSets.registerBlocks();
             vanillabackfill.content.Speleothems.registerBlocks();
             vanillabackfill.content.Juvenile.registerBlocks();
+            vanillabackfill.content.sulfur.SulfurRegistries.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
             vanillabackfill.content.mounts.MountItems.register();
+            vanillabackfill.content.sulfur.SulfurRegistries.registerItems();
             PaleGarden.register();
             vanillabackfill.content.StorageBasics.registerItems();
             vanillabackfill.content.Vegetation.registerItems();
@@ -128,6 +133,7 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE) {
             vanillabackfill.content.vegetation.TestBlocks.registerEntityTypes();
             vanillabackfill.content.CopperAge.registerEntityTypes();
+            vanillabackfill.content.sulfur.SulfurRegistries.registerBlockEntityTypes();
         }
         vanillabackfill.content.StorageBasics.registerTypes();
         vanillabackfill.content.vegetation.VegetationPredicates.register();

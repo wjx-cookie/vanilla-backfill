@@ -2850,3 +2850,152 @@ guard seed / 创造栏放置。本地注入与 verify 全过。
 **清点口径更新**：上一口径剩 20 个完全未动；本轮推进 `nautilus`、
 `zombie_nautilus`、`parched`、`camel_husk`、`rabbit_model`、`straw_bed`、
 `explorer_maps`，剩 **13 个**。
+
+## 承载核查先行：第三组七卡行为批（13 → 7）
+
+延续"先实搜再写码、逐卡找 1.21.1 原生承载、不把一个大卡切小凑数"的口径。
+检索证据：本地 `_src1211_files.json`（1.21.1 源码 jar 全量路径）、
+`_spec/src1211/` 精读源码、`mappings.mcio.dev/1.21.1` 方法/字段清单，
+26.4 侧 `_audit/java/` 反编译源码、钉住 `client.jar` 字节码/资产/数据清单
+与 26.4 `en_us.json`。七个卡都是分组索引里各自独立的内容块。
+
+### 1. baby_equipment_render（精确资产层 + 承载核查）
+26.4 有 9 张 `textures/entity/equipment/humanoid_baby/*.png`
+（chainmail/copper/diamond/gold/iron/leather/leather_overlay/netherite/
+turtle_scute），属于 26.4 的 equipment-asset 通道。实搜 1.21.1：
+`HumanoidArmorLayer` 只有 `ARMOR_TEXTURE_CACHE`（`Map<String,
+ResourceLocation>`）、`renderArmorPiece`、`getArmorModel`、
+`usesInnerModel`、`setVisible`、`renderTrim`，贴图路径是
+`textures/models/armor/<material>_layer_<1|2>.png`，幼体靠共用 biped 模型
+缩放；**没有** equipment-asset 通道，也没有按实体切换装备贴图的钩子。
+`BabyEquipmentTextures` 声明 9 张精确清单、材质→路径映射与
+`VANILLA_TEXTURE_CACHE_FIELD="ARMOR_TEXTURE_CACHE"` 承载审计字面量，9 张
+PNG 逐字注入。**差异**：客户端"幼年装备显示切换"不落地——没有用相似贴图
+顶替，也没有替换原版 `HumanoidArmorLayer`；碰撞箱/行为/掉落不变（本卡无
+服务端逻辑）。
+
+### 2. potent_sulfur（方块/方块实体行为层，精确）
+26.4 `PotentSulfurBlock.java` / `PotentSulfurBlockEntity.java` /
+`PotentSulfurState.java` 逐方法核查：`STATE` 枚举五态
+`dry/wet/dormant/erupting/continuous`（同名同序列化值）、
+`ALLOWED_WATER_BLOCKS_ABOVE=4`；方块实体常量
+`EFFECT_APPLICATION_FREQUENCY_TICKS=10`、`EFFECT_DURATION_IN_TICKS=80`、
+`EFFECT_RANGE=3.0`、`PARTICLE_FREQUENCY_TICKS=20`、`SOUND_FREQUENCY_TICKS=40`、
+`GEYSER_BASE_LAUNCH_SPEED=0.3`、`GEYSER_LAUNCH_FORCE=0.2`、
+`GEYSER_SALT=-904011478`、存档键 `countdown`；
+`SERVER_NAUSEA_EFFECT_TICKER` 每 10 刻给范围内活体反胃 80 刻（倍率 0、
+环境真、可见真）、`SERVER_WAITING_COUNTDOWN_TICKER` 每 20 刻用
+`10*(waterBlocks-1)+rand(15..30)` / `(waterBlocks-1)+rand(1..2)` 倒计时并在
+`DORMANT↔ERUPTING` 切换时发 `GameEvent.BLOCK_DEACTIVATE`。
+1.21.1 承载精确存在：`BaseEntityBlock` + `createTickerHelper`、
+`EnumProperty.create`、`BlockEntity`/`BlockEntityTicker`、
+`CompoundTag.saveAdditional/loadAdditional`、`MobEffects.CONFUSION`、
+`MobEffectInstance(Holder,int,int,boolean,boolean)`、
+`GameEvent.Context.of(BlockState)`、`Level.getRandom().nextIntBetweenInclusive`。
+`PotentSulfurBlock`/`PotentSulfurBlockEntity`/`PotentSulfurState` 逐值落地
+状态属性、方块实体、存档与两条服务端 ticker；`SulfurRegistries` 注册
+BLOCK/ITEM/BLOCK_ENTITY_TYPE 与 3 个精确音效
+（`block.potent_sulfur.geyser_eruption` /
+`geyser_continuous_eruption` / `noxious_gas`）；26.4 的 blockstates、
+模型、贴图、配方、方块战利品表、配方书进度逐字或降维注入。
+**差异**：1.21.1 无 `ValueInput/ValueOutput`、`GeyserParticleOptions`、
+`BlockStateProperties.POTENT_SULFUR_STATE` 与按种子异或 `GEYSER_SALT` 分叉的
+位置随机源；客户端毒气/喷流粒子、喷流音效刻与 `LAUNCH_ENTITY_TICKER` 的
+弹射链不落地（常量留痕），改用 `CompoundTag` 与 `level.getRandom()`。
+
+### 3. sulfur_cube（实体身份层 + 精确数据层）
+26.4 `SulfurCube.java`（`SPLIT_COUNT=2`、`MIN_SIZE=1`、`MAX_SIZE=2`、
+`PICKUP_TIMER_DURATION=100`、`PUSH_DISTANCE_THRESHOLD=1.3`、
+`MAX_PLAYER_PUSH_SPEED=0.5`、三个 push 系数 0.3/0.16/0.3、三个角度系数
+1.6/0.5/0.8、`EXTRA_KNOCKBACK_DAMPENING=0.25`、漂浮振幅
+`0.2*sin(tick*0.4)`）、`SulfurCubeArchetypes`（13 原型）、13 个
+`sulfur_cube_archetype/*.json` 与 13 个 `tags/item/sulfur_cube_archetype/*.json`。
+1.21.1 承载：`EntityType.Builder` + `Mob` + `BuiltInRegistries.ENTITY_TYPE`
+（新实体身份）、`tags/item`、`damage_type`、`loot_table` 原生数据通道。
+`SulfurCube` 逐常量留痕并注册 `minecraft:sulfur_cube` 实体类型；
+`SulfurIds.archetypeIds()` 钉住 13 个原型，13 个原型物品标签、
+`sulfur_cube_food` / `sulfur_cube_swallowable` / damage_type 标签、
+`damage_type/sulfur_cube_hot.json`、实体战利品表、4 张实体贴图与
+`sulfur_cube_goo` 粒子逐字或降维注入；3 个精确音效注册。
+**差异**：1.21.1 无 `AbstractCubeMob`、`SulfurCubeArchetype` 注册表、
+尺寸/引信同步数据、立方怪 Brain 与分裂/引信/挤压/红石点火/原型效果链；
+`sulfur_cube_archetype/*.json`（26.4 数据注册表）不是 1.21.1 可读通道，
+不注入，13 个 id 与标签由 Java 与 verify 5o 轴钉住。
+
+### 4. sulfur_cube_bucket（组件身份层）
+26.4 `SulfurCubeContent.java` 是 record
+`SulfurCubeContent(ItemStackTemplate absorbedBlockItemStack)`，带
+`Codec`/`StreamCodec` 与 tooltip 键 `entity.minecraft.sulfur_cube.content`；
+两个精确音效 `item.bucket.fill_sulfur_cube` / `empty_sulfur_cube`。
+1.21.1 承载精确存在：`BuiltInRegistries.DATA_COMPONENT_TYPE`、
+`DataComponentType.<T>builder().persistent(...)`、
+`ItemStack.SIMPLE_ITEM_CODEC`（项目 `StorageComponents` 已验证的原生非递归
+codec）、`BuiltInRegistries.ITEM`。`SulfurCubeBucket` 注册
+`minecraft:sulfur_cube_content` 组件与 `minecraft:sulfur_cube_bucket` 物品，
+桶模型/贴图逐字注入。**差异**：1.21.1 无 `ItemStackTemplate` / `TooltipProvider`
+组件形状（改用 `ItemStack` 并如实标注），桶装/解桶行为、发射器行为与
+`age`/`age_locked` 存档恢复链不落地；音效 id 已注册但未接入行为。
+
+### 5. sulfur_spring（结构模板精确数据层）
+26.4 有 10 个 `data/minecraft/structure/spring/sulfur_spring_*.nbt` 模板，
+以及 `worldgen/feature/sulfur_spring.json`、
+`worldgen/feature/rooted_sulfur_spring.json`、
+`worldgen/placed_feature/rooted_sulfur_spring.json`。
+1.21.1 承载：`StructureTemplateManager` 原生读
+`data/minecraft/structure/**/*.nbt`，所以 10 个 NBT 以二进制逐字注入，
+是"能被结构模板管理器加载"的活数据，不是死拷贝。`SulfurSpringFeatures`
+钉住 10 个结构 id、2 个地物 id、placed-feature id 与
+`rooted_sulfur_spring.json` 的精确常量（`root_placement_attempts=20`、
+`root_radius=3`、`required_vertical_space_for_tree=5`、
+`root_column_max_height=184`、`max_level_deviation=2`、
+`level_test_distance=8`、`#minecraft:azalea_root_replaceable`、
+`minecraft:sulfur`）。**差异**：26.4 `worldgen/feature/` 通道与
+`root_system` 配置 1.21.1 不读；不改写自研等价的 configured_feature，
+也不注入会让数据包加载器报错的 json。
+
+### 6. speleothem（地物 id 组与精确常量/标签层）
+26.4 有 `CrevasseFeature` / `LargeSpeleothemFeature` / `SpeleothemFeature` /
+`SpeleothemClusterFeature` / `SpeleothemUtils` 源码，
+`worldgen/feature/ice_crevasse.json`、`worldgen/placed_feature/ice_crevasse.json`、
+`tags/block/ice_crevasse_replaceables.json`，以及此前 icicle/sulfur_spike
+两卡已落地的 `tags/block/speleothems.json` 与 `SpeleothemBlock` 三状态属性
+（TIP_DIRECTION/THICKNESS/WATERLOGGED）。1.21.1 承载：`tags/block` 原生
+通道、已落地的方块状态属性、Feature 注册表。`CrevasseFeatureIds` 钉住 5 个
+地物 id 与精确配置/常量（`max_length=16`、`max_width=4`、`tapering=0.6`、
+`turn_factor=0.05`、`twistiness=4.0`、`min_footprint=10`、carve 6..10、
+fill 4..6、`FALL_DELAY=2`、`MAX_DAMAGE=40`、`GROWTH_CHANCE=0.011377778`、
+`MAX_GROWTH_LENGTH=7`、`CIRCLE_SAMPLE_ARC_LENGTH=6.0` 等），
+`ice_crevasse_replaceables` 标签逐字注入。**差异**：26.4
+`worldgen/feature|placed_feature/ice_crevasse.json` 的 `crevasse` 类型与
+整套大型堆积地物配置在 1.21.1 无读取器，不注入、不自研等价；世界生成放置、
+随机刻生长与下落伤害链沿用已落地的 icicle/sulfur_spike 行为卡。
+
+### 7. abandoned_camp（结构模板 + 战利品表精确数据层）
+26.4 有 297 个 `data/minecraft/structure/abandoned_camp/**.nbt` 模板
+（18 群系变种的营地/帐篷）、3 个战利品表、2 张贴图、地图模型，以及
+`worldgen/structure*` / `template_pool` / `structure_set` 等 26.4 worldgen
+配置。1.21.1 承载：`StructureTemplateManager` 原生结构模板通道、
+`loot_table` 通道、`textures` 资源层。297 个 NBT 二进制逐字注入、
+`abandoned_camp_barrel` 战利品表降维注入、2 张 PNG 与地图模型逐字注入。
+**差异**：`abandoned_camp_common_chest` / `abandoned_camp_secret_chest`
+引用 26.4-only 地图物品（`abandoned_camp_map`、`buried_*_map` 等），
+1.21.1 的 loot loader 会丢弃整表，故**不注入**（verify 5f/5o 双轴都钉住
+"unsafe chest loot 不得出现"）；`worldgen/structure*`、`template_pool`、
+`structure_set` 与 `assets/minecraft/items/abandoned_camp_map.json` 同属
+26.4-only 通道，不注入。结构本身可被 1.21.1 结构方块/模板系统加载，
+但"按群系自然生成 18 变种"不落地。
+
+**验收**：verify 第 5o 轴对七卡分别钉住 26.4 字节码/常量池/json 证据、
+1.21.1 承载字面量、9 张幼年装备贴图、13 个原型标签、307 个结构 NBT
+逐字节、其余精确资产/降维数据、不安全 loot 的阴性断言、双端接线与
+guard seed / 创造栏 / exact-audio 门禁。本地注入与 verify 全过；注入器
+`write()` 增加幂等快路径，重复注入不再重写字节相同的文件。
+
+**清点口径复核**：上一口径记剩 13 个完全未动；按 `_spec/groups/
+分组索引.json` 与 39 个清单逐条复核，实际为 14 个（差 1 来自此前
+`music_disc_bounce` 补卡的口径调整，此处如实更正）。本轮推进
+`baby_equipment_render`、`potent_sulfur`、`sulfur_cube`、
+`sulfur_cube_bucket`、`sulfur_spring`、`speleothem`、`abandoned_camp`
+7 个，剩 **7 个**：`zombie_horseman`、`sulphur_caves`、`posteffect`、
+`compute_command`、`environment_attributes`、`cold_sulfur_cube`、
+`data_format_26_4`。

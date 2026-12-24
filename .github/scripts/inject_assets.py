@@ -107,11 +107,21 @@ def data_exists(rel):
 
 def write(rel, content, binary=False):
     dest = RES / rel
-    dest.parent.mkdir(parents=True, exist_ok=True)
     if binary:
-        dest.write_bytes(content)
+        payload = content
     else:
-        dest.write_text(content if content.endswith("\n") else content + "\n", encoding="utf-8")
+        payload = (content if content.endswith("\n") else content + "\n").encode("utf-8")
+    # Idempotent fast path: the injector rewrites the whole resource tree on
+    # every run; skipping byte-identical files keeps local verification and
+    # CI's repeated injection cheap without changing any output byte.
+    if dest.is_file():
+        try:
+            if dest.read_bytes() == payload:
+                return
+        except OSError:
+            pass
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_bytes(payload)
 
 
 # ---- ids actually landed in the mod source ---------------------------------
@@ -1450,6 +1460,114 @@ stats["converted_data"] += 1
 # carried by ExplorerMapListings on 1.21.1's TreasureMapForEmeralds, and
 # pinned by verify_backfill.py's 5n axis.
 print("seven-card batch #2: entity/renderer/bed/map exact assets and data injected")
+
+
+# ---- 5i. seven-card batch #3: sulfur / equipment / cave worldgen -----------
+# Channels 1.21.1 actually reads are injected; 26.4-only channels
+# (assets/minecraft/items/, data/minecraft/sulfur_cube_archetype/,
+# data/minecraft/worldgen/feature|structure|structure_set|template_pool/,
+# block_sound_set/, villager_trade/, decorated_pot_pattern/) are NOT injected:
+# their exact values are pinned in Java and verify_backfill.py's 5o axis.
+SEVEN3_VERBATIM_ASSETS = (
+    # baby_equipment_render: 9 exact 26.4 baby humanoid armour textures
+    "textures/entity/equipment/humanoid_baby/chainmail.png",
+    "textures/entity/equipment/humanoid_baby/copper.png",
+    "textures/entity/equipment/humanoid_baby/diamond.png",
+    "textures/entity/equipment/humanoid_baby/gold.png",
+    "textures/entity/equipment/humanoid_baby/iron.png",
+    "textures/entity/equipment/humanoid_baby/leather.png",
+    "textures/entity/equipment/humanoid_baby/leather_overlay.png",
+    "textures/entity/equipment/humanoid_baby/netherite.png",
+    "textures/entity/equipment/humanoid_baby/turtle_scute.png",
+    # potent_sulfur
+    "blockstates/potent_sulfur.json",
+    "models/block/potent_sulfur.json",
+    "textures/block/potent_sulfur.png",
+    # sulfur_cube
+    "particles/sulfur_cube_goo.json",
+    "textures/entity/sulfur_cube/sulfur_cube_inner.png",
+    "textures/entity/sulfur_cube/sulfur_cube_inner_small.png",
+    "textures/entity/sulfur_cube/sulfur_cube_outer.png",
+    "textures/entity/sulfur_cube/sulfur_cube_outer_small.png",
+    "textures/particle/sulfur_cube_goo.png",
+    # sulfur_cube_bucket
+    "models/item/sulfur_cube_bucket.json",
+    "textures/item/sulfur_cube_bucket.png",
+    # abandoned_camp
+    "models/item/abandoned_camp_map.json",
+    "textures/item/abandoned_camp_map.png",
+    "textures/map/decorations/abandoned_camp.png",
+)
+for rel in SEVEN3_VERBATIM_ASSETS:
+    if not asset_exists(rel):
+        sys.exit("26.4 asset missing: " + rel)
+    if rel.endswith(".png"):
+        write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
+    else:
+        write("assets/minecraft/" + rel, read_asset(rel))
+    stats["assets"] += 1
+
+SEVEN3_VERBATIM_DATA = ("damage_type/sulfur_cube_hot.json",)
+for rel in SEVEN3_VERBATIM_DATA:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["converted_data"] += 1
+
+# 13 exact 26.4 archetype item tags + the food/swallowable/damage-type tags.
+SEVEN3_VERBATIM_TAGS = [
+    "tags/item/sulfur_cube_archetype/" + a + ".json"
+    for a in ("bouncy", "cold", "explosive", "fast_flat", "fast_sliding",
+              "high_resistance", "hot", "light", "regular", "slow_bouncy",
+              "slow_flat", "slow_sliding", "sticky")]
+SEVEN3_VERBATIM_TAGS += [
+    "tags/item/sulfur_cube_food.json",
+    "tags/item/sulfur_cube_swallowable.json",
+    "tags/damage_type/sulfur_cube_with_block_immune_to.json",
+    "tags/block/ice_crevasse_replaceables.json",
+]
+for rel in SEVEN3_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+
+# potent_sulfur / sulfur_cube / abandoned_camp loot + recipe/advancement
+# use the same 26.4 -> 1.21.1 converters as every landed card. The two
+# abandoned_camp_* chest tables are deliberately NOT injected: they name
+# 26.4-only map items (abandoned_camp_map, buried_*_map) that 1.21.1's loot
+# loader cannot resolve, so injecting them would drop the whole table.
+SEVEN3_CONVERTED_LOOT = (
+    "loot_table/blocks/potent_sulfur.json",
+    "loot_table/entities/sulfur_cube.json",
+    "loot_table/barrels/abandoned_camp_barrel.json",
+)
+for rel in SEVEN3_CONVERTED_LOOT:
+    cv = convert_loot(read_data(rel))
+    if cv is None:
+        unsupported.append("loot conversion failed: " + rel)
+        continue
+    write("data/minecraft/" + rel, cv)
+    stats["loot"] += 1
+for rel in ("recipe/potent_sulfur.json",):
+    write("data/minecraft/" + rel, pale_garden_convert.convert_recipe(read_data(rel)))
+    stats["converted_data"] += 1
+for rel in ("advancement/recipes/building_blocks/potent_sulfur.json",):
+    write("data/minecraft/" + rel, pale_garden_convert.convert_advancement(read_data(rel)))
+    stats["converted_data"] += 1
+
+# Structure templates: 1.21.1's StructureTemplateManager reads
+# data/minecraft/structure/**/*.nbt natively. 26.4 NBTs are injected as
+# binary so no trailing newline / UTF-8 rewrite can touch a byte.
+SEVEN3_NBT = [n[len(DATA):] for n in zf.namelist()
+              if n.startswith(DATA + "structure/") and n.endswith(".nbt")
+              and ("abandoned_camp/" in n or "spring/sulfur_spring" in n)]
+for rel in SEVEN3_NBT:
+    write("data/minecraft/" + rel, read_raw(DATA + rel), binary=True)
+    stats["assets"] += 1
+print("seven-card batch #3: %d exact assets, %d tags, %d lowered data, %d structure nbt injected"
+      % (len(SEVEN3_VERBATIM_ASSETS), len(SEVEN3_VERBATIM_TAGS),
+         len(SEVEN3_CONVERTED_LOOT) + 3, len(SEVEN3_NBT)))
 
 print("Injection stats:", stats)
 if unsupported:
