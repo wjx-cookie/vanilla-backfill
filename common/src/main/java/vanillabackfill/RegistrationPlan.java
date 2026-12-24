@@ -70,6 +70,26 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:red_cushion",
                         "minecraft:black_cushion",
                         "minecraft:sulfur_cube_spawn_egg",
+                        // seven-card batch #2: nautilus / zombie_nautilus /
+                        // parched / camel_husk / rabbit_model / straw_bed /
+                        // explorer_maps (entity + item + sound ids)
+                        "minecraft:nautilus", "minecraft:zombie_nautilus",
+                        "minecraft:parched", "minecraft:camel_husk",
+                        "minecraft:nautilus_spawn_egg",
+                        "minecraft:zombie_nautilus_spawn_egg",
+                        "minecraft:parched_spawn_egg",
+                        "minecraft:camel_husk_spawn_egg",
+                        "minecraft:straw_bed", "minecraft:explorer_pottery_sherd",
+                        "minecraft:entity.nautilus.ambient",
+                        "minecraft:entity.nautilus.hurt",
+                        "minecraft:entity.nautilus.death",
+                        "minecraft:entity.parched.ambient",
+                        "minecraft:entity.parched.hurt",
+                        "minecraft:entity.parched.death",
+                        "minecraft:entity.camel_husk.ambient",
+                        "minecraft:entity.camel_husk.step",
+                        "minecraft:entity.camel_husk.step_sand",
+                        "minecraft:block.straw_bed.break_leave",
                         // cards freezing / freezing_potions / ice_ball / frostbite
                         "minecraft:freezing", "minecraft:ice_ball", "minecraft:frostbite",
                         "minecraft:frostbite_spawn_egg",

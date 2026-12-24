@@ -549,6 +549,24 @@ extra_lang_keys = [
     "subtitles.entity.ice_ball.throw", "subtitles.entity.ice_ball.break",
     "entity.minecraft.frostbite", "item.minecraft.frostbite_spawn_egg",
     "subtitles.entity.frostbite.throw",
+    # seven-card batch #2: nautilus / zombie_nautilus / parched /
+    # camel_husk / rabbit_model / straw_bed / explorer_maps
+    "entity.minecraft.nautilus", "entity.minecraft.zombie_nautilus",
+    "entity.minecraft.parched", "entity.minecraft.camel_husk",
+    "item.minecraft.nautilus_spawn_egg",
+    "item.minecraft.zombie_nautilus_spawn_egg",
+    "item.minecraft.parched_spawn_egg",
+    "item.minecraft.camel_husk_spawn_egg",
+    "block.minecraft.straw_bed", "item.minecraft.straw_bed",
+    "item.minecraft.explorer_pottery_sherd",
+    "stat.minecraft.sleep_in_straw_bed", "stat.minecraft.nautilus_one_cm",
+    "subtitles.block.straw_bed.break_leave",
+    "subtitles.entity.nautilus.ambient", "subtitles.entity.nautilus.hurt",
+    "subtitles.entity.nautilus.death",
+    "subtitles.entity.parched.ambient", "subtitles.entity.parched.hurt",
+    "subtitles.entity.parched.death",
+    "subtitles.entity.camel_husk.ambient",
+    "subtitles.entity.zombie_nautilus.ambient",
     # card advancement_uh_oh
     "advancements.husbandry.uh_oh.title",
     "advancements.husbandry.uh_oh.description",
@@ -1323,6 +1341,115 @@ for rel in BABY_MODEL_TEXTURES:
     write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
     stats["assets"] += 1
 print("baby_mob_models: exact 26.4 baby textures injected:", len(BABY_MODEL_TEXTURES))
+
+
+# ---- 5h. seven-card batch #2: four entity cards + renderer/bed/map cards ---
+# Every path below is present in the pinned 26.4 client jar (checked by
+# verify_backfill.py's 5n axis). 1.21.1 has native carriers for each layer:
+# entity types/items on BuiltInRegistries, getTextureLocation on the client,
+# BedBlock for straw_bed, and VillagerTrades.TreasureMapForEmeralds for the
+# two explorer-map listings.
+SEVEN2_VERBATIM_ASSETS = (
+    # nautilus / zombie_nautilus
+    "textures/entity/nautilus/nautilus.png",
+    "textures/entity/nautilus/nautilus_baby.png",
+    "textures/entity/nautilus/zombie_nautilus.png",
+    "textures/entity/nautilus/zombie_nautilus_coral.png",
+    "particles/nautilus.json", "textures/particle/nautilus.png",
+    "textures/item/nautilus_spawn_egg.png",
+    "models/item/nautilus_spawn_egg.json",
+    "textures/item/zombie_nautilus_spawn_egg.png",
+    "models/item/zombie_nautilus_spawn_egg.json",
+    # parched
+    "textures/entity/skeleton/parched.png",
+    "textures/item/parched_spawn_egg.png",
+    "models/item/parched_spawn_egg.json",
+    # camel_husk
+    "textures/entity/camel/camel_husk.png",
+    "textures/entity/equipment/camel_husk_saddle/saddle.png",
+    "textures/item/camel_husk_spawn_egg.png",
+    "models/item/camel_husk_spawn_egg.json",
+    # rabbit_model (8 exact 26.4 baby variants)
+    "textures/entity/rabbit/rabbit_black_baby.png",
+    "textures/entity/rabbit/rabbit_brown_baby.png",
+    "textures/entity/rabbit/rabbit_caerbannog_baby.png",
+    "textures/entity/rabbit/rabbit_gold_baby.png",
+    "textures/entity/rabbit/rabbit_salt_baby.png",
+    "textures/entity/rabbit/rabbit_toast_baby.png",
+    "textures/entity/rabbit/rabbit_white_baby.png",
+    "textures/entity/rabbit/rabbit_white_splotched_baby.png",
+    # straw_bed
+    "models/block/straw_bed_foot.json", "models/block/straw_bed_head.json",
+    "textures/block/straw_bed.png", "textures/block/straw_bed_particle.png",
+    "blockstates/straw_bed.json",
+    # explorer_maps (sherd identity + exact assets)
+    "models/item/explorer_pottery_sherd.json",
+    "textures/item/explorer_pottery_sherd.png",
+    "textures/entity/decorated_pot/explorer_pottery_pattern.png",
+)
+for rel in SEVEN2_VERBATIM_ASSETS:
+    if not asset_exists(rel):
+        sys.exit("26.4 asset missing: " + rel)
+    if rel.endswith(".png"):
+        write("assets/minecraft/" + rel, read_asset_bin(rel), binary=True)
+    else:
+        write("assets/minecraft/" + rel, read_asset(rel))
+    stats["assets"] += 1
+
+SEVEN2_VERBATIM_TAGS = (
+    "tags/entity_type/can_wear_nautilus_armor.json",
+    "tags/entity_type/nautilus_hostiles.json",
+    "tags/item/nautilus_bucket_food.json",
+    "tags/item/nautilus_food.json",
+    "tags/item/nautilus_taming_items.json",
+    "tags/item/camel_husk_food.json",
+    "tags/block/camel_sand_step_sound_blocks.json",
+    "tags/worldgen/biome/spawns_coral_variant_zombie_nautilus.json",
+)
+for rel in SEVEN2_VERBATIM_TAGS:
+    if not data_exists(rel):
+        sys.exit("26.4 data missing: " + rel)
+    write("data/minecraft/" + rel, read_data(rel))
+    stats["tags"] += 1
+
+SEVEN2_ENTITY_LOOT = (
+    "loot_table/entities/nautilus.json",
+    "loot_table/entities/zombie_nautilus.json",
+    "loot_table/entities/parched.json",
+    "loot_table/entities/camel_husk.json",
+)
+for rel in SEVEN2_ENTITY_LOOT:
+    cv = convert_loot(read_data(rel))
+    if cv is None:
+        unsupported.append("loot conversion failed: " + rel)
+        continue
+    write("data/minecraft/" + rel, cv)
+    stats["loot"] += 1
+
+# straw_bed: 26.4 crafting recipe / block loot / recipe-book advancement are
+# all 1.21.1-native shapes; the same converters used by the landed cards
+# lower them without inventing anything.
+STRAW_BED_RECIPE = "recipe/straw_bed.json"
+write("data/minecraft/" + STRAW_BED_RECIPE,
+      pale_garden_convert.convert_recipe(read_data(STRAW_BED_RECIPE)))
+stats["converted_data"] += 1
+STRAW_BED_LOOT = "loot_table/blocks/straw_bed.json"
+cv = convert_loot(read_data(STRAW_BED_LOOT))
+if cv is None:
+    unsupported.append("loot conversion failed: " + STRAW_BED_LOOT)
+else:
+    write("data/minecraft/" + STRAW_BED_LOOT, cv)
+    stats["loot"] += 1
+STRAW_BED_ADV = "advancement/recipes/decorations/straw_bed.json"
+write("data/minecraft/" + STRAW_BED_ADV,
+      pale_garden_convert.convert_advancement(read_data(STRAW_BED_ADV)))
+stats["converted_data"] += 1
+
+# explorer_maps: 26.4's villager_trade/*.json (data-driven trade registry) is
+# NOT injected: 1.21.1 cannot read that channel. Their exact values are
+# carried by ExplorerMapListings on 1.21.1's TreasureMapForEmeralds, and
+# pinned by verify_backfill.py's 5n axis.
+print("seven-card batch #2: entity/renderer/bed/map exact assets and data injected")
 
 print("Injection stats:", stats)
 if unsupported:

@@ -24,10 +24,14 @@ public final class ContentSets {
         vanillabackfill.content.sets.SetsBlocks.register();
         vanillabackfill.content.poplar.PoplarBlocks.register();
         vanillabackfill.content.poplar.ShelfMushroomBlocks.register();
+        vanillabackfill.content.poplar.StrawBedBlocks.register();
     }
 
     public static void registerItems() {
         vanillabackfill.content.sets.SetsBlocks.registerItems();
         vanillabackfill.content.poplar.PoplarBlocks.registerItems();
+        vanillabackfill.content.poplar.StrawBedBlocks.registerItems();
+        vanillabackfill.content.poplar.ExplorerMapItems.register();
+        vanillabackfill.content.poplar.ExplorerMapListings.register();
     }
 }

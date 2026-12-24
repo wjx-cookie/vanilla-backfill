@@ -70,6 +70,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.ghasts.GhastsSounds.register();
             vanillabackfill.content.CopperAge.registerSounds();
             vanillabackfill.content.Frost.registerSounds();
+            vanillabackfill.content.mounts.MountSounds.register();
             vanillabackfill.content.Speleothems.registerSounds();
             vanillabackfill.content.Juvenile.registerSounds();
         }
@@ -91,6 +92,7 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ENTITY_TYPE) {
             vanillabackfill.content.ghasts.GhastsEntityTypes.register();
             vanillabackfill.content.Frost.registerEntityTypes();
+            vanillabackfill.content.mounts.MountEntityTypes.register();
             vanillabackfill.content.CopperAge.registerEntityTypeIds();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
@@ -107,6 +109,7 @@ public final class BackfillNeoForge {
             vanillabackfill.content.Juvenile.registerBlocks();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.ITEM) {
+            vanillabackfill.content.mounts.MountItems.register();
             PaleGarden.register();
             vanillabackfill.content.StorageBasics.registerItems();
             vanillabackfill.content.Vegetation.registerItems();

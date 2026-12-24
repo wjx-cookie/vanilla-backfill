@@ -63,7 +63,8 @@
     "ZombieBabyModelMixin",
     "VillagerBabyModelMixin",
     "StriderBabyModelMixin",
-    "WolfBabyModelMixin"
+    "WolfBabyModelMixin",
+    "RabbitBabyModelMixin"
   ],
   "injectors": {
     "defaultRequire": 0

@@ -1423,6 +1423,193 @@ if _zc is not None:
           "TreeGrower/renderers) + exact injected bytes checked")
 
 
+# ---- 5n. seven-card behaviour batch #2 ------------------------------------
+# Seven independent cards, each with an explicitly searched 1.21.1 native
+# carrier: WaterAnimal / AbstractSkeleton / Camel / RabbitRenderer /
+# BedBlock / VillagerTrades.TreasureMapForEmeralds. Pins 26.4 evidence,
+# carrier literals, exact injected bytes and mixin wiring.
+if _zc is not None:
+    _S2 = ROOT / "common/src/main/java/vanillabackfill"
+    def s2(rel):
+        return code_only((_S2 / rel).read_text(encoding="utf-8"))
+    def verbatim2(jrel, rrel=None):
+        _r = rrel or jrel
+        if jrel not in _zc.namelist():
+            errors.append("seven2: 26.4 jar missing " + jrel); return
+        _got = ROOT / "common/src/main/resources" / _r
+        _want = _zc.read(jrel)
+        if not _r.endswith(".png") and not _want.endswith(b"\n"): _want += b"\n"
+        if not _got.is_file() or _got.read_bytes() != _want:
+            errors.append("seven2: " + _r + " not byte-identical to 26.4")
+
+    # 26.4 evidence: entity ids and the four behaviour classes.
+    _et = cp("net/minecraft/world/entity/EntityTypes") + cp("net/minecraft/world/entity/EntityTypeIds")
+    for _lit in ("NAUTILUS", "ZOMBIE_NAUTILUS", "PARCHED", "CAMEL_HUSK",
+                 "EntityTypeIds.NAUTILUS", "EntityTypeIds.CAMEL_HUSK"):
+        if _lit not in _et:
+            errors.append("seven2: 26.4 entity evidence missing " + _lit)
+    for _cn in ("net/minecraft/world/entity/animal/nautilus/Nautilus",
+                "net/minecraft/world/entity/animal/nautilus/ZombieNautilus",
+                "net/minecraft/world/entity/monster/skeleton/Parched",
+                "net/minecraft/world/entity/animal/camel/CamelHusk",
+                "net/minecraft/world/level/block/StrawBedBlock"):
+        if _cn + ".class" not in _zc.namelist():
+            errors.append("seven2: 26.4 class missing " + _cn)
+
+    # 1) nautilus: 26.4 getMaxAirSupply 300 / handleAirSupply -1 / <= -20;
+    # 1.21.1 WaterAnimal + Entity air API is the carrier.
+    _nb = cp("net/minecraft/world/entity/animal/nautilus/Nautilus")
+    for _lit in ("getMaxAirSupply", "setAirSupply", "getAirSupply",
+                 "dryOut", "handleAirSupply", "300"):
+        if _lit not in _nb:
+            errors.append("nautilus: 26.4 evidence missing " + _lit)
+    _n = s2("content/mounts/Nautilus.java")
+    for _lit in ("extends WaterAnimal", "getMaxAirSupply()",
+                 "handleAirSupply(int preTickAirSupply)",
+                 "setAirSupply(preTickAirSupply - 1)", "getAirSupply() <= -20",
+                 "damageSources().dryOut()", "TOTAL_AIR_SUPPLY = 300",
+                 "BABY_SCALE = 0.5F"):
+        if _lit not in _n:
+            errors.append("nautilus: carrier missing " + _lit)
+    verbatim2("assets/minecraft/textures/entity/nautilus/nautilus.png")
+    verbatim2("assets/minecraft/textures/entity/nautilus/nautilus_baby.png")
+
+    # 2) zombie_nautilus: 26.4 EntityTypes registration literals on
+    # 1.21.1 EntityType.Builder.
+    _zn = s2("content/mounts/MountEntityTypes.java")
+    for _lit in ("MobCategory.MONSTER", "sized(0.875F, 0.95F)",
+                 "passengerAttachments(1.1375F)", "eyeHeight(0.2751F)",
+                 "clientTrackingRange(10)", 'build("zombie_nautilus")'):
+        if _lit not in _zn:
+            errors.append("zombie_nautilus: carrier missing " + _lit)
+    verbatim2("assets/minecraft/textures/entity/nautilus/zombie_nautilus.png")
+
+    # 3) parched: 26.4 Parched.getArrow WEAKNESS 600 on 1.21.1
+    # AbstractSkeleton.getArrow + Arrow.addEffect.
+    _pb = cp("net/minecraft/world/entity/monster/skeleton/Parched")
+    for _lit in ("MobEffects.WEAKNESS", "getArrow", "addEffect"):
+        if _lit not in _pb:
+            errors.append("parched: 26.4 evidence missing " + _lit)
+    _ps = s2("content/mounts/Parched.java")
+    for _lit in ("extends AbstractSkeleton", "getArrow(ItemStack projectile, float power",
+                 "arrow2.addEffect(new MobEffectInstance(MobEffects.WEAKNESS",
+                 "WEAKNESS_DURATION = 600"):
+        if _lit not in _ps:
+            errors.append("parched: carrier missing " + _lit)
+    verbatim2("assets/minecraft/textures/entity/skeleton/parched.png")
+
+    # 4) camel_husk: 26.4 playStepSound sand-tag branch on 1.21.1
+    # Camel.playStepSound + TagKey + Entity.playSound.
+    _cb = cp("net/minecraft/world/entity/animal/camel/CamelHusk")
+    for _lit in ("playStepSound", "CAMEL_HUSK_STEP_SAND", "CAMEL_HUSK_STEP"):
+        if _lit not in _cb:
+            errors.append("camel_husk: 26.4 evidence missing " + _lit)
+    _cs = s2("content/mounts/CamelHusk.java")
+    for _lit in ("extends Camel", "playStepSound(BlockPos pos, BlockState state)",
+                 "CAMEL_SAND_STEP_SOUND_BLOCKS", "entity.camel_husk.step_sand",
+                 "STEP_VOLUME = 0.4F", "STEP_PITCH = 1.0F",
+                 "CHARGE_SPEED_MODIFIER = 4.0F"):
+        if _lit not in _cs:
+            errors.append("camel_husk: carrier missing " + _lit)
+    verbatim2("assets/minecraft/textures/entity/camel/camel_husk.png")
+
+    # 5) rabbit_model: 8 exact 26.4 baby PNGs + 1.21.1 RabbitRenderer hook.
+    _rmt = s2("client/RabbitModelTextures.java")
+    _rtex = __import__("re").findall(r'"(textures/entity/rabbit/[^"]+\.png)"', _rmt)
+    if len(_rtex) != 8:
+        errors.append("rabbit_model: expected 8 baby textures, got %d" % len(_rtex))
+    for _t in _rtex: verbatim2("assets/minecraft/" + _t)
+    for _lit in ("getVariant().getSerializedName()", '"caerbannog"',
+                 '"toast"', "hasCustomName()", "getName().getString()"):
+        if _lit not in _rmt:
+            errors.append("rabbit_model: variant mapping missing " + _lit)
+    _rmx = s2("mixin/RabbitBabyModelMixin.java")
+    for _lit in ("@Mixin(RabbitRenderer.class)", 'method = "getTextureLocation"',
+                 "isBaby()", "BabyTextures.active()"):
+        if _lit not in _rmx:
+            errors.append("rabbit_model: renderer carrier missing " + _lit)
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        if "RabbitBabyModelMixin" not in json.loads((ROOT / _f).read_text(encoding="utf-8")).get("client", []):
+            errors.append("rabbit_model: mixin absent from " + _f)
+
+    # 6) straw_bed: 26.4 StrawBedBlock world-event 2014 / break-leave sound
+    # on 1.21.1 BedBlock + Level.levelEvent.
+    _sb = cp("net/minecraft/world/level/block/StrawBedBlock")
+    for _lit in ("STRAW_BED_BREAK_LEAVE", "SLEEP_IN_STRAW_BED",
+                 "STRAW_BED_RULE", "levelEvent", "spawnDestroyParticles"):
+        if _lit not in _sb:
+            errors.append("straw_bed: 26.4 evidence missing " + _lit)
+    _sbs = s2("content/poplar/StrawBedBlock.java")
+    for _lit in ("extends BedBlock", "DyeColor.YELLOW",
+                 "playerWillDestroy(Level level, BlockPos pos",
+                 "WORLD_EVENT_BREAK_LEAVE = 2014", "levelEvent(WORLD_EVENT_BREAK_LEAVE",
+                 "StrawBedBlocks.breakLeaveSound()"):
+        if _lit not in _sbs:
+            errors.append("straw_bed: carrier missing " + _lit)
+    _sbb = s2("content/poplar/StrawBedBlocks.java")
+    if '"block.straw_bed.break_leave"' not in _sbb:
+        errors.append("straw_bed: exact sound id missing")
+    for _rel in ("models/block/straw_bed_foot.json", "models/block/straw_bed_head.json",
+                 "textures/block/straw_bed.png", "textures/block/straw_bed_particle.png",
+                 "blockstates/straw_bed.json"):
+        verbatim2("assets/minecraft/" + _rel)
+    for _rel in ("recipe/straw_bed.json", "loot_table/blocks/straw_bed.json",
+                 "advancement/recipes/decorations/straw_bed.json"):
+        if not (ROOT / "common/src/main/resources/data/minecraft" / _rel).is_file():
+            errors.append("straw_bed: lowered data missing " + _rel)
+
+    # 7) explorer_maps: exact 26.4 trade json values on 1.21.1's
+    # VillagerTrades.TreasureMapForEmeralds public constructor.
+    _trades = {
+        "emerald_and_compass_explorer_jungle_map.json": ("#minecraft:on_jungle_pyramid_maps", "minecraft:jungle_temple"),
+        "emerald_and_compass_explorer_swamp_map.json": ("#minecraft:on_swamp_hut_maps", "minecraft:swamp_hut"),
+    }
+    for _name, (_dest, _deco) in _trades.items():
+        _rel = "data/minecraft/villager_trade/cartographer/2/" + _name
+        _d = json.loads(_zc.read(_rel))
+        if (_d.get("wants", {}).get("count") != 8
+                or _d.get("wants", {}).get("id") != "minecraft:emerald"
+                or _d.get("additional_wants", {}).get("id") != "minecraft:compass"
+                or _d.get("max_uses") != 12 or _d.get("xp") != 5
+                or _d.get("reputation_discount") != 0.2):
+            errors.append("explorer_maps: 26.4 trade values drifted in " + _name)
+        _mod = [f for f in _d.get("given_item_modifier", []) if f.get("type") == "minecraft:exploration_map"]
+        if not _mod or _mod[0].get("destination") != _dest or _mod[0].get("decoration") != _deco:
+            errors.append("explorer_maps: 26.4 map modifier drifted in " + _name)
+    _em = s2("content/poplar/ExplorerMapListings.java")
+    for _lit in ("VillagerTrades.TRADES", "VillagerProfession.CARTOGRAPHER",
+                 "VillagerTrades$TreasureMapForEmeralds", "Arrays.copyOf",
+                 "MapDecorationTypes.JUNGLE_TEMPLE", "MapDecorationTypes.SWAMP_HUT",
+                 "filled_map.jungle_temple", "filled_map.swamp_hut",
+                 "PRICE = 8", "MAX_USES = 12", "EXPERIENCE = 5",
+                 "REPUTATION_DISCOUNT = 0.2F", "trades.put(2, next)"):
+        if _lit not in _em:
+            errors.append("explorer_maps: carrier missing " + _lit)
+    verbatim2("assets/minecraft/models/item/explorer_pottery_sherd.json")
+    verbatim2("assets/minecraft/textures/item/explorer_pottery_sherd.png")
+
+    # Shared wiring: 4 entity types, 4 spawn eggs, 6 placements, guard seed.
+    _mi = s2("content/mounts/MountIds.java")
+    for _lit in ('"nautilus"', '"zombie_nautilus"', '"parched"', '"camel_husk"'):
+        if _lit not in _mi:
+            errors.append("seven2: MountIds missing " + _lit)
+    _plan = (ROOT / "common/src/main/java/vanillabackfill/RegistrationPlan.java").read_text(encoding="utf-8")
+    for _id in ("nautilus", "zombie_nautilus", "parched", "camel_husk",
+                "nautilus_spawn_egg", "zombie_nautilus_spawn_egg",
+                "parched_spawn_egg", "camel_husk_spawn_egg",
+                "straw_bed", "explorer_pottery_sherd"):
+        if '"minecraft:' + _id + '"' not in _plan:
+            errors.append("seven2: guard seed missing " + _id)
+    for _loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+                    "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+        if "Mounts" not in (ROOT / _loader).read_text(encoding="utf-8") and "mounts." not in (ROOT / _loader).read_text(encoding="utf-8"):
+            errors.append("seven2: mounts not wired into " + _loader)
+    print("seven-card batch #2: 26.4 evidence + 1.21.1 native carriers "
+          "(WaterAnimal/AbstractSkeleton/Camel/RabbitRenderer/BedBlock/"
+          "TreasureMapForEmeralds) + exact injected bytes checked")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

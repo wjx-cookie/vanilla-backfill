@@ -363,7 +363,14 @@ public final class CreativeTabPlacements {
             new Placement("op_blocks", "debug_stick", "test_instance_block"),
             new Placement("op_blocks", "test_instance_block", "test_block"),
             new Placement("inventory", null, "copper_bars"),
-            new Placement("inventory", "copper_bars", "copper_chain")
+            new Placement("inventory", "copper_bars", "copper_chain"),
+            // seven-card batch #2: four 26.4 spawn eggs, straw bed, explorer sherd
+            new Placement("spawn_eggs", "copper_golem_spawn_egg", "nautilus_spawn_egg"),
+            new Placement("spawn_eggs", "nautilus_spawn_egg", "zombie_nautilus_spawn_egg"),
+            new Placement("spawn_eggs", "zombie_nautilus_spawn_egg", "parched_spawn_egg"),
+            new Placement("spawn_eggs", "parched_spawn_egg", "camel_husk_spawn_egg"),
+            new Placement("functional_blocks", "yellow_bed", "straw_bed"),
+            new Placement("ingredients", "angler_pottery_sherd", "explorer_pottery_sherd")
         );
     }
 
@@ -372,6 +379,9 @@ public final class CreativeTabPlacements {
      *  PaleGardenIds.itemIds() does). */
     public static Set<String> landedItemIds() {
         return Set.of(
+            "nautilus_spawn_egg", "zombie_nautilus_spawn_egg",
+            "parched_spawn_egg", "camel_husk_spawn_egg",
+            "straw_bed", "explorer_pottery_sherd",
             "acacia_shelf",
             "bamboo_shelf",
             "birch_shelf",

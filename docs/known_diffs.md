@@ -2728,3 +2728,121 @@ renderer 的 `getTextureLocation` 是原生承载点（项目 `baby_aquatic_mobs
 **清点口径更新**：上一口径剩 27 个完全未动；本轮推进 `freezing`、
 `freezing_potions`、`ice_ball`、`frostbite`、`jukebox_playlist`、
 `poplar_trees`、`baby_mob_models`，剩 **20 个**。
+
+## 承载核查先行：第二组七卡行为批（20 → 13）
+
+延续上一批口径：先实搜再写码，七卡都是分组索引里**各自独立的内容块**，
+没有把任何一个大卡切成小标题凑数。检索证据：本地
+`_src1211_files.json`（1.21.1 源码 jar 全量路径）、`_spec/src1211/`
+精读源码，`mappings.mcio.dev/1.21.1` 方法清单，26.4 侧 `_audit/java/`
+反编译源码、钉住 `client.jar` 字节码与资产/数据清单，以及 26.4
+`en_us.json` 键值。逐卡结论：
+
+### 1. nautilus（空气/实体行为层，精确）
+26.4 `Nautilus.java`：`NAUTILUS_TOTAL_AIR_SUPPLY=300`、
+`getMaxAirSupply()->300`、`handleAirSupply(level, preTickAirSupply)` 为
+"活且不在水中 → air-1，`<=-20` → 归零 + `dryOut` 2.0；否则 `setAirSupply(300)`"，
+`baseTick()` 用上前刻值调用它；`BABY_DIMENSIONS` 是成年尺寸 `scale(0.5F)`。
+1.21.1 承载：`WaterAnimal.handleAirSupply(int)`、`Entity.getAirSupply() /
+setAirSupply(int) / getMaxAirSupply() / TOTAL_AIR_SUPPLY`、
+`damageSources().dryOut()`、`Entity.hurt(DamageSource,float)`、
+`EntityType.Builder`。`Nautilus` 子类逐值落地 300 / -1 / -20 / dryOut 链，
+`MountEntityTypes` 按 26.4 `EntityTypes.java:712-718` 注册
+（`WATER_CREATURE`、`sized(0.875,0.95)`、`passengerAttachments(1.1375F)`、
+`eyeHeight(0.2751F)`、`clientTrackingRange(10)`），4 个实体音效、
+实体贴图/粒子/战利品表/标签逐字或降维注入，刷怪蛋为身份层物品。
+**差异**：1.21.1 无 `EntityDimensions.scale(0.5F)` 幼体尺寸与
+`Brain.provider` / `NautilusAi`；幼体 0.5 系数以常量留痕，AI 与骑乘不落地。
+
+### 2. zombie_nautilus（实体身份层）
+26.4 `EntityTypes.java:1160-1166`：`MONSTER`、`sized(0.875,0.95)`、
+`passengerAttachments(1.1375F)`、`eyeHeight(0.2751F)`、`clientTrackingRange(10)`；
+`ZombieNautilus.java` 继承 `AbstractNautilus`（脑/珊瑚变体）。1.21.1 承载：
+`WaterAnimal` + `EntityType.Builder` + 原生 ENTITY_TYPE / ITEM 注册表。
+实体类型、两张贴图、实体战利品表、刷怪蛋与
+`spawns_coral_variant_zombie_nautilus` 标签落地。
+**差异**：26.4 `AbstractNautilus` 脑活动、珊瑚变体选择、
+`can_wear_nautilus_armor` / `nautilus_hostiles` 的实体行为不落地（标签逐字注入但无消费者）。
+
+### 3. parched（远程攻击行为层，精确）
+26.4 `Parched.java` 覆盖 `getArrow(ItemStack,float,ItemStack)`：
+`super.getArrow(...)` 后若 `instanceof Arrow` 则
+`addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 600))`；
+`createAttributes()` 加 `MAX_HEALTH 16.0`；`getHardAttackInterval() 50` /
+`getAttackInterval() 70`；`PARCHED_*` 音效族。1.21.1 承载：
+`AbstractSkeleton(EntityType<? extends AbstractSkeleton>, Level)`、
+`protected getArrow(ItemStack,float,ItemStack)`、`Arrow.addEffect`、
+`MobEffectInstance(Holder<MobEffect>, int)`（同 `freezing` 卡已验证）。
+`Parched` 逐值落地虚弱箭 600 刻链，`EntityTypes.java:771-774` 的尺寸/
+`ridingOffset(-0.7F)` 等注册字面量、贴图/战利品表/刷怪蛋与 3 个精确音效落地。
+**差异**：1.21.1 无 26.4 的属性注册窗口与两个攻击间隔钩子；最大生命与攻击间隔不落地。
+
+### 4. camel_husk（脚步声行为层，精确）
+26.4 `CamelHusk.java` `playStepSound`：`blockState.is(
+BlockTags.CAMEL_SAND_STEP_SOUND_BLOCKS)` → `CAMEL_HUSK_STEP_SAND` 音量 0.4
+音调 1.0，否则 `CAMEL_HUSK_STEP` 同参数；`chargeSpeedModifier() 4.0F`。
+1.21.1 承载：`Camel(EntityType<? extends Camel>, Level)`、
+`protected playStepSound(BlockPos, BlockState)`、
+`Entity.playSound(SoundEvent,float,float)`、`TagKey.create(Registries.BLOCK, ...)`。
+`CamelHusk` 子类落地沙地/普通脚步分支与自建同名标签，
+26.4 `camel_sand_step_sound_blocks` 标签、鞍具/实体贴图、战利品表、
+食物标签、`entity.camel_husk.*` 音效落地。
+**差异**：1.21.1 无 `chargeSpeedModifier` / `getDashingSound` 等骆驼冲锋钩子与
+`ItemTags.CAMEL_HUSK_FOOD` 常量（食物标签逐字注入，无消费者）；系数 4.0 留痕。
+
+### 5. rabbit_model（客户端模型/贴图行为层）
+26.4 重做兔子模型贴图集：8 张 `rabbit_<variant>_baby.png` 与成年版同名前缀，
+1.21.1 `RabbitRenderer.getTextureLocation(Rabbit)` 只读成年贴图、
+幼体靠 `EntityModel.young` 缩放。1.21.1 承载：`Rabbit.Variant.getSerializedName()`、
+`Rabbit.hasCustomName()` / `getName()`、`AgeableMob.isBaby()`、
+renderer 的 `getTextureLocation` 守卫注入（项目既有 `BabyTextures.active()` 模式）。
+`RabbitModelTextures` 给出 8 张精确清单与 `"evil"→"caerbannog"` / 命名
+`"Toast"→"toast"` 别名，`RabbitBabyModelMixin` 在幼年时切到 26.4 贴图。
+**差异**：26.4 独立幼年**模型几何**由 1.21.1 `model.young` 缩放近似；
+成年模型重做与 8 张 26.4 成年贴图不注入（1.21.1 成年贴图同名不同前缀，保留原生）。
+
+### 6. straw_bed（床方块行为层）
+26.4 `StrawBedBlock.java`：`AbstractBedBlock` 子类，
+`BASE_SHAPE=Block.column(16,0,4)` / `PILLOW_SHAPE=Block.box(0,0,0,16,5,8)`，
+`destroyBed()` 播 `STRAW_BED_BREAK_LEAVE` 并 `levelEvent(2014, pos, getId(state))`，
+`getSleptInBedStatType()=Stats.SLEEP_IN_STRAW_BED`，
+`getBedEnvironmentAttribute()=EnvironmentAttributes.STRAW_BED_RULE`，
+状态 `facing/part/occupied/waterlogged`。1.21.1 承载：
+`BedBlock(DyeColor, BlockBehaviour.Properties)`（自带
+`FACING/PART/OCCUPIED/WATERLOGGED` 状态定义与 `Player.startSleeping` 睡觉链）、
+`BlockBehaviour.playerWillDestroy`、`Level.playSound`、`Level.levelEvent`、
+`BlockItem` 与原版 recipe/loot/advancement 加载器。`StrawBedBlock` 子类落地
+破坏离床音 + 世界事件 2014，`StrawBedBlocks` 注册方块/物品/精确音效，
+26.4 的 5 个资产、`recipe/straw_bed.json`（`convert_recipe`）、
+方块战利品表（`convert_loot`）、配方书进度（`convert_advancement`）逐条落地。
+**差异**：1.21.1 无 `AbstractBedBlock`、`EnvironmentAttributes.STRAW_BED_RULE`、
+`Stats.SLEEP_IN_STRAW_BED` 与 26.4 精确形状表；`DyeColor.YELLOW` 是为满足
+`BedBlock` 构造的身份层近似，环境属性睡眠规则/统计/形状不落地。
+
+### 7. explorer_maps（村民交易行为层，精确）
+26.4 把制图师交易改成 `data/minecraft/villager_trade/cartographer/2/*.json`，
+两张探险家地图交易的精确值：主花费 8 绿宝石 + 附加指南针、
+`max_uses 12`、`xp 5`、`reputation_discount 0.2`、
+`exploration_map` 修饰（jungle：`#minecraft:on_jungle_pyramid_maps` /
+`minecraft:jungle_temple`；swamp：`#minecraft:on_swamp_hut_maps` /
+`minecraft:swamp_hut`；`search_radius 100`）。1.21.1 承载精确存在：
+`VillagerTrades.TRADES`（`Map<VillagerProfession, Int2ObjectMap<ItemListing[]>>`）、
+public `VillagerTrades.ItemListing`、public 构造
+`VillagerTrades.TreasureMapForEmeralds(int price, TagKey<Structure> structure,
+String nameKey, Holder<MapDecorationType> decoration, int maxUses, int experience)`
+（其 `getOffer` 原生生成绿宝石+指南针报价，priceMultiplier 0.2）、
+`MapDecorationTypes.JUNGLE_TEMPLE / SWAMP_HUT`、`Registries.STRUCTURE`。
+`ExplorerMapListings` 把两个实例追加到 `CARTOGRAPHER` 的 level 2 数组
+（内部类在 1.21.1 为包私有，按 public 构造签名反射实例化，不替换原版对象）；
+`ExplorerMapItems` 注册 `explorer_pottery_sherd` 身份物品，模型/贴图/
+陶罐图案贴图逐字注入。**差异**：1.21.1 不读 `villager_trade/*.json`
+与 `decorated_pot_pattern/*.json` 通道，两者不注入（前者精确值由 Java 承载）；
+26.4 新的 `merchant_predicate` 村民变种筛选不落地（1.21.1 交易列表无该钩子）。
+
+**验收**：verify 第 5n 轴对七卡分别钉住 26.4 字节码/常量池/trade json 证据、
+1.21.1 承载字面量、42 个注入文件逐字或降维产物、mixin 配置、双端接线与
+guard seed / 创造栏放置。本地注入与 verify 全过。
+
+**清点口径更新**：上一口径剩 20 个完全未动；本轮推进 `nautilus`、
+`zombie_nautilus`、`parched`、`camel_husk`、`rabbit_model`、`straw_bed`、
+`explorer_maps`，剩 **13 个**。
