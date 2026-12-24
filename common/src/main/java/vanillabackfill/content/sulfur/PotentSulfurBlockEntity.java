@@ -1,6 +1,7 @@
 package vanillabackfill.content.sulfur;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -42,13 +43,15 @@ public final class PotentSulfurBlockEntity extends BlockEntity {
         super(SulfurRegistries.POTENT_SULFUR_BLOCK_ENTITY, pos, state);
     }
 
-    @Override protected void saveAdditional(CompoundTag tag) {
-        super.saveAdditional(tag);
+    /** 1.21.1 BlockEntity.saveAdditional(CompoundTag, HolderLookup.Provider)
+     *  is the exact native save chain (26.4 uses ValueOutput/ValueInput). */
+    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
         tag.putInt("countdown", this.waitingCountdown);
     }
 
-    @Override protected void loadAdditional(CompoundTag tag) {
-        super.loadAdditional(tag);
+    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
         this.waitingCountdown = tag.getInt("countdown");
     }
 

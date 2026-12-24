@@ -2889,7 +2889,9 @@ PNG 逐字注入。**差异**：客户端"幼年装备显示切换"不落地—�
 `DORMANT↔ERUPTING` 切换时发 `GameEvent.BLOCK_DEACTIVATE`。
 1.21.1 承载精确存在：`BaseEntityBlock` + `createTickerHelper`、
 `EnumProperty.create`、`BlockEntity`/`BlockEntityTicker`、
-`CompoundTag.saveAdditional/loadAdditional`、`MobEffects.CONFUSION`、
+`CompoundTag` + `HolderLookup.Provider` 版
+`saveAdditional/loadAdditional`（`BaseEntityBlock.codec()` 由
+`BlockBehaviour.simpleCodec` 提供）、`MobEffects.CONFUSION`、
 `MobEffectInstance(Holder,int,int,boolean,boolean)`、
 `GameEvent.Context.of(BlockState)`、`Level.getRandom().nextIntBetweenInclusive`。
 `PotentSulfurBlock`/`PotentSulfurBlockEntity`/`PotentSulfurState` 逐值落地
@@ -2901,7 +2903,8 @@ BLOCK/ITEM/BLOCK_ENTITY_TYPE 与 3 个精确音效
 **差异**：1.21.1 无 `ValueInput/ValueOutput`、`GeyserParticleOptions`、
 `BlockStateProperties.POTENT_SULFUR_STATE` 与按种子异或 `GEYSER_SALT` 分叉的
 位置随机源；客户端毒气/喷流粒子、喷流音效刻与 `LAUNCH_ENTITY_TICKER` 的
-弹射链不落地（常量留痕），改用 `CompoundTag` 与 `level.getRandom()`。
+弹射链不落地（常量留痕），改用 1.21.1 的 `CompoundTag`/`HolderLookup.Provider` 存档链与
+`level.getRandom()`。
 
 ### 3. sulfur_cube（实体身份层 + 精确数据层）
 26.4 `SulfurCube.java`（`SPLIT_COUNT=2`、`MIN_SIZE=1`、`MAX_SIZE=2`、

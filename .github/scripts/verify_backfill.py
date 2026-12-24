@@ -1666,7 +1666,8 @@ if _zc is not None:
     _psb = s3("content/sulfur/PotentSulfurBlock.java")
     for _lit in ("extends BaseEntityBlock", "createTickerHelper",
                  'EnumProperty.create("state", PotentSulfurState.class)',
-                 "newBlockEntity(BlockPos pos", "ALLOWED_WATER_BLOCKS_ABOVE = 4"):
+                 "newBlockEntity(BlockPos pos", "ALLOWED_WATER_BLOCKS_ABOVE = 4",
+                 "codec()", "BlockBehaviour.simpleCodec"):
         if _lit not in _psb:
             errors.append("potent_sulfur: block carrier missing " + _lit)
     _pse = s3("content/sulfur/PotentSulfurBlockEntity.java")
@@ -1676,7 +1677,7 @@ if _zc is not None:
                  "GEYSER_BASE_LAUNCH_SPEED = 0.3F", "GEYSER_LAUNCH_FORCE = 0.2F",
                  "PARTICLE_FREQUENCY_TICKS = 20", "SOUND_FREQUENCY_TICKS = 40",
                  "MobEffects.CONFUSION", "GameEvent.BLOCK_DEACTIVATE",
-                 'tag.putInt("countdown"'):
+                 'tag.putInt("countdown"', "HolderLookup.Provider"):
         if _lit not in _pse:
             errors.append("potent_sulfur: block-entity carrier missing " + _lit)
     for _rel in ("blockstates/potent_sulfur.json", "models/block/potent_sulfur.json",
