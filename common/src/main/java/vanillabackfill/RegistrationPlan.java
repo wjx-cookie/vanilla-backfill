@@ -86,6 +86,7 @@ public record RegistrationPlan(BackfillSpec spec, List<String> vanillaIds, Set<S
                         "minecraft:entity.parched.ambient",
                         "minecraft:entity.parched.hurt",
                         "minecraft:entity.parched.death",
+                        "minecraft:entity.parched.step",
                         "minecraft:entity.camel_husk.ambient",
                         "minecraft:entity.camel_husk.step",
                         "minecraft:entity.camel_husk.step_sand",

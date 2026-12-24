@@ -1493,7 +1493,8 @@ if _zc is not None:
     _ps = s2("content/mounts/Parched.java")
     for _lit in ("extends AbstractSkeleton", "getArrow(ItemStack projectile, float power",
                  "arrow2.addEffect(new MobEffectInstance(MobEffects.WEAKNESS",
-                 "WEAKNESS_DURATION = 600"):
+                 "WEAKNESS_DURATION = 600",
+                 "getStepSound()", '"entity.parched.step"'):
         if _lit not in _ps:
             errors.append("parched: carrier missing " + _lit)
     verbatim2("assets/minecraft/textures/entity/skeleton/parched.png")
@@ -1542,7 +1543,7 @@ if _zc is not None:
             errors.append("straw_bed: 26.4 evidence missing " + _lit)
     _sbs = s2("content/poplar/StrawBedBlock.java")
     for _lit in ("extends BedBlock", "DyeColor.YELLOW",
-                 "playerWillDestroy(Level level, BlockPos pos",
+                 "spawnDestroyParticles(Level level, Player player",
                  "WORLD_EVENT_BREAK_LEAVE = 2014", "levelEvent(WORLD_EVENT_BREAK_LEAVE",
                  "StrawBedBlocks.breakLeaveSound()"):
         if _lit not in _sbs:

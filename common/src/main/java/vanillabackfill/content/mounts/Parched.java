@@ -1,5 +1,6 @@
 package vanillabackfill.content.mounts;
 
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
@@ -17,14 +18,22 @@ import net.minecraft.world.level.Level;
  *  getAttackInterval() 70; PARCHED_* sound family.
  *  1.21.1 HAS AbstractSkeleton(EntityType<? extends AbstractSkeleton>, Level),
  *  protected getArrow(ItemStack, float, ItemStack), Arrow.addEffect and
- *  MobEffectInstance(Holder<MobEffect>, int): exact native carrier for the
- *  weakness-arrow chain. Attribute supplier / attack-interval hooks are
+ *  MobEffectInstance(Holder<MobEffect>, int) and the abstract
+ *  AbstractSkeleton.getStepSound(): exact native carriers for the weakness-
+ *  arrow chain and the parched step-sound family. Attribute supplier / attack-interval hooks are
  *  explicit gaps. */
 public final class Parched extends AbstractSkeleton {
     public static final int WEAKNESS_DURATION = 600;
 
     public Parched(EntityType<? extends AbstractSkeleton> type, Level level) {
         super(type, level);
+    }
+
+    /** 26.4 Parched.getStepSound() -> SoundEvents.PARCHED_STEP, whose exact
+     *  26.4 sound id is entity.parched.step (SoundEvents constant pool). */
+    @Override
+    protected SoundEvent getStepSound() {
+        return MountSounds.get("entity.parched.step");
     }
 
     @Override

@@ -2773,7 +2773,9 @@ setAirSupply(int) / getMaxAirSupply() / TOTAL_AIR_SUPPLY`、
 `AbstractSkeleton(EntityType<? extends AbstractSkeleton>, Level)`、
 `protected getArrow(ItemStack,float,ItemStack)`、`Arrow.addEffect`、
 `MobEffectInstance(Holder<MobEffect>, int)`（同 `freezing` 卡已验证）。
-`Parched` 逐值落地虚弱箭 600 刻链，`EntityTypes.java:771-774` 的尺寸/
+`Parched` 逐值落地虚弱箭 600 刻链与
+`getStepSound()->entity.parched.step`（26.4 `SoundEvents` 常量池精确 id），
+`EntityTypes.java:771-774` 的尺寸/
 `ridingOffset(-0.7F)` 等注册字面量、贴图/战利品表/刷怪蛋与 3 个精确音效落地。
 **差异**：1.21.1 无 26.4 的属性注册窗口与两个攻击间隔钩子；最大生命与攻击间隔不落地。
 
@@ -2810,9 +2812,10 @@ renderer 的 `getTextureLocation` 守卫注入（项目既有 `BabyTextures.acti
 状态 `facing/part/occupied/waterlogged`。1.21.1 承载：
 `BedBlock(DyeColor, BlockBehaviour.Properties)`（自带
 `FACING/PART/OCCUPIED/WATERLOGGED` 状态定义与 `Player.startSleeping` 睡觉链）、
-`BlockBehaviour.playerWillDestroy`、`Level.playSound`、`Level.levelEvent`、
-`BlockItem` 与原版 recipe/loot/advancement 加载器。`StrawBedBlock` 子类落地
-破坏离床音 + 世界事件 2014，`StrawBedBlocks` 注册方块/物品/精确音效，
+`Block.spawnDestroyParticles`（由 `playerWillDestroy` 调用）、`Level.playSound`、
+`Level.levelEvent`、
+`BlockItem` 与原版 recipe/loot/advancement 加载器。`StrawBedBlock` 子类覆盖 `spawnDestroyParticles`，落地
+破坏离床音 + 世界事件 2014（带 `Block.getId(state)`），`StrawBedBlocks` 注册方块/物品/精确音效，
 26.4 的 5 个资产、`recipe/straw_bed.json`（`convert_recipe`）、
 方块战利品表（`convert_loot`）、配方书进度（`convert_advancement`）逐条落地。
 **差异**：1.21.1 无 `AbstractBedBlock`、`EnvironmentAttributes.STRAW_BED_RULE`、
