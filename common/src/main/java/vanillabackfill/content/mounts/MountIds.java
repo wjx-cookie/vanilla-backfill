@@ -28,6 +28,7 @@ public final class MountIds {
             "entity.nautilus.ambient", "entity.nautilus.hurt",
             "entity.nautilus.death", "entity.parched.ambient",
             "entity.parched.hurt", "entity.parched.death",
+            "entity.parched.step",
             "entity.camel_husk.ambient", "entity.camel_husk.step",
             "entity.camel_husk.step_sand"));
     }
