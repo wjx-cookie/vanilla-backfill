@@ -2773,11 +2773,12 @@ setAirSupply(int) / getMaxAirSupply() / TOTAL_AIR_SUPPLY`、
 `AbstractSkeleton(EntityType<? extends AbstractSkeleton>, Level)`、
 `protected getArrow(ItemStack,float,ItemStack)`、`Arrow.addEffect`、
 `MobEffectInstance(Holder<MobEffect>, int)`（同 `freezing` 卡已验证）。
-`Parched` 逐值落地虚弱箭 600 刻链与
-`getStepSound()->entity.parched.step`（26.4 `SoundEvents` 常量池精确 id），
-`EntityTypes.java:771-774` 的尺寸/
+`Parched` 逐值落地虚弱箭 600 刻链，`EntityTypes.java:771-774` 的尺寸/
 `ridingOffset(-0.7F)` 等注册字面量、贴图/战利品表/刷怪蛋与 3 个精确音效落地。
-**差异**：1.21.1 无 26.4 的属性注册窗口与两个攻击间隔钩子；最大生命与攻击间隔不落地。
+**差异**：1.21.1 `AbstractSkeleton.getStepSound()` 是包私有抽象方法，mod
+包内无法继承该类，故改继承 1.21.1 的具体 `Skeleton`（原生骷髅 AI 承载）；
+26.4 `entity.parched.step` 精确音效 id 已注册但未接入脚步行为（沿用
+`Skeleton` 原版脚步音），属性注册窗口与两个攻击间隔钩子不落地。
 
 ### 4. camel_husk（脚步声行为层，精确）
 26.4 `CamelHusk.java` `playStepSound`：`blockState.is(

@@ -1,10 +1,9 @@
 package vanillabackfill.content.mounts;
 
-import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.monster.AbstractSkeleton;
+import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
@@ -18,22 +17,18 @@ import net.minecraft.world.level.Level;
  *  getAttackInterval() 70; PARCHED_* sound family.
  *  1.21.1 HAS AbstractSkeleton(EntityType<? extends AbstractSkeleton>, Level),
  *  protected getArrow(ItemStack, float, ItemStack), Arrow.addEffect and
- *  MobEffectInstance(Holder<MobEffect>, int) and the abstract
- *  AbstractSkeleton.getStepSound(): exact native carriers for the weakness-
- *  arrow chain and the parched step-sound family. Attribute supplier / attack-interval hooks are
- *  explicit gaps. */
-public final class Parched extends AbstractSkeleton {
+ *  MobEffectInstance(Holder<MobEffect>, int): exact native carriers for the
+ *  weakness-arrow chain. 1.21.1's AbstractSkeleton.getStepSound() is a
+ *  package-private abstract method, so a mod class outside
+ *  net.minecraft.world.entity.monster cannot extend AbstractSkeleton; the
+ *  concrete 1.21.1 Skeleton (which implements it) is the native carrier.
+ *  Attribute supplier / attack-interval hooks and the 26.4 PARCHED_STEP
+ *  sound behaviour are explicit gaps (its exact sound id is registered). */
+public final class Parched extends Skeleton {
     public static final int WEAKNESS_DURATION = 600;
 
-    public Parched(EntityType<? extends AbstractSkeleton> type, Level level) {
+    public Parched(EntityType<? extends Skeleton> type, Level level) {
         super(type, level);
-    }
-
-    /** 26.4 Parched.getStepSound() -> SoundEvents.PARCHED_STEP, whose exact
-     *  26.4 sound id is entity.parched.step (SoundEvents constant pool). */
-    @Override
-    protected SoundEvent getStepSound() {
-        return MountSounds.get("entity.parched.step");
     }
 
     @Override

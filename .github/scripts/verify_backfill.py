@@ -1491,10 +1491,9 @@ if _zc is not None:
         if _lit not in _pb:
             errors.append("parched: 26.4 evidence missing " + _lit)
     _ps = s2("content/mounts/Parched.java")
-    for _lit in ("extends AbstractSkeleton", "getArrow(ItemStack projectile, float power",
+    for _lit in ("extends Skeleton", "getArrow(ItemStack projectile, float power",
                  "arrow2.addEffect(new MobEffectInstance(MobEffects.WEAKNESS",
-                 "WEAKNESS_DURATION = 600",
-                 "getStepSound()", '"entity.parched.step"'):
+                 "WEAKNESS_DURATION = 600"):
         if _lit not in _ps:
             errors.append("parched: carrier missing " + _lit)
     verbatim2("assets/minecraft/textures/entity/skeleton/parched.png")
@@ -1592,7 +1591,8 @@ if _zc is not None:
 
     # Shared wiring: 4 entity types, 4 spawn eggs, 6 placements, guard seed.
     _mi = s2("content/mounts/MountIds.java")
-    for _lit in ('"nautilus"', '"zombie_nautilus"', '"parched"', '"camel_husk"'):
+    for _lit in ('"nautilus"', '"zombie_nautilus"', '"parched"', '"camel_husk"',
+                 '"entity.parched.step"'):
         if _lit not in _mi:
             errors.append("seven2: MountIds missing " + _lit)
     _plan = (ROOT / "common/src/main/java/vanillabackfill/RegistrationPlan.java").read_text(encoding="utf-8")
