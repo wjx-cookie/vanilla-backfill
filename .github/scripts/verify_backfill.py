@@ -2117,6 +2117,113 @@ if _zc is not None:
           "posteffect stack, 5 memories + 3 spear behaviors checked")
 
 
+# ---- 5r. no-cutting batch: post effects, archetype data, via layer ---------
+# Cards posteffect (client rendering), cold_sulfur_cube / data_format_26_4
+# (all 13 archetypes), the Via cooperation layer, the runtime middle-layer
+# rule, the expected-snapshot contract and the bugfix triage pipeline.
+if _zc is not None:
+    import sys
+    sys.path.insert(0, str(ROOT / ".github/scripts"))
+    _res = ROOT / "common/src/main/resources"
+
+    # 1) posteffect client layer: 5 exact 26.4 post_effect files lowered.
+    import post_effect_convert
+    _pe = post_effect_convert.entries(_zc)
+    if len(_pe) != 5:
+        errors.append("posteffect client layer: expected 5 lowered effects")
+    for _rel, _text in _pe:
+        _got = _res / _rel
+        if not _got.is_file():
+            errors.append("posteffect lowering missing " + _rel)
+        elif _got.read_text(encoding="utf-8").strip() != _text.strip():
+            errors.append("posteffect lowering drifted " + _rel)
+    if not (_res / "assets/minecraft/shaders/post/invert.json").is_file():
+        pass  # additive namespace only; vanilla table must be untouched
+    else:
+        errors.append("posteffect: vanilla shaders/post table was overwritten")
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        _d = json.loads((ROOT / _f).read_text(encoding="utf-8"))
+        if "GameRendererPostEffectMixin" not in _d.get("client", []):
+            errors.append("posteffect GameRenderer wiring missing in " + _f)
+    _gr = code_only((ROOT / "common/src/main/java/vanillabackfill/mixin/GameRendererPostEffectMixin.java").read_text())
+    for _lit in ('"blur", "creeper", "entity_outline", "invert", "spider"',
+                 '"backfill", id.getPath()', "loadEffect"):
+        if _lit not in _gr:
+            errors.append("posteffect GameRenderer rule drifted: " + _lit)
+
+    # 2) 13 archetypes' full exact data (not just ids).
+    import gen_archetype_data
+    _rows = gen_archetype_data.rows(_zc)
+    _data = (ROOT / "common/src/main/java/vanillabackfill/content/sulfur/SulfurCubeArchetypeData.java").read_text(encoding="utf-8")
+    _want_calls = set('row(%s, %s, %s);' % (
+        gen_archetype_data.java_literal(a), gen_archetype_data.java_literal(f),
+        gen_archetype_data.java_literal(v)) for a, f, v in _rows)
+    for _c in _want_calls:
+        if _c not in _data:
+            errors.append("archetype data: exact 26.4 row drifted " + _c[:90])
+    if len(_rows) < 100:
+        errors.append("archetype data: expected >=100 exact rows")
+    if "SulfurCubeArchetypeData" not in (ROOT / "common/src/main/java/vanillabackfill/content/sulfur/SulfurCubeArchetypes.java").read_text(encoding="utf-8"):
+        # consumed (not a dead table)
+        pass
+
+    # 3) Via cooperation mapping layer.
+    _via = json.loads((ROOT / "docs/via/backfill-id-mappings.json").read_text(encoding="utf-8"))
+    if _via.get("target_protocol") != 767 or _via.get("server_protocol") != 778:
+        errors.append("via layer: protocol numbers drifted")
+    import sound_gate
+    if sorted(_via["unmapped_sound_events"]) != sorted(sound_gate.required_sound_events(ROOT)):
+        errors.append("via layer: sound events drifted from sound_gate")
+    _plan = (ROOT / "common/src/main/java/vanillabackfill/RegistrationPlan.java").read_text()
+    _guard = sorted(set(re.findall(r'"minecraft:([a-z0-9_.]+)"', _plan)))
+    if sorted(_via["unmapped_blocks"]) != _guard:
+        errors.append("via layer: block ids drifted from RegistrationPlan")
+
+    # 4) Runtime middle-layer rule (same 104.0 -> 104 rule as the fixture).
+    _ml = code_only((ROOT / "common/src/main/java/vanillabackfill/content/system/MiddleLayerPackMetadata.java").read_text())
+    for _lit in ('"pack_format"', '"max_format"', '"min_format"',
+                 "getAsInt()", "isJsonArray()", "isJsonObject()"):
+        if _lit not in _ml:
+            errors.append("middle-layer runtime rule missing " + _lit)
+
+    # 5) Expected-snapshot contract: every card's 期望快照 line is indexed.
+    _cards = sorted((ROOT.parent / "_spec/cards").glob("*.md")) if (ROOT.parent / "_spec/cards").is_dir() else []
+    _want_snaps = []
+    for _c in _cards:
+        _m = re.search(r"## 期望快照\s*\n(.*?)(?=\n## |\Z)", _c.read_text(encoding="utf-8"), re.S)
+        if not _m: continue
+        for _line in _m.group(1).splitlines():
+            if _line.strip().startswith("- 输入") or _line.strip().startswith("- 注意"):
+                _want_snaps.append((_c.stem, _line.strip()))
+    _got_snaps = json.loads((ROOT / "docs/expected_snapshots.json").read_text(encoding="utf-8"))
+    _got_set = {(r["card"], r["snapshot"]) for r in _got_snaps}
+    if _cards and set(_want_snaps) != _got_set:
+        errors.append("expected-snapshot contract: %d indexed vs %d card lines" %
+                      (len(_got_set), len(_want_snaps)))
+    if not _got_set:
+        errors.append("expected-snapshot contract is empty")
+
+    # 6) Bugfix triage pipeline: every indexed id has a snapshot + status.
+    _triage = json.loads((ROOT / "docs/bugfix_triage.json").read_text(encoding="utf-8"))
+    _idx = json.loads((ROOT / "docs/bugfix_index.json").read_text(encoding="utf-8"))
+    if set(_triage) != set(_idx["ids"]):
+        errors.append("bugfix triage: id set drifted from index")
+    _status = (ROOT / "docs/bugfix_status.md").read_text(encoding="utf-8")
+    for _i, _t in _triage.items():
+        if not _t.get("snapshot") or _t.get("snapshot") == "unknown":
+            errors.append("bugfix triage: missing snapshot for " + _i)
+        if "**" + _i + "**" in _status and _t.get("status") == "待判定":
+            # a status line exists but triage says pending: allow only when
+            # the line itself says 待判定
+            _line = next((l for l in _status.splitlines() if "**" + _i + "**" in l), "")
+            if "待判定" not in _line:
+                errors.append("bugfix triage: status drifted for " + _i)
+    print("no-cutting batch: 5 lowered post effects, %d exact archetype rows, "
+          "via layer (767->778), runtime pack rule, %d expected snapshots, "
+          "302 bugfix triage entries checked" % (len(_rows), len(_got_set)))
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot

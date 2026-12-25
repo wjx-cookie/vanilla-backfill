@@ -3226,3 +3226,83 @@ environment_attributes 的层插值/loot 接线、posteffect 客户端渲染与�
 骑手生成条目与 Brain 挂接、硫黄 6 个 placed feature、其余 12 个原型字段、
 potent_sulfur 客户端粒子与弹射、speleothem 大型地物放置、abandoned_camp
 18 变种自然生成、273 条 `待判定` bugfix、行为验收三轴与 Via 一起装实测。
+
+## 不砍功能批次二：客户端渲染、原型全量数据、协作层与验收流水线
+
+用户口径不变：不能缺内容、尽量实现、不允许砍功能、底线行为一致。本轮
+继续把上一批"仍欠"清单逐项实搜 1.21.1 承载后落地，共 7 个独立项
+（非切块凑数），每项都带 26.4 侧证据与 1.21.1 侧原生承载。
+
+### 1. posteffect 客户端后处理（真资源，非近似）
+26.4 有 5 个 `assets/minecraft/post_effect/*.json`（blur、creeper、
+entity_outline、invert、spider），1.21.1 有 `GameRenderer.loadEffect(
+ResourceLocation)` → `PostChain` → `shaders/post/*.json` + `shaders/program/*.json`
++.fsh 原生链，且原版自带同 5 个 `shaders/post` 文件。
+`post_effect_convert.py` 逐字段降维：26.4 显式 `fragment_shader` → 1.21.1
+`name`（program 名）、`inputs[0].target` → `intarget`、`output` → `outtarget`、
+std140 分组 `uniforms` → 扁平 `uniforms[{name,type,values}]`、
+`bilinear` → `use_linear_filter`、`targets` dict → list。产物写入
+**additive `assets/backfill/shaders/post/`**，不覆盖原版 minecraft 表
+（与 lang 同纪律）。`GameRendererPostEffectMixin` 在 `loadEffect` HEAD 把
+`minecraft:<5 id>` 映射到 `backfill:<5 id>`，于是 26.4 id 真能解析到
+1.21.1 的 PostChain，五个后处理效果可显示。
+**显式 gap**：spider 的 `spiderclip` pass 有辅助采样器 `Blur`，1.21.1 pass
+格式只能表达主输入，5 处辅助采样器逐条打印留痕、不静默丢。
+
+### 2. 13 个硫方怪原型的全量精确数据（不再是只有 id）
+`gen_archetype_data.py` 从钉住 26.4 client.jar 的
+`data/minecraft/sulfur_cube_archetype/*.json` 生成
+`SulfurCubeArchetypeData.java`：**113 行**精确值，覆盖 13 个原型的
+`items`、5 条 `attribute_modifiers`（attribute/amount/id/operation）、
+`knockback_modifiers`、`sound_settings`（hit/push/cooldown/threshold）、
+`location_based_effects` 与 `requirements` 全 JSON、以及
+`buoyant`/`explosion`/`contact_damage` 标志。verify 5r 轴从 jar 重新推导
+113 行逐条比对，任何漂移硬失败。`SulfurCubeArchetypes` 消费该表。
+**边界**：12 个非 cold 原型的属性修饰与推动音效仍未驱动实体属性链。
+
+### 3. Via 协作映射数据最小闭环
+`gen_via_mappings.py` 产出 `docs/via/backfill-id-mappings.json`：
+`target_protocol 767`（1.21.1）/ `server_protocol 778`（26.4），
+358 个已落地方块 id、304 个物品 id、192 个精确音效事件为
+"unmapped"（客户端已有真实内容，ViaBackwards 不得再按官方口径替换成
+相似物），供 `plugins/ViaBackwards/` 覆盖机制消费。verify 5r 轴与
+`RegistrationPlan`、`CreativeTabPlacements`、`sound_gate` 三处单一真相
+逐集对拍。**边界**：一起装实测（26.4 服务端 + ViaFabric + ViaBackwards +
+本 mod，configuration 阶段 missing entry）仍未跑。
+
+### 4. 中间层运行时规则
+`MiddleLayerPackMetadata` 把第 6 轴 fixture 的规则（26.4
+`min_format`/`max_format` 数组/对象 → 1.21.1 `pack_format` int，
+104.0→104、legacy 数字透传、malformed 返回 -1）实现为产品代码可调用的
+运行时形态，不再是只存在于测试夹具里的规则。verify 5r 轴钉住其字面量。
+**边界**：加载期插入点（mixin 到 `Pack.readPackMetadata` 解析 CODEC 之前）
+仍未落地；自定义 `PackResources` 与 lazy `items/`→`models/item/` 转换也
+未落地。这一条如实登记，不冒充"插一脚已完成"。
+
+### 5. bugfix 全量收口流水线（273 条不再只是挂账文字）
+`docs/bugfix_triage.json`：302 条索引逐条给出来源快照、状态、
+`needs_source_review` 标记；其中 273 条 `待判定` 明确标 need review。
+verify 5r 轴要求 id 集与 `bugfix_index.json` 相等、每条有来源快照、
+且 triage 状态不得与 `bugfix_status.md` 的状态行漂移。**这不是"已移植"**，
+是把纯挂账变成可逐条收口、有门禁约束的流水线。跨 1.21.2→26.4.1
+正式版修复仍未纳入索引。
+
+### 6. 期望快照契约
+`docs/expected_snapshots.json` 从 115 张卡的「期望快照」段抽出 **201 条**
+输入→可观测契约行并入库；verify 5r 轴在有 `_spec/cards` 的环境下逐条
+比对集合，CI 无参考仓时要求契约非空。**边界**：这只是静态契约，运行时
+游戏内快照差分与专用服务器对拍仍未跑。
+
+### 7. 编译/门禁修复与复用
+`post_effect_convert.py` 的辅助采样器 gap 走 stderr 打印而非 `unsupported`
+（否则会像本地音效缺失那样让注入器退出）；5 个后处理产物走 additive
+namespace，注入层保真轴不算漂移；`GameRendererPostEffectMixin` 进两份
+mixins 配置的 client 数组，与既有客户端 mixin 同一套 refmap 门禁。
+
+**仍欠（如实列出）**：加载期 Pack mixin 与自定义 PackResources、
+6 个硫黄 placed feature（依赖 26.4-only `speleothem`/`speleothem_cluster`
+/`sulfur_spring` feature types，注入会破坏数据包加载，需先实现 1.21.1
+Feature 承载）、骑手生成条目与 Brain 挂接、posteffect 客户端网络同步、
+compute 的 26.4 同款参数类型、环境属性层插值/loot 接线、potent_sulfur
+客户端链、speleothem 大型地物、abandoned_camp 自然生成、273 条 bugfix
+逐条移植、行为验收三轴与 Via 一起装实测。

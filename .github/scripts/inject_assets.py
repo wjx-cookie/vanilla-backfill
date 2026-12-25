@@ -1606,6 +1606,20 @@ print("seven-card batch #3: %d exact assets, %d tags, %d lowered data, %d struct
       % (len(SEVEN3_VERBATIM_ASSETS), len(SEVEN3_VERBATIM_TAGS),
          len(SEVEN3_CONVERTED_LOOT) + 3, len(SEVEN3_NBT)))
 
+# Card posteffect, client rendering layer: 26.4 post_effect/*.json lowered
+# deterministically to 1.21.1 shaders/post/*.json shape in the additive
+# backfill namespace. 1.21.1 GameRenderer.loadEffect() consumes these with
+# its own shaders/program/* chain; the vanilla minecraft table is untouched.
+import post_effect_convert as post_effect_convert
+_post_effects = post_effect_convert.entries(zf)
+for _rel, _text in _post_effects:
+    write(_rel, _text)
+    stats["assets"] += 1
+for _g in post_effect_convert.GAPS:
+    print("POST EFFECT GAP (explicit, documented): " + _g, file=sys.stderr)
+print("posteffect client layer: %d exact 26.4 post effects lowered to 1.21.1 shaders/post, %d auxiliary-sampler gaps"
+      % (len(_post_effects), len(post_effect_convert.GAPS)))
+
 print("Injection stats:", stats)
 if unsupported:
     print("UNSUPPORTED (not silently dropped):", file=sys.stderr)

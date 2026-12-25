@@ -1,0 +1,806 @@
+[
+  {
+    "card": "abandoned_camp",
+    "snapshot": "- 输入「同 seed 生成含该内容的区块」→ 可观测：地物/结构按配置放置、方块状态与装饰一致；不改动 1.21.1 已有群系的生成结果。"
+  },
+  {
+    "card": "advancement_heart_transplanter",
+    "snapshot": "- 输入「把嘎吱之心从原位置移到别处并激活」→ 可观测：进度完成提示、进度 JSON 条件满足。"
+  },
+  {
+    "card": "advancement_heart_transplanter",
+    "snapshot": "- 输入「原位置激活」→ 不完成。"
+  },
+  {
+    "card": "advancement_stay_hydrated",
+    "snapshot": "- 输入「满足进度条件的玩家操作序列」→ 可观测：进度完成提示与进度 JSON 条件满足。"
+  },
+  {
+    "card": "advancement_uh_oh",
+    "snapshot": "- 输入「满足进度条件的玩家操作序列」→ 可观测：进度完成提示与进度 JSON 条件满足。"
+  },
+  {
+    "card": "animal_sound_variants",
+    "snapshot": "- 输入「该实体发出环境音 / 该树叶展示刻」→ 可观测：按变体播对应音效或生成对应粒子。"
+  },
+  {
+    "card": "baby_aquatic_mobs",
+    "snapshot": "- 输入「生成该实体的幼年/成年个体」→ 可观测：模型与装备显示按年龄/变种切换；碰撞箱、行为、掉落不变。"
+  },
+  {
+    "card": "baby_equipment_render",
+    "snapshot": "- 输入「生成该实体的幼年/成年个体」→ 可观测：模型与装备显示按年龄/变种切换；碰撞箱、行为、掉落不变。"
+  },
+  {
+    "card": "baby_mob_models",
+    "snapshot": "- 输入「生成该实体的幼年/成年个体」→ 可观测：模型与装备显示按年龄/变种切换；碰撞箱、行为、掉落不变。"
+  },
+  {
+    "card": "banner_pattern_bordure_indented",
+    "snapshot": "- 输入「织机 + 旗帜 + 染料 + 该图案」→ 可观测：旗帜物品组件 `banner_patterns` 增加对应条、成品物品栏更新。"
+  },
+  {
+    "card": "banner_pattern_field_masoned",
+    "snapshot": "- 输入「织机 + 旗帜 + 染料 + 该图案」→ 可观测：旗帜物品组件 `banner_patterns` 增加对应条、成品物品栏更新。"
+  },
+  {
+    "card": "biome_ambient_sounds",
+    "snapshot": "- 输入「玩家处于该群系且满足刻概率」→ 可观测：附加环境音本地播放；气氛音按 6000 刻与搜索范围触发。"
+  },
+  {
+    "card": "block_transformer",
+    "snapshot": "- 输入「铲 + 变土径标签方块 + 上方空气」→ 可观测：变为土径、播铲 flatten 音、下面禁用。"
+  },
+  {
+    "card": "block_transformer",
+    "snapshot": "- 输入「斧 + 原木/铜」→ 可观测：去皮或铜阶段回退、剥皮/刮音与粒子、消耗假。"
+  },
+  {
+    "card": "block_transformer",
+    "snapshot": "- 输入「锄 + 变耕地/砂质泥土/缠根土」→ 可观测：变为耕地/泥土、锄耕作音、缠根土掉落耕作缠根土战利品。"
+  },
+  {
+    "card": "block_transformer",
+    "snapshot": "- 输入「蜜脾 + 铜」→ 可观测：涂蜡映射、涂蜡音与粒子、消耗真；铜箱/铜门走特殊变换类型且不做邻位更新。"
+  },
+  {
+    "card": "blue_egg",
+    "snapshot": "- 输入「使用该蛋」→ 可观测：生成对应变种鸡（幼体）、物品消耗、生成粒子与音效。"
+  },
+  {
+    "card": "breath_of_the_nautilus",
+    "snapshot": "- 输入「获得该效果」→ 可观测：效果图标与时长显示、按效果逻辑作用于生物。"
+  },
+  {
+    "card": "brittle_ice",
+    "snapshot": "- 输入「玩家踩上」→ 可观测：轻微融化、向六方向给同类排队刻（24 刻）、开裂音；龄 0 时世界事件 2014 带状态 id。"
+  },
+  {
+    "card": "brittle_ice",
+    "snapshot": "- 输入「age 达 3 再融化」→ 可观测：销毁方块不掉落、发游戏事件 `方块变化`、向邻居继续传播。"
+  },
+  {
+    "card": "brittle_ice",
+    "snapshot": "- 输入「实体属于不破坏脆冰标签 / 玩家出生点保护」→ 可观测：不排队刻。"
+  },
+  {
+    "card": "brown_egg",
+    "snapshot": "- 输入「使用该蛋」→ 可观测：生成对应变种鸡（幼体）、物品消耗、生成粒子与音效。"
+  },
+  {
+    "card": "bundle",
+    "snapshot": "- 输入「手持收纳袋 → 对物品使用」→ 可观测：容器内物品数变化、使用音效、物品栏更新。"
+  },
+  {
+    "card": "bundle",
+    "snapshot": "- 输入「带某组件的物品栈 → 判定」→ 可观测：谓词命中与否（无可见输出，仅进度/战利品结果）。"
+  },
+  {
+    "card": "bush",
+    "snapshot": "- 输入「对灌木用骨粉」→ 可观测：若存在可扩散邻位则该邻位变为同方块、骨粉粒子与音效；无可扩散邻位则不生效。"
+  },
+  {
+    "card": "bush",
+    "snapshot": "- 输入「下方支撑被移除」→ 可观测：方块破坏并掉落。"
+  },
+  {
+    "card": "cactus_flower",
+    "snapshot": "- 输入「对仙人掌花用骨粉且上方为空气」→ 可观测：上方一格放置对应地物、骨粉消耗；上方非空气则不生效。"
+  },
+  {
+    "card": "cactus_flower",
+    "snapshot": "- 输入「下方不是可支撑方块」→ 可观测：方块破坏掉落。"
+  },
+  {
+    "card": "calcite_set",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "camel_husk",
+    "snapshot": "- 输入「在沙地标签方块上行走」→ 可观测：播沙地脚步音（音量 0.4、音调 1.0）；其他方块播普通脚步音。"
+  },
+  {
+    "card": "chiseled_soulshale",
+    "snapshot": "- 输入「破坏该方块（带/不带精准采集）」→ 可观测：按战利品表掉落对应物品与数量、破坏音效与粒子。"
+  },
+  {
+    "card": "cinnabar_block_set",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "cold_sulfur_cube",
+    "snapshot": "- 输入「冷原型硫方怪在地面且无载具移动」→ 可观测：脚下圆盘替换为霜冰（上方空气、水/流体条件满足）、发游戏事件 `方块放置`。"
+  },
+  {
+    "card": "cold_sulfur_cube",
+    "snapshot": "- 输入「被击退/推动」→ 可观测：按水平/垂直力度与阈值/冷却播推动音效。"
+  },
+  {
+    "card": "cold_warm_mob_variants",
+    "snapshot": "- 输入「在冷/暖群系生成该生物」→ 可观测：外观按群系变种切换；行为、属性、掉落不变。"
+  },
+  {
+    "card": "compute_command",
+    "snapshot": "- 输入「/compute integer <provider>」→ 可观测：结果按提供者整数值、发 `named.exact` / `unnamed.exact` 文本（广播假），返回该整数。"
+  },
+  {
+    "card": "compute_command",
+    "snapshot": "- 输入「/compute float <provider> [scale]」→ 可观测：原值检查有限性、向下取整(原值×倍率)、结果等于原值发 exact 否则发 rounded（含原值），返回取整值。"
+  },
+  {
+    "card": "compute_command",
+    "snapshot": "- 输入「算术异常 / 非有限浮点」→ 可观测：具名/匿名无效异常，文本带键标识与非法值字符串。"
+  },
+  {
+    "card": "compute_command",
+    "snapshot": "- 注意：integer 分支先造战利品上下文再取提供者，float 分支先取提供者再造上下文。"
+  },
+  {
+    "card": "concrete_stairs_slabs",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "copper_armor",
+    "snapshot": "- 输入「按配方合成 → 装备 → 使用」→ 可观测：成品物品栈带组件、装备外观变化、使用时耐久损耗与对应音效。"
+  },
+  {
+    "card": "copper_chest",
+    "snapshot": "- 输入「在相邻铜箱旁放置铜箱」→ 可观测：按相连方向取对侧、涂蜡不一致时先去蜡、取风化序号较轻者、按属性复制。"
+  },
+  {
+    "card": "copper_chest",
+    "snapshot": "- 输入「开箱」→ 可观测：按风化阶段播对应开音效；关箱播关音效。"
+  },
+  {
+    "card": "copper_chest",
+    "snapshot": "- 输入「随机刻且存在下一风化阶段」→ 可观测：阶段推进；涂蜡态不推进。"
+  },
+  {
+    "card": "copper_golem",
+    "snapshot": "- 输入「到达箱子第 1 刻」→ 可观测：开箱与状态切换；第 9 刻播对应取/放物音效；第 60 刻收箱并清已开箱坐标。"
+  },
+  {
+    "card": "copper_golem",
+    "snapshot": "- 输入「空手交互且主手有物」→ 可观测：扔出装备、成功；剪刀交互发游戏事件 `剪毛`、物品损耗 1。"
+  },
+  {
+    "card": "copper_golem",
+    "snapshot": "- 输入「蜜脾交互」→ 可观测：世界事件 3003、涂蜡音、下次风化刻置 -2。"
+  },
+  {
+    "card": "copper_golem",
+    "snapshot": "- 输入「风化刻到达」→ 可观测：阶段推进、音效按新阶段切换；涂蜡态不推进。"
+  },
+  {
+    "card": "copper_golem_statue",
+    "snapshot": "- 输入「用斧点击像」→ 可观测：切换 pose、播变成像音、发游戏事件 `方块变化`；比较器输出 `pose序号+1`。"
+  },
+  {
+    "card": "copper_golem_statue",
+    "snapshot": "- 输入「像被激活（方块实体）」→ 可观测：生成铜傀儡（带自定义名）、播生成音。"
+  },
+  {
+    "card": "copper_golem_statue",
+    "snapshot": "- 输入「用蜜脾」→ 可观测：跳过（不涂蜡）；风化随机刻推进阶段。"
+  },
+  {
+    "card": "copper_horse_armor",
+    "snapshot": "- 输入「按配方合成 → 装备 → 使用」→ 可观测：成品物品栈带组件、装备外观变化、使用时耐久损耗与对应音效。"
+  },
+  {
+    "card": "copper_nugget",
+    "snapshot": "- 输入「按配方合成 → 装备 → 使用」→ 可观测：成品物品栈带组件、装备外观变化、使用时耐久损耗与对应音效。"
+  },
+  {
+    "card": "copper_tools",
+    "snapshot": "- 输入「按配方合成 → 装备 → 使用」→ 可观测：成品物品栈带组件、装备外观变化、使用时耐久损耗与对应音效。"
+  },
+  {
+    "card": "creaking",
+    "snapshot": "- 输入「近战攻击命中」→ 可观测：实体事件 4、攻击动画 15 刻、目标受伤 3.0。"
+  },
+  {
+    "card": "creaking",
+    "snapshot": "- 输入「被非活体/抛射物伤害且归责玩家为空」→ 不受伤；否则实体事件 66、游戏事件 `实体动作`、受伤音，并回报嘎吱之心。"
+  },
+  {
+    "card": "creaking",
+    "snapshot": "- 输入「玩家注视」→ 停止移动；背视时移动；移动时按距离更新行走动画。"
+  },
+  {
+    "card": "creaking",
+    "snapshot": "- 输入「心脏被移除」→ 进入拆解/死亡效果。"
+  },
+  {
+    "card": "creaking_heart",
+    "snapshot": "- 输入「连上苍白橡木原木 → 夜间」→ 可观测：状态转清醒、生成嘎吱实体、播生成音、比较器信号变化。"
+  },
+  {
+    "card": "creaking_heart",
+    "snapshot": "- 输入「嘎吱受伤」→ 可观测：发射器 >50 时两种朝向粒子、每 10 刻按 0.2+0.8×(100−发射器)/100 插值声位置、音量 发射器/200+0.5 的受伤音；扩散树脂半径 2、最大节点 64。"
+  },
+  {
+    "card": "creaking_heart",
+    "snapshot": "- 输入「断开原木」→ 移除守护者、比较器输出归零、移除前副作用。"
+  },
+  {
+    "card": "creaking_heart",
+    "snapshot": "- 输入「玩家将破坏（自然生成、有守护者）」→ 不掉落经验；否则按 20~24 刻给经验。"
+  },
+  {
+    "card": "creaking_spawn_egg",
+    "snapshot": "- 输入「使用刷怪蛋」→ 可观测：生成嘎吱实体、物品消耗、粒子与音效；刷怪笼使用时改笼内生成条目。"
+  },
+  {
+    "card": "cushion",
+    "snapshot": "- 输入「非潜行且无乘客时右键」→ 可观测：播坐下音、玩家开始骑乘、服务端成功。"
+  },
+  {
+    "card": "cushion",
+    "snapshot": "- 输入「起身/破坏」→ 可观测：起身音 / 破碎音 + 破碎粒子 + 掉落对应颜色软垫物品（规则关闭则不掉落）。"
+  },
+  {
+    "card": "cushion",
+    "snapshot": "- 输入「雷击」→ 可观测：杀死并掉落、20 刻无敌。"
+  },
+  {
+    "card": "dappled_forest",
+    "snapshot": "- 输入「同 seed 生成含该内容的区块」→ 可观测：地物/结构按配置放置、方块状态与装饰一致；不改动 1.21.1 已有群系的生成结果。"
+  },
+  {
+    "card": "data_format_26_4",
+    "snapshot": "- 输入「加载本模组数据包」→ 可观测：新增条目可被各自入口解析；1.21.1 原有数据文件格式与注册表顺序不变。"
+  },
+  {
+    "card": "data_format_26_4",
+    "snapshot": "- 输入「同 seed 原版存档读取」→ 可观测：存档可开、原版内容不损坏。"
+  },
+  {
+    "card": "dried_ghast",
+    "snapshot": "- 输入「浸水每 5000 刻」→ 可观测：hydration_level 递增、播转变音、发游戏事件 `方块变化`；到 3 时生成恶魂幼体（设幼年、头朝向、瞬移）。"
+  },
+  {
+    "card": "dried_ghast",
+    "snapshot": "- 输入「破坏」→ 可观测：掉落自身、含水时排队水刻。"
+  },
+  {
+    "card": "environment_attributes",
+    "snapshot": "- 输入「在新群系按位置查询属性」→ 可观测：按层优先级与插值得到值；`/environmentattribute` 输出 `属性=最终值` 与逐层 `序号 层种类 修饰 → 层值`。"
+  },
+  {
+    "card": "environment_attributes",
+    "snapshot": "- 输入「同 seed 原版群系」→ 可观测：1.21.1 原有雾/天色/环境音结果不变（A 不动，仅新增内容填降维值）。"
+  },
+  {
+    "card": "environment_attributes",
+    "snapshot": "- 输入「战利品条件/数字提供器读属性」→ 可观测：按位置取值参与判定与数值计算。"
+  },
+  {
+    "card": "explorer_maps",
+    "snapshot": "- 输入「与村民交易到该地图」→ 可观测：获得指向目标结构的地图物品、交易消耗与经验。"
+  },
+  {
+    "card": "eyeblossom",
+    "snapshot": "- 输入「白天→夜晚（服务端刻）」→ 可观测：短切换音效、变换粒子、游戏事件 `方块变化`；邻位按距离 5..10 倍排队刻（范围 ±3,±2,±3）。"
+  },
+  {
+    "card": "eyeblossom",
+    "snapshot": "- 输入「随机刻触发」→ 长切换音效；展示刻命中 1/700 且下方为苔藓块时播待机音（音量 1.0/1.0）。"
+  },
+  {
+    "card": "eyeblossom",
+    "snapshot": "- 输入「蜜蜂采蜜（非和平、无中毒）」→ 25 刻中毒效果。"
+  },
+  {
+    "card": "eyeblossom",
+    "snapshot": "- 输入「闭合→开放」→ 粒子寿命 0.5+下一双精度、轨迹粒子 20×寿命、数量 1、速度全 0。"
+  },
+  {
+    "card": "fallen_trees",
+    "snapshot": "- 输入「同 seed 生成该地物」→ 可观测：树桩与倒木按 2..3 格起点放置、连续空隙 >2 则不生成、设块标志 19；方块轴属性按方向设置。"
+  },
+  {
+    "card": "falling_leaf_particles",
+    "snapshot": "- 输入「该实体发出环境音 / 该树叶展示刻」→ 可观测：按变体播对应音效或生成对应粒子。"
+  },
+  {
+    "card": "firefly_bush",
+    "snapshot": "- 输入「展示刻，最大本地原始亮度 ≤13 且随机双精度 ≤0.7」→ 可观测：萤火粒子 1 个，位置 x±5、y+0..5、z±5，速度全 0。"
+  },
+  {
+    "card": "firefly_bush",
+    "snapshot": "- 输入「展示刻且满足高度/环境音条件，1/30 命中」→ 可观测：本地待机音，音量 1.0、音调 1.0、非强制。"
+  },
+  {
+    "card": "firefly_bush",
+    "snapshot": "- 输入「对灌木用骨粉」→ 可观测：可扩散邻位变为同方块。"
+  },
+  {
+    "card": "freezing",
+    "snapshot": "- 输入「生物带冻结效果每刻」→ 可观测：冻结刻 +1、粒子显示；累积到阈值后按 1.5 伤害/冻结行为作用。"
+  },
+  {
+    "card": "freezing_potions",
+    "snapshot": "- 输入「酿造台放入满足条件的输入 + 试剂」→ 可观测：输出模板产出冻结药水、槽位消耗、酿造音效与气泡粒子。"
+  },
+  {
+    "card": "frostbite",
+    "snapshot": "- 输入「16 格内发射冰球」→ 可观测：冰球生成、投掷音（音量 0.5、音调 0.4/(随机单精度×0.4+0.8)）、命中后 1.3 基础伤害与破碎音。"
+  },
+  {
+    "card": "frostbite",
+    "snapshot": "- 输入「近战命中」→ 可观测：附加 60 刻冻结、攻击间隔 30 刻。"
+  },
+  {
+    "card": "ghast_harness",
+    "snapshot": "- 输入「对快乐恶魂使用挽具」→ 可观测：身体槽装入、外观变化、装备音效。"
+  },
+  {
+    "card": "ghastling",
+    "snapshot": "- 输入「最多 4 名玩家骑乘 → 移动」→ 可观测：飞行移动、乘客位置同步、超出 64 半径限制时被约束。"
+  },
+  {
+    "card": "ghastling",
+    "snapshot": "- 输入「受伤后经过 20/600 刻」→ 可观测：快愈/慢愈恢复生命。"
+  },
+  {
+    "card": "ghastling",
+    "snapshot": "- 输入「客户端渲染」→ 可观测：幼体缩放 0.2375、音量幼体 1.0 / 成年 4.0、音调 1.0。"
+  },
+  {
+    "card": "golden_dandelion",
+    "snapshot": "- 输入「幼年生物靠近该花」→ 可观测：成长计时被阻止；远离后恢复。"
+  },
+  {
+    "card": "happy_ghast",
+    "snapshot": "- 输入「最多 4 名玩家骑乘 → 移动」→ 可观测：飞行移动、乘客位置同步、超出 64 半径限制时被约束。"
+  },
+  {
+    "card": "happy_ghast",
+    "snapshot": "- 输入「受伤后经过 20/600 刻」→ 可观测：快愈/慢愈恢复生命。"
+  },
+  {
+    "card": "happy_ghast",
+    "snapshot": "- 输入「客户端渲染」→ 可观测：幼体缩放 0.2375、音量幼体 1.0 / 成年 4.0、音调 1.0。"
+  },
+  {
+    "card": "ice_ball",
+    "snapshot": "- 输入「使用冰球」→ 可观测：播投掷音（音量 0.5、音调 0.4/(随机单精度×0.4+0.8)）、按朝向生成投射物（力度 1.5）。"
+  },
+  {
+    "card": "ice_ball",
+    "snapshot": "- 输入「命中实体」→ 可观测：1.3 伤害、冰球破碎音。"
+  },
+  {
+    "card": "ice_caves",
+    "snapshot": "- 输入「同 seed 生成含该内容的区块」→ 可观测：地物/结构按配置放置、方块状态与装饰一致；不改动 1.21.1 已有群系的生成结果。"
+  },
+  {
+    "card": "ice_crystal",
+    "snapshot": "- 输入「展示刻且随机整数(250)==0、下方方块属于触发标签」→ 可观测：本地冰晶环境音，音量 1.0、音调 1.0、非强制、环境音源。"
+  },
+  {
+    "card": "ice_crystal",
+    "snapshot": "- 输入「放置在水里/侧面」→ 可观测：waterlogged 与 facing 按上下文设置；支撑面不坚固则变空气。"
+  },
+  {
+    "card": "icicle",
+    "snapshot": "- 输入「自由悬挂钟乳石展示刻」→ 可观测：0.02 概率生成滴水粒子（下落尘埃 + 雪默认态）。"
+  },
+  {
+    "card": "icicle",
+    "snapshot": "- 输入「水会蒸发 / 光照>4 / 下方两格内是融化标签方块」→ 可观测：非起点时生成下落钟乳石或销毁方块并掉落；起点则转父类随机刻。"
+  },
+  {
+    "card": "icicle",
+    "snapshot": "- 输入「下落钟乳石砸中实体」→ 可观测：按每距伤害 1.0×系数、最大 40 造成伤害。"
+  },
+  {
+    "card": "item_components_1_21_2",
+    "snapshot": "- 输入「使用带 consume 组件的物品」→ 可观测：使用动画、消耗音效、剩余物品进入物品栏。"
+  },
+  {
+    "card": "item_components_1_21_2",
+    "snapshot": "- 输入「带 use_cooldown 的物品连续使用」→ 可观测：冷却期内不触发第二次使用。"
+  },
+  {
+    "card": "item_components_1_21_2",
+    "snapshot": "- 输入「配方书查询」→ 可观测：展示槽位与结果一致。"
+  },
+  {
+    "card": "item_rarity_rebalance",
+    "snapshot": "- 输入「查看这些物品的物品提示」→ 可观测：名称颜色按新稀有度显示；不改变堆叠、使用、掉落。"
+  },
+  {
+    "card": "jukebox_playlist",
+    "snapshot": "- 输入「插入带 jukebox_playable 的唱片」→ 可观测：游戏事件 `方块变化`、授予统计「播放唱片」、开始播放；正在播放时自身红石信号 15。"
+  },
+  {
+    "card": "jukebox_playlist",
+    "snapshot": "- 输入「歌曲结束（已过刻 ≥ 时长刻 + 20）且应循环」→ 可观测：推进播放列表；播放列表模式下插入不发方块改变事件、生成位置按 (0,2.2,0) 或 (0.5,1.01,0.5)+随机 0.7 取分支。"
+  },
+  {
+    "card": "jukebox_playlist",
+    "snapshot": "- 输入「空手右键且 has_record」→ 可观测：弹出物品、比较器/红石归 0。"
+  },
+  {
+    "card": "leaf_litter",
+    "snapshot": "- 输入「放置 → 再同位置放置」→ 可观测：段数量递增、朝向不变、形状盒随段数变化。"
+  },
+  {
+    "card": "leaf_litter",
+    "snapshot": "- 输入「下方支撑面不坚固」→ 可观测：方块破坏并掉落。"
+  },
+  {
+    "card": "leaf_litter",
+    "snapshot": "- 输入「结构旋转/镜像放置」→ 可观测：facing 按旋转/镜像变换。"
+  },
+  {
+    "card": "leash_knot_break_sound",
+    "snapshot": "- 输入「破坏拴绳结」→ 可观测：播断裂音效、拴绳物品掉落。"
+  },
+  {
+    "card": "locator_bar",
+    "snapshot": "- 输入「路标在视野 ±60 度内/外」→ 可观测：圆点按角度映射到条上、越界显示上下箭头；颜色由图标哈希提亮至 0.9。"
+  },
+  {
+    "card": "locator_bar",
+    "snapshot": "- 输入「服务端移除路标连接」→ 可观测：对应圆点消失。"
+  },
+  {
+    "card": "music_disc_bounce",
+    "snapshot": "- 输入「插入唱片」→ 可观测：开始播放对应音乐、红石/比较器输出按曲目变化；取出则停止。"
+  },
+  {
+    "card": "music_disc_flurry",
+    "snapshot": "- 输入「插入唱片」→ 可观测：开始播放对应音乐、红石/比较器输出按曲目变化；取出则停止。"
+  },
+  {
+    "card": "music_disc_tears",
+    "snapshot": "- 输入「插入唱片」→ 可观测：开始播放对应音乐、红石/比较器输出按曲目变化；取出则停止。"
+  },
+  {
+    "card": "name_tag_recipe",
+    "snapshot": "- 输入「按配方摆放材料」→ 可观测：产出命名牌、材料消耗、配方书显示该配方。"
+  },
+  {
+    "card": "nautilus",
+    "snapshot": "- 输入「水下/陆地每刻」→ 可观测：空气供给按上刻值-1 递减、到 300 上限；音效族按水下/陆地与幼体分支。"
+  },
+  {
+    "card": "nautilus",
+    "snapshot": "- 输入「繁殖」→ 可观测：生成幼体（尺寸系数 0.5）。"
+  },
+  {
+    "card": "nautilus_armor",
+    "snapshot": "- 输入「按配方合成 → 装备 → 使用」→ 可观测：成品物品栈带组件、装备外观变化、使用时耐久损耗与对应音效。"
+  },
+  {
+    "card": "netherite_horse_armor",
+    "snapshot": "- 输入「按配方合成 → 装备 → 使用」→ 可观测：成品物品栈带组件、装备外观变化、使用时耐久损耗与对应音效。"
+  },
+  {
+    "card": "note_block_trumpet",
+    "snapshot": "- 输入「音符盒上方放对应铜块并激活」→ 可观测：播对应小号音色、音符盒粒子与红石信号响应；这四项属「自定义」类型，不可调音。"
+  },
+  {
+    "card": "packed_ice_bricks",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "pale_garden",
+    "snapshot": "- 输入「同 seed 生成含该群系的区块」→ 可观测：苍白橡木、苔藓、眼之花、嘎吱之心按设置生成；群系天空/雾/环境音按群系效果。"
+  },
+  {
+    "card": "pale_garden",
+    "snapshot": "- 输入「群系匹配谓词判定」→ 可观测：仅本群系地物放置命中。"
+  },
+  {
+    "card": "pale_moss_blocks",
+    "snapshot": "- 输入「骨粉苔藓块」→ 可观测：按苍白苔藓 patch 地物向邻位扩散，播骨粉音与粒子。"
+  },
+  {
+    "card": "pale_moss_blocks",
+    "snapshot": "- 输入「破坏 → 掉落」→ 可观测：对应掉落物、破坏音；无红石/比较器输出。"
+  },
+  {
+    "card": "pale_oak_boats",
+    "snapshot": "- 输入「水面右键放船 → 乘船 → 破坏」→ 可观测：船实体生成、乘坐、掉落对应船物品；箱船掉落含箱内物。"
+  },
+  {
+    "card": "pale_oak_set",
+    "snapshot": "- 输入「放置 `pale_oak_door` → 红石充能 → 破坏」→ 可观测：门开合、破坏音、掉落对应方块物品；与 1.21.1 其他木种同形。"
+  },
+  {
+    "card": "pale_oak_set",
+    "snapshot": "- 输入「`pale_oak_stairs` 与 `pale_oak_slab` 同位置序列」→ 可观测：两种工厂的遮挡与形状表现分别成立，不互相串。"
+  },
+  {
+    "card": "pale_oak_set",
+    "snapshot": "- 输入「骨粉 `pale_oak_sapling`」→ 可观测：按苍白橡树生长器生成，树叶粒子 0.02 概率表现。"
+  },
+  {
+    "card": "parched",
+    "snapshot": "- 输入「射出箭」→ 可观测：普通箭附带虚弱 600 刻、对应音效与发射粒子。"
+  },
+  {
+    "card": "poplar_leaf_particles",
+    "snapshot": "- 输入「该实体发出环境音 / 该树叶展示刻」→ 可观测：按变体播对应音效或生成对应粒子。"
+  },
+  {
+    "card": "poplar_set",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "poplar_trees",
+    "snapshot": "- 输入「同 seed 生成含该内容的区块」→ 可观测：地物/结构按配置放置、方块状态与装饰一致；不改动 1.21.1 已有群系的生成结果。"
+  },
+  {
+    "card": "posteffect",
+    "snapshot": "- 输入「/posteffect add @p <id>」→ 可观测：效果加入、对应 single/multiple 成功文本、广播真；失败时 add.failed。"
+  },
+  {
+    "card": "posteffect",
+    "snapshot": "- 输入「/posteffect list <玩家>」→ 可观测：空表文本或 `大小 + 逗号连接的名字串`，返回值为效果数，广播假。"
+  },
+  {
+    "card": "posteffect",
+    "snapshot": "- 输入「/posteffect clear / remove」→ 可观测：效果清空/移除、对应反馈文本。"
+  },
+  {
+    "card": "potent_sulfur",
+    "snapshot": "- 输入「持续喷发态」→ 可观测：方块事件(0,0)、持续喷发起始音、游戏事件 `方块激活`；每 20 刻喷流粒子、每 40 刻本地音效。"
+  },
+  {
+    "card": "potent_sulfur",
+    "snapshot": "- 输入「周期喷发态」→ 可观测：休眠↔喷发切换、切换时发 `方块停用`；喷发时弹射实体（起速 0.3、推力 0.2）。"
+  },
+  {
+    "card": "potent_sulfur",
+    "snapshot": "- 输入「范围内活体」→ 可观测：反胃 80 刻（倍率 0、环境真、可见真）。"
+  },
+  {
+    "card": "rabbit_model",
+    "snapshot": "- 输入「生成该实体的幼年/成年个体」→ 可观测：模型与装备显示按年龄/变种切换；碰撞箱、行为、掉落不变。"
+  },
+  {
+    "card": "red_shrub",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "resin_armor_trim",
+    "snapshot": "- 输入「锻造台 + 盔甲 + `resin_brick`」→ 可观测：成品带 trim 组件、盔甲外观变化、tooltip 显示纹饰名。"
+  },
+  {
+    "card": "resin_blocks",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音与粒子；无红石/比较器输出。"
+  },
+  {
+    "card": "resin_blocks",
+    "snapshot": "- 输入「同位置放 `resin_brick_stairs` 与 `resin_brick_slab`」→ 可观测：两种工厂的遮挡表现分别成立。"
+  },
+  {
+    "card": "saddle_recipe",
+    "snapshot": "- 输入「按配方摆放材料」→ 可观测：产出鞍 1 个、材料消耗、配方书显示该配方。"
+  },
+  {
+    "card": "salmon_size_variants",
+    "snapshot": "- 输入「生成该实体的幼年/成年个体」→ 可观测：模型与装备显示按年龄/变种切换；碰撞箱、行为、掉落不变。"
+  },
+  {
+    "card": "sheep_biome_tinting",
+    "snapshot": "- 输入「查看不同群系的羊」→ 可观测：羊毛着色按群系/颜色变化；剪毛后恢复。"
+  },
+  {
+    "card": "shelf",
+    "snapshot": "- 输入「红石从无到有」→ 可观测：`powered` 置真、播激活音、发游戏事件 `方块激活`；断电时 `side_chain_part` 归未连接、播停用音、发 `方块停用`。"
+  },
+  {
+    "card": "shelf",
+    "snapshot": "- 输入「对三槽之一放入物品」→ 可观测：三格物品表变化、方块更新包（标志 3）、游戏事件、容器组件同步。"
+  },
+  {
+    "card": "shelf",
+    "snapshot": "- 输入「相邻置物架连接」→ 可观测：链长 ≤3 时按部件枚举连接，超出则不接入。"
+  },
+  {
+    "card": "shelf_mushroom",
+    "snapshot": "- 输入「物品实体/已点燃 TNT 以外实体落上」→ 可观测：播弹跳音、实体弹起。"
+  },
+  {
+    "card": "shelf_mushroom",
+    "snapshot": "- 输入「用骨粉且 age<1」→ 可观测：age 递增、形状变化；age=1 时不生效。"
+  },
+  {
+    "card": "shelf_mushroom",
+    "snapshot": "- 输入「支撑面不坚固」→ 可观测：方块变空气并掉落。"
+  },
+  {
+    "card": "short_dry_grass",
+    "snapshot": "- 输入「展示刻」→ 可观测：满足条件时播环境枯草声（本地、环境音源）。"
+  },
+  {
+    "card": "short_dry_grass",
+    "snapshot": "- 输入「用骨粉」→ 可观测：该位置变为高干草。"
+  },
+  {
+    "card": "snow_bricks",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "spear",
+    "snapshot": "- 输入「玩家持矛蓄力突刺命中实体」→ 可观测：按已知速度×20.0 投影扫描、伤害按倍率与延迟刻生效、命中音效、物品损耗、近期刺过去重（10 刻）、挥动动画广播。"
+  },
+  {
+    "card": "spear",
+    "snapshot": "- 输入「偏转抛射物成功」→ 可观测：直接返回、不再走穿刺攻击后效果。"
+  },
+  {
+    "card": "spear",
+    "snapshot": "- 输入「格挡成功」→ 可观测：格挡音（音调 0.8+随机单精度×0.4）、减伤、禁用冷却（秒×20 四舍五入）、禁用音（音量 0.8）。"
+  },
+  {
+    "card": "spear",
+    "snapshot": "- 输入「生物持矛」→ 可观测：接近→蓄势冲锋（6..7 格重新定位）→撤退（9..11 格、最长 100 刻）状态机；骑乘时用坐骑冲锋系数。"
+  },
+  {
+    "card": "spear",
+    "snapshot": "- 输入「一击刺中 N 个生物」→ 可观测：进度触发按数量下限判定。"
+  },
+  {
+    "card": "spear_loot_tables",
+    "snapshot": "- 输入「触发该战利品表的同输入序列」→ 可观测：掉落物集合与数量按表内数字提供器/条件/函数结果一致。"
+  },
+  {
+    "card": "speleothem",
+    "snapshot": "- 输入「同 seed 生成该地物群」→ 可观测：钟乳石/石笋按风向偏移、密度与高度范围放置；相邻地表高差 >1 则拒绝。"
+  },
+  {
+    "card": "speleothem",
+    "snapshot": "- 输入「随机刻命中 0.011377778」→ 可观测：堆积体长 1 格、粗细按状态转换，最多 7。"
+  },
+  {
+    "card": "speleothem",
+    "snapshot": "- 输入「下落堆积体砸中实体」→ 可观测：伤害随高度×尺寸累加（上限 40）、延迟 2 刻后下落。"
+  },
+  {
+    "card": "straw_bed",
+    "snapshot": "- 输入「满足草垫床规则时睡觉」→ 可观测：玩家躺下、统计增加、床部件状态变化。"
+  },
+  {
+    "card": "straw_bed",
+    "snapshot": "- 输入「破坏床」→ 可观测：播破坏离床音、世界事件 2014 带状态 id、掉落床物品。"
+  },
+  {
+    "card": "sulfur_block_set",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "sulfur_cube",
+    "snapshot": "- 输入「引信归零且有爆炸数据」→ 可观测：掉落拴绳、按威力/引火/破坏交互触发爆炸、死亡时生物效果、丢弃自身；TNT 点燃音与游戏事件 `引信点燃`。"
+  },
+  {
+    "card": "sulfur_cube",
+    "snapshot": "- 输入「红石信号非 0」→ 可观测：点火（非立即）。"
+  },
+  {
+    "card": "sulfur_cube",
+    "snapshot": "- 输入「死亡且允许分裂」→ 可观测：按半尺寸生成 2 个新怪、转换参数带队伍。"
+  },
+  {
+    "card": "sulfur_cube",
+    "snapshot": "- 输入「挤压/跳跃」→ 可观测：粒子、挤压音（音量 0.4×尺寸、音调 (随机-随机)×0.2+1.0 乘 0.8 或 1.4）、跳跃延迟 随机整数(20)+10。"
+  },
+  {
+    "card": "sulfur_cube",
+    "snapshot": "- 输入「COLD 原型」→ 可观测：属性修饰 (-0.5, 0.1, 0.05, 0.01)、霜冰替换圆盘位置效果。"
+  },
+  {
+    "card": "sulfur_cube_bucket",
+    "snapshot": "- 输入「用桶装硫方怪 → 放置」→ 可观测：桶物品带内容组件、放置后生成实体并恢复年龄与锁定、播桶装音效。"
+  },
+  {
+    "card": "sulfur_cube_spawn_egg",
+    "snapshot": "- 输入「使用刷怪蛋」→ 可观测：生成硫方怪（按随机尺寸）、物品消耗、粒子与音效。"
+  },
+  {
+    "card": "sulfur_spike",
+    "snapshot": "- 输入「生成下落尖刺并落地」→ 可观测：世界事件 1052、按高度造成伤害、落地粒子。"
+  },
+  {
+    "card": "sulfur_spring",
+    "snapshot": "- 输入「同 seed 生成含该内容的区块」→ 可观测：地物/结构按配置放置、方块状态与装饰一致；不改动 1.21.1 已有群系的生成结果。"
+  },
+  {
+    "card": "sulphur_caves",
+    "snapshot": "- 输入「同 seed 生成含该内容的区块」→ 可观测：地物/结构按配置放置、方块状态与装饰一致；不改动 1.21.1 已有群系的生成结果。"
+  },
+  {
+    "card": "tall_dry_grass",
+    "snapshot": "- 输入「展示刻」→ 可观测：环境枯草声（本地）。"
+  },
+  {
+    "card": "tall_dry_grass",
+    "snapshot": "- 输入「用骨粉」→ 可观测：找可扩散邻位（目标态为短干草），命中则邻位变为短干草。"
+  },
+  {
+    "card": "test_block",
+    "snapshot": "- 输入「红石信号从无到有」→ 可观测：触发测试、设已充能；`mode=开始` 时比较器输出 15，否则 0。"
+  },
+  {
+    "card": "test_block",
+    "snapshot": "- 输入「信号撤除」→ 可观测：清除已充能。"
+  },
+  {
+    "card": "test_instance_block",
+    "snapshot": "- 输入「管理员右键」→ 可观测：打开/配置测试实例界面；非管理员不生效。"
+  },
+  {
+    "card": "weathering_copper_blocks",
+    "snapshot": "- 输入「斧刮氧化铜」→ 可观测：回到前一阶段、刮音与刮粒子、物品不消耗。"
+  },
+  {
+    "card": "weathering_copper_blocks",
+    "snapshot": "- 输入「蜜脾涂蜡」→ 可观测：转为涂蜡变体、涂蜡音与粒子、消耗 1 个。"
+  },
+  {
+    "card": "weathering_copper_blocks",
+    "snapshot": "- 输入「随机刻」→ 可观测：未涂蜡且存在下一阶段时推进。"
+  },
+  {
+    "card": "wildflowers",
+    "snapshot": "- 输入「放置 → 同位置再放置」→ 可观测：amount 递增至 4、形状随数量变化。"
+  },
+  {
+    "card": "wildflowers",
+    "snapshot": "- 输入「骨粉/破坏」→ 可观测：掉落自身物品栈，数量与 amount 对应。"
+  },
+  {
+    "card": "wildflowers",
+    "snapshot": "- 输入「结构旋转/镜像」→ 可观测：facing 变换。"
+  },
+  {
+    "card": "wolf_sound_variants",
+    "snapshot": "- 输入「该实体发出环境音 / 该树叶展示刻」→ 可观测：按变体播对应音效或生成对应粒子。"
+  },
+  {
+    "card": "wool_stairs_slabs",
+    "snapshot": "- 输入「放置 → 破坏」→ 可观测：对应掉落物、破坏音效与粒子；楼梯/台阶按既有属性定向与含水。"
+  },
+  {
+    "card": "zombie_horse_spawn",
+    "snapshot": "- 输入「在指定群系生成区块」→ 可观测：按权重生成僵尸马（可带骑手）。"
+  },
+  {
+    "card": "zombie_horseman",
+    "snapshot": "- 输入「骑手持矛接近玩家」→ 可观测：距离平方大于接近距离时移向目标、蓄势后冲锋、冲到近处挑 6..7 格远点重新定位、逃跑最长 100 刻；骑乘时移速按坐骑冲锋系数放大。"
+  },
+  {
+    "card": "zombie_nautilus",
+    "snapshot": "- 输入「水下/陆地每刻」→ 可观测：空气供给按上刻值-1 递减、到 300 上限；音效族按水下/陆地与幼体分支。"
+  },
+  {
+    "card": "zombie_nautilus",
+    "snapshot": "- 输入「繁殖」→ 可观测：生成幼体（尺寸系数 0.5）。"
+  }
+]

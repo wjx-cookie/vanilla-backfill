@@ -65,7 +65,8 @@
     "VillagerBabyModelMixin",
     "StriderBabyModelMixin",
     "WolfBabyModelMixin",
-    "RabbitBabyModelMixin"
+    "RabbitBabyModelMixin",
+    "GameRendererPostEffectMixin"
   ],
   "injectors": {
     "defaultRequire": 0
