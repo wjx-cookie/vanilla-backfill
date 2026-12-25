@@ -75,9 +75,9 @@ public final class SulfurFeatures {
     public static final class Speleothem extends Feature<NoneFeatureConfiguration> {
         public Speleothem() { super(NoneFeatureConfiguration.CODEC); }
         @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            WorldGenLevel level = ctx.getLevel();
-            BlockPos origin = ctx.getOrigin();
-            RandomSource random = ctx.getRandom();
+            WorldGenLevel level = ctx.level();
+            BlockPos origin = ctx.origin();
+            RandomSource random = ctx.random();
             BlockState base = SulfurFeatureData.baseBlock();
             BlockState pointed = SulfurFeatureData.pointedBlock();
             Boolean up = canBase(level, origin.above(), base);
@@ -115,9 +115,9 @@ public final class SulfurFeatures {
     public static final class SpeleothemCluster extends Feature<NoneFeatureConfiguration> {
         public SpeleothemCluster() { super(NoneFeatureConfiguration.CODEC); }
         @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            WorldGenLevel level = ctx.getLevel();
-            BlockPos origin = ctx.getOrigin();
-            RandomSource random = ctx.getRandom();
+            WorldGenLevel level = ctx.level();
+            BlockPos origin = ctx.origin();
+            RandomSource random = ctx.random();
             int radius = SulfurFeatureData.CLUSTER_RADIUS;
             BlockState base = SulfurFeatureData.baseBlock();
             BlockState pointed = SulfurFeatureData.pointedBlock();
@@ -149,8 +149,8 @@ public final class SulfurFeatures {
     public static final class SulfurPool extends Feature<NoneFeatureConfiguration> {
         public SulfurPool() { super(NoneFeatureConfiguration.CODEC); }
         @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            WorldGenLevel level = ctx.getLevel();
-            BlockPos origin = ctx.getOrigin();
+            WorldGenLevel level = ctx.level();
+            BlockPos origin = ctx.origin();
             BlockState sulfur = SulfurFeatureData.baseBlock();
             for (int dx = -2; dx <= 2; dx++) {
                 for (int dz = -2; dz <= 2; dz++) {
@@ -168,9 +168,9 @@ public final class SulfurFeatures {
     public static final class RootedSulfurSpring extends Feature<NoneFeatureConfiguration> {
         public RootedSulfurSpring() { super(NoneFeatureConfiguration.CODEC); }
         @Override public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> ctx) {
-            WorldGenLevel level = ctx.getLevel();
-            BlockPos origin = ctx.getOrigin();
-            RandomSource random = ctx.getRandom();
+            WorldGenLevel level = ctx.level();
+            BlockPos origin = ctx.origin();
+            RandomSource random = ctx.random();
             BlockState sulfur = SulfurFeatureData.baseBlock();
             level.setBlock(origin, sulfur, 2);
             for (int i = 0; i < SulfurFeatureData.ROOT_PLACEMENT_ATTEMPTS; i++) {

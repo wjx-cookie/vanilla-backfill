@@ -6,8 +6,10 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionSerializer;
@@ -164,6 +166,17 @@ public final class MiddleLayerPackResources implements PackResources {
     @Override
     public String packId() {
         return this.delegate.packId();
+    }
+
+    /** 1.21.1's PackResources.location() is an abstract native hook. */
+    @Override
+    public PackLocationInfo location() {
+        return this.delegate.location();
+    }
+
+    @Override
+    public Optional<net.minecraft.server.packs.KnownPack> knownPackInfo() {
+        return this.delegate.knownPackInfo();
     }
 
     @Override
