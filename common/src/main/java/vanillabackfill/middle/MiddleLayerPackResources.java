@@ -6,7 +6,6 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
-import java.util.Optional;
 import java.util.Set;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -174,9 +173,11 @@ public final class MiddleLayerPackResources implements PackResources {
         return this.delegate.location();
     }
 
+    /** 1.21.1's PackResources.getRootResource(String...) is an abstract
+     *  native hook (root-level files such as pack.png / pack.mcmeta). */
     @Override
-    public Optional<net.minecraft.server.packs.KnownPack> knownPackInfo() {
-        return this.delegate.knownPackInfo();
+    public IoSupplier<InputStream> getRootResource(String... segments) {
+        return this.delegate.getRootResource(segments);
     }
 
     @Override
