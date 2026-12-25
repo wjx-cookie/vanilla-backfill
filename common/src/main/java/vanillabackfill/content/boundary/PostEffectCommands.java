@@ -3,6 +3,7 @@ package vanillabackfill.content.boundary;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.Collection;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -65,7 +66,7 @@ public final class PostEffectCommands {
         dispatcher.register(root);
     }
 
-    private static int add(CommandContext<CommandSourceStack> ctx) {
+    private static int add(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
         ResourceLocation id = ResourceLocationArgument.getId(ctx, "posteffect");
         feedback(ctx, players, "commands.posteffect.add.success.single",
@@ -73,7 +74,7 @@ public final class PostEffectCommands {
         return players.size();
     }
 
-    private static int remove(CommandContext<CommandSourceStack> ctx) {
+    private static int remove(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
         ResourceLocation id = ResourceLocationArgument.getId(ctx, "posteffect");
         feedback(ctx, players, "commands.posteffect.remove.success.single",
@@ -81,7 +82,7 @@ public final class PostEffectCommands {
         return players.size();
     }
 
-    private static int clear(CommandContext<CommandSourceStack> ctx) {
+    private static int clear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
         CommandSourceStack src = ctx.getSource();
         if (players.size() == 1) {
@@ -96,7 +97,7 @@ public final class PostEffectCommands {
     }
 
     /** 1.21.1 has no per-player post-effect stack, so list is always empty. */
-    private static int list(CommandContext<CommandSourceStack> ctx) {
+    private static int list(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
         ctx.getSource().sendSuccess(() -> Component.translatable(
             "commands.posteffect.list.empty", target.getDisplayName()), false);
