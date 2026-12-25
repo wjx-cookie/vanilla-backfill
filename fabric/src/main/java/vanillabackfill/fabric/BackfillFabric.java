@@ -23,8 +23,11 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
     @Override
     public void onInitialize() {
         BackfillBootstrap.init();
-        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                vanillabackfill.content.boundary.PostEffectCommands.register(dispatcher));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            vanillabackfill.content.boundary.PostEffectCommands.register(dispatcher);
+            vanillabackfill.content.system.ComputeCommands.register(dispatcher);
+            vanillabackfill.content.system.EnvironmentAttributeSystem.registerCommand(dispatcher);
+        });
         registerCreativeTabs();
     }
 
@@ -79,6 +82,7 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
         vanillabackfill.content.Extras.register();
         vanillabackfill.content.Mounts.register();
         vanillabackfill.content.Sulfurs.register();
+        vanillabackfill.content.SpearRiders.register();
         FabricDefaultAttributeRegistry.register(
                 vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
                 vanillabackfill.content.palegarden.CreakingMob.createAttributes());

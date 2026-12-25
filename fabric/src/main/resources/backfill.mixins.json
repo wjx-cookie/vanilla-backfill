@@ -38,7 +38,8 @@
     "AnimalSoundVariantStepMixin",
     "JukeboxPlaylistBlockMixin",
     "JukeboxPlaylistBlockEntityMixin",
-    "PotionBrewingFreezingMixin"
+    "PotionBrewingFreezingMixin",
+    "ServerPlayerPostEffectMixin"
   ],
   "server": [],
   "client": [

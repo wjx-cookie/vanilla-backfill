@@ -4,7 +4,10 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import java.util.Collection;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -12,26 +15,19 @@ import net.minecraft.commands.arguments.ResourceLocationArgument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import vanillabackfill.content.system.PostEffectStack;
 
 /** Card posteffect: 26.4 PostEffectCommand.java (decompiled) registers
  *  /posteffect add|clear|list|remove at CommandPermissionLevels
  *  .LEVEL_GAMEMASTERS with EntityArgument.players()/player(),
- *  IdentifierArgument.id(), SuggestPostEffects and CommandResponseTracker,
- *  emitting the 11 exact commands.posteffect.* translation keys.
- *  1.21.1 HAS the exact native command carriers: CommandDispatcher,
- *  Commands.literal/argument, CommandSourceStack.hasPermission(int),
- *  EntityArgument.players()/player(), ResourceLocationArgument.id() and
- *  Component.translatable / sendSuccess(Supplier, boolean). So the 4-branch
- *  command tree, GAMEMASTERS permission and the exact feedback chain ARE
- *  landed (the 11 lang values are injected verbatim into the additive
- *  backfill namespace by inject_assets.py).
- *  1.21.1 has NO post_effect registry, ServerPlayer.addPostEffect /
- *  clearPostEffects / removePostEffect, CommandResponseTracker or client
- *  post-processing stack: the effect stack itself and client rendering are
- *  an explicit 26.4-only boundary (docs/known_diffs.md), not an invented
- *  lookalike. The command feedback layer does not mutate player state. */
+ *  IdentifierArgument.id() and CommandResponseTracker, emitting
+ *  commands.posteffect.* feedback (add/clear/remove broadcast true,
+ *  list broadcast false, list returns the effect count).
+ *  1.21.1 HAS the exact native Brigadier carriers and additive lang; the
+ *  per-player effect stack and CommandResponseTracker are supplied by our
+ *  own PostEffectStack + duck instead of replacing vanilla classes.
+ *  Client-side post-effect rendering is still an explicit gap. */
 public final class PostEffectCommands {
-    /** 26.4 CommandPermissionLevels.LEVEL_GAMEMASTERS == 2. */
     public static final int LEVEL_GAMEMASTERS = 2;
     public static final String ROOT = "posteffect";
     public static final java.util.List<String> BRANCHES =
@@ -43,6 +39,13 @@ public final class PostEffectCommands {
         "commands.posteffect.list.empty", "commands.posteffect.list.success",
         "commands.posteffect.remove.failed", "commands.posteffect.remove.success.single",
         "commands.posteffect.remove.success.multiple");
+
+    private static final SimpleCommandExceptionType ERROR_ADD_FAILED =
+        new SimpleCommandExceptionType(Component.translatable("commands.posteffect.add.failed"));
+    private static final SimpleCommandExceptionType ERROR_CLEAR_FAILED =
+        new SimpleCommandExceptionType(Component.translatable("commands.posteffect.clear.failed"));
+    private static final SimpleCommandExceptionType ERROR_REMOVE_FAILED =
+        new SimpleCommandExceptionType(Component.translatable("commands.posteffect.remove.failed"));
 
     private PostEffectCommands() {}
 
@@ -69,50 +72,69 @@ public final class PostEffectCommands {
     private static int add(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
         ResourceLocation id = ResourceLocationArgument.getId(ctx, "posteffect");
-        feedback(ctx, players, "commands.posteffect.add.success.single",
-            "commands.posteffect.add.success.multiple", id, true);
-        return players.size();
+        int changed = 0;
+        for (ServerPlayer p : players) if (PostEffectStack.add(p, id)) changed++;
+        if (changed == 0) throw ERROR_ADD_FAILED.create();
+        feedback(ctx, "commands.posteffect.add.success.single",
+            "commands.posteffect.add.success.multiple", players, id, true);
+        return changed;
     }
 
     private static int remove(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
         ResourceLocation id = ResourceLocationArgument.getId(ctx, "posteffect");
-        feedback(ctx, players, "commands.posteffect.remove.success.single",
-            "commands.posteffect.remove.success.multiple", id, true);
-        return players.size();
+        int changed = 0;
+        for (ServerPlayer p : players) if (PostEffectStack.remove(p, id)) changed++;
+        if (changed == 0) throw ERROR_REMOVE_FAILED.create();
+        feedback(ctx, "commands.posteffect.remove.success.single",
+            "commands.posteffect.remove.success.multiple", players, id, true);
+        return changed;
     }
 
     private static int clear(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         Collection<ServerPlayer> players = EntityArgument.getPlayers(ctx, "targets");
+        int changed = 0;
+        for (ServerPlayer p : players) if (PostEffectStack.clear(p)) changed++;
+        if (changed == 0) throw ERROR_CLEAR_FAILED.create();
         CommandSourceStack src = ctx.getSource();
-        if (players.size() == 1) {
+        if (changed == 1) {
             ServerPlayer p = players.iterator().next();
             src.sendSuccess(() -> Component.translatable(
                 "commands.posteffect.clear.success.single", p.getDisplayName()), true);
-        } else if (!players.isEmpty()) {
+        } else {
             src.sendSuccess(() -> Component.translatable(
-                "commands.posteffect.clear.success.multiple", players.size()), true);
+                "commands.posteffect.clear.success.multiple", changed), true);
         }
-        return players.size();
+        return changed;
     }
 
-    /** 1.21.1 has no per-player post-effect stack, so list is always empty. */
+    /** 26.4: empty text or "size + comma-joined names", returns count,
+     *  broadcast false. */
     private static int list(CommandContext<CommandSourceStack> ctx) throws CommandSyntaxException {
         ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
+        Set<ResourceLocation> effects = PostEffectStack.list(target);
+        if (effects.isEmpty()) {
+            ctx.getSource().sendSuccess(() -> Component.translatable(
+                "commands.posteffect.list.empty", target.getDisplayName()), false);
+            return 0;
+        }
+        String names = effects.stream().map(ResourceLocation::toString)
+            .collect(Collectors.joining(", "));
         ctx.getSource().sendSuccess(() -> Component.translatable(
-            "commands.posteffect.list.empty", target.getDisplayName()), false);
-        return 0;
+            "commands.posteffect.list.success", target.getDisplayName(), effects.size(), names), false);
+        return effects.size();
     }
 
     private static void feedback(CommandContext<CommandSourceStack> ctx,
-            Collection<ServerPlayer> players, String single, String multiple,
+            String single, String multiple, Collection<ServerPlayer> players,
             ResourceLocation id, boolean broadcast) {
         CommandSourceStack src = ctx.getSource();
-        if (players.size() == 1) {
+        int changed = players.size();
+        if (changed == 1) {
             ServerPlayer p = players.iterator().next();
             src.sendSuccess(() -> Component.translatable(single, id, p.getDisplayName()), broadcast);
-        } else if (!players.isEmpty()) {
-            src.sendSuccess(() -> Component.translatable(multiple, id, players.size()), broadcast);
+        } else {
+            src.sendSuccess(() -> Component.translatable(multiple, id, changed), broadcast);
         }
     }
 }

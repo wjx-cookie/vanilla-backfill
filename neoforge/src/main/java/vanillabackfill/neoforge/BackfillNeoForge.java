@@ -57,6 +57,8 @@ public final class BackfillNeoForge {
      *  window; the /posteffect tree is registered in it. */
     private void onCommands(RegisterCommandsEvent event) {
         vanillabackfill.content.boundary.PostEffectCommands.register(event.getDispatcher());
+        vanillabackfill.content.system.ComputeCommands.register(event.getDispatcher());
+        vanillabackfill.content.system.EnvironmentAttributeSystem.registerCommand(event.getDispatcher());
     }
 
     private void onAttributes(EntityAttributeCreationEvent event) {
@@ -74,6 +76,10 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.DATA_COMPONENT_TYPE) {
             vanillabackfill.content.StorageBasics.registerComponents();
             vanillabackfill.content.sulfur.SulfurRegistries.registerComponents();
+            vanillabackfill.content.spearrider.SpearRiderMemories.registerComponent();
+        }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.MEMORY_MODULE_TYPE) {
+            vanillabackfill.content.spearrider.SpearRiderMemories.registerMemories();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.SOUND_EVENT) {
             vanillabackfill.content.vegetation.VegetationSounds.register();

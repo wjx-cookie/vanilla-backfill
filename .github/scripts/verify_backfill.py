@@ -2001,6 +2001,100 @@ if _zc is not None:
           "attribute/format values pinned, 26.4-only channels asserted absent")
 
 
+# ---- 5q. "no missing content" implementation batch -------------------------
+# The four cards previously closed as evidence-only (compute_command,
+# environment_attributes, zombie_horseman, posteffect effect stack) now have
+# real implementations on 1.21.1 native carriers. This axis pins their
+# structure so the landing cannot silently regress back to a boundary note.
+if _zc is not None:
+    _S = ROOT / "common/src/main/java/vanillabackfill/content"
+    def si(rel):
+        return code_only((_S / rel).read_text(encoding="utf-8"))
+    _res = ROOT / "common/src/main/resources"
+
+    # 1) compute_command: real /compute on NumberProviders/LootParams.
+    _compute = si("system/ComputeCommands.java")
+    for _lit in ("Commands.literal(COMMAND)", 'Commands.literal("integer")',
+                 'Commands.literal("float")', "NumberProviders.CODEC",
+                 "JsonOps.INSTANCE", "LootParams.Builder", "LootContext.Builder",
+                 "LootContextParamSets.EMPTY", "Mth.floor(original * scale)",
+                 "commands.compute.result.unnamed.exact",
+                 "commands.compute.result.unnamed.rounded",
+                 "commands.compute.result.unnamed.invalid",
+                 "Float.isFinite", "DEFAULT_SCALE = 1.0F"):
+        if _lit not in _compute:
+            errors.append("compute_command implementation missing " + _lit)
+
+    # 2) environment_attributes: 52-entry read-only registry + command.
+    _env = si("system/EnvironmentAttributeSystem.java")
+    for _lit in ("MappedRegistry<Attribute>", "REGISTRY.register(key,",
+                 "registerAttributes()", "BiomeSpecialEffects",
+                 "getSpecialEffects()", "Commands.literal(COMMAND)",
+                 '"environmentattribute"', '"visual/fog_end_distance"',
+                 '"visual/cloud_height"', "defaultValueOf"):
+        if _lit not in _env:
+            errors.append("environment_attributes implementation missing " + _lit)
+    _pinned = si("boundary/EnvironmentAttributeIds.java")
+    if len(re.findall(r'attr\("', _pinned)) != 52:
+        errors.append("environment_attributes: 52 pinned ids drifted")
+
+    # 3) posteffect: real per-player stack + duck mixin.
+    _stack = si("system/PostEffectStack.java")
+    for _lit in ("PostEffectDuck", "backfill$postEffects()", "add(", "remove(",
+                 "clear(", "list("):
+        if _lit not in _stack:
+            errors.append("posteffect stack implementation missing " + _lit)
+    _pec = si("boundary/PostEffectCommands.java")
+    for _lit in ("PostEffectStack.add", "PostEffectStack.remove",
+                 "PostEffectStack.clear", "PostEffectStack.list",
+                 "ERROR_ADD_FAILED", "ERROR_CLEAR_FAILED", "ERROR_REMOVE_FAILED",
+                 "commands.posteffect.list.success"):
+        if _lit not in _pec:
+            errors.append("posteffect command no longer drives the real stack: " + _lit)
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        _d = json.loads((ROOT / _f).read_text(encoding="utf-8"))
+        if "ServerPlayerPostEffectMixin" not in _d.get("mixins", []):
+            errors.append("posteffect duck mixin not wired into " + _f)
+
+    # 4) zombie_horseman: five memories, KINETIC_WEAPON, three Behaviors.
+    _mem = si("spearrider/SpearRiderMemories.java")
+    for _lit in ("spear_status", "spear_engage_time", "spear_fleeing_time",
+                 "spear_fleeing_position", "spear_charge_position",
+                 '"kinetic_weapon"', "DataComponentType.<Integer>builder()",
+                 "registerMemories()", "registerComponent()"):
+        if _lit not in _mem:
+            errors.append("zombie_horseman memories missing " + _lit)
+    for _cl, _lits in {
+        "SpearApproachBehavior.java": ("SPEAR_STATUS", "VALUE_ABSENT", "EntityTracker", "farEnough", "CHARGING"),
+        "SpearAttackBehavior.java": ("MIN_REPOSITION_DISTANCE = 6", "MAX_REPOSITION_DISTANCE = 7",
+                                     "startUsingItem", "LandRandomPos.getPosAway", "SpearStatus"),
+        "SpearRetreatBehavior.java": ("MIN_COOLDOWN_DISTANCE = 9", "MAX_COOLDOWN_DISTANCE = 11",
+                                      "MAX_FLEEING_TIME = 100", "LandRandomPos.getPosAway",
+                                      "eraseMemory")
+    }.items():
+        _t = si("spearrider/" + _cl)
+        for _l in _lits:
+            if _l not in _t:
+                errors.append("zombie_horseman " + _cl + " missing " + _l)
+    for _loader, _needle in (
+        ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java", "SpearRiders.register()"),
+        ("neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java", "SpearRiderMemories.registerMemories()")):
+        if _needle not in (ROOT / _loader).read_text(encoding="utf-8"):
+            errors.append("zombie_horseman behaviors not wired into " + _loader)
+
+    # Shared: the four new commands must be registered in both loaders.
+    for _loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+                    "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+        _t = (ROOT / _loader).read_text(encoding="utf-8")
+        for _needle in ("ComputeCommands.register", "EnvironmentAttributeSystem.registerCommand",
+                        "PostEffectCommands.register"):
+            if _needle not in _t:
+                errors.append("command wiring missing " + _needle + " in " + _loader)
+    print("no-missing-content batch: /compute, /environmentattribute, "
+          "posteffect stack, 5 memories + 3 spear behaviors checked")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot
