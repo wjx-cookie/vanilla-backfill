@@ -158,7 +158,8 @@ public final class MiddleLayerPackResources implements PackResources {
     }
 
     @Override
-    public <T> T getMetadataSection(MetadataSectionSerializer<T> serializer) {
+    public <T> T getMetadataSection(MetadataSectionSerializer<T> serializer)
+            throws java.io.IOException {
         return this.delegate.getMetadataSection(serializer);
     }
 
