@@ -1941,8 +1941,30 @@ if _zc is not None:
                 "data/minecraft/worldgen/material_rule/overworld/biome_surface/sulfur_caves.json"):
         if _df not in _zc.namelist():
             errors.append("sulphur_caves: 26.4 evidence missing " + _df)
-        if (_res / _df).is_file():
-            errors.append("sulphur_caves: 26.4-only data was injected " + _df)
+    # 1.21.1 RegistryDataLoader reads worldgen/biome/*.json natively: the
+    # 26.4 attributes-layer biome IS landed as a 1.21.1-shaped file.
+    _sb = _res / "data/minecraft/worldgen/biome/sulfur_caves.json"
+    if not _sb.is_file():
+        errors.append("sulphur_caves: lowered biome json missing")
+    else:
+        _d = json.loads(_sb.read_text(encoding="utf-8"))
+        if "attributes" in _d or not isinstance(_d.get("carvers"), dict):
+            errors.append("sulphur_caves: biome not lowered to 1.21.1 shape")
+        if _d.get("temperature") != 0.8 or _d.get("downfall") != 0.4:
+            errors.append("sulphur_caves: biome climate drifted")
+        _pg = _res / "data/minecraft/worldgen/biome/pale_garden.json"
+        _native = set()
+        if _pg.is_file():
+            for _step in json.loads(_pg.read_text(encoding="utf-8")).get("features", []):
+                _native.update(_step)
+        for _step in _d.get("features", []):
+            for _id in _step:
+                if _id not in _native:
+                    errors.append("sulphur_caves: unlanded placed feature " + _id)
+    # material_rule is a 26.4-only channel; still must not be injected.
+    _mr = "data/minecraft/worldgen/material_rule/overworld/biome_surface/sulfur_caves.json"
+    if (_res / _mr).is_file():
+        errors.append("sulphur_caves: 26.4-only material rule was injected")
     _biome = json.loads(_zc.read("data/minecraft/worldgen/biome/sulfur_caves.json"))
     _rule = json.loads(_zc.read("data/minecraft/worldgen/material_rule/overworld/biome_surface/sulfur_caves.json"))
     for _f in ("attributes", "carvers", "downfall", "effects", "features",

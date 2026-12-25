@@ -3122,3 +3122,107 @@ cold.json 五条修饰序列、两个 26.4-only 数据文件与 archetype/pack_f
 与 `environment_attributes` 是精确常量/证据落地，另外四卡的 26.4-only
 整套系统按"边界登记 + 阴性断言"闭环——**登记不等于功能等价**，每卡的
 不落地清单已逐条写在上面，不以"已推进"掩盖缺口。
+
+## 不砍功能批次：把"证据登记"升级为真实现
+
+用户口径：不能缺内容、尽量实现、不允许砍功能。上一批把 4 张 26.4-only
+系统卡按"精确证据钉住 + 阴性断言"闭环，这在功能口径下是不够的。本轮逐卡
+重新实搜 1.21.1 源码树（`_src1211_files.json` 20611 路径、
+`_spec/src1211/` 精读源码、`mappings.mcio.dev/1.21.1` 方法表），发现其中
+多项其实有**原生承载**，此前的"不落地"判定过于保守，现更正并落地。
+
+### 1. compute_command：真 `/compute` 命令（不再只钉证据）
+1.21.1 有完整的数值提供器链：`NumberProviders.CODEC`（`Codec<
+NumberProvider>`，含 constant/uniform/binomial/score/storage/enchantment
+_level 六类）、`NumberProvider.getFloat/getInt(LootContext)`、
+`LootParams.Builder(ServerLevel).create(LootContextParamSet)`、
+`LootContext.Builder(LootParams).create(Optional)`、
+`LootContextParamSets.EMPTY`、Brigadier 与 `FloatArgumentType`。
+`ComputeCommands` 注册 `/compute integer <provider>` 与
+`/compute float <provider> [scale]`（权限 2），按 26.4 `ComputeCommand.java`
+的分支顺序、求值顺序（integer 先造战利品上下文再取提供者；float 反之）、
+`Mth.floor(original * scale)`、有限性检查、exact/rounded 与
+`named/unnamed.invalid` 异常逐值实现。
+**显式 A→B**：26.4 `ContextFloatProviderArgument`/`ContextIntProviderArgument`
+用 `StringArgumentType` 承载 `NumberProviders.CODEC` 形状的 JSON 字符串
+（inline 常量或 `{"type":"minecraft:uniform",...}`），不是 26.4 的同款
+参数类型；反馈键沿用 26.4 `translatableEscape`（26.4 `en_us.json` 本身
+没有这些键，故不注入文本）。
+
+### 2. environment_attributes：52 条注册表 + `/environmentattribute`
+1.21.1 有 `MappedRegistry` 公有构造与 `register(ResourceKey, T,
+RegistrationInfo)`、`BiomeSpecialEffects` 全套 getter、Brigadier。
+`EnvironmentAttributeSystem` 自建 key 为 `minecraft:environment_attribute`
+的只读注册表，把 52 个精确 26.4 id 与 `defaultValue(...)` 表达式注册进去；
+`value(id, level, pos)` 从原生 `level.getBiome(pos).value()
+.getSpecialEffects()` 读取雾色/水雾色/天色/环境音/背景音乐/环境粒子，其余
+返回钉住的默认值；`/environmentattribute list|get` 输出 `属性=最终值` 与
+逐层（default / biome_effects）条目。
+**边界**：26.4 的层修饰器/空间插值、loot 条件与数字提供器、52 条里的
+非原生效果消费链仍未接线，逐级写在 5p 轴与本段，不冒充等价。
+
+### 3. posteffect：真实玩家效果栈
+新增 `ServerPlayerPostEffectMixin`（duck 加字段，不替换任何原版方法）与
+`PostEffectStack`；`PostEffectCommands` 不再只发文本：add/remove/clear 真
+改玩家栈、全失败时抛 26.4 的 `*.failed`，成功发 single/multiple 文本
+（广播真），list 返回效果数、输出 `大小 + 逗号连接的名字串`（广播假）。
+**边界**：客户端后处理渲染与网络同步未落地（服务端栈已生效）。
+
+### 4. zombie_horseman：5 记忆模块 + 3 个 Behavior 真类
+1.21.1 有 `MemoryModuleType` 公有 `(Optional<Codec<U>>)` 构造、
+`BuiltInRegistries.MEMORY_MODULE_TYPE`、`DataComponentType.builder()`、
+`Behavior<PathfinderMob>` 全套钩子、`Brain.setMemory/eraseMemory/getMemory`、
+`EntityTracker`、`LandRandomPos`。`SpearRiderMemories` 注册 5 个 26.4 记忆
+模块与 `minecraft:kinetic_weapon` 组件；`SpearApproachBehavior` /
+`SpearAttackBehavior` / `SpearRetreatBehavior` 按 26.4 三个 `.java` 逐方法
+重写（状态机 APPROACH/CHARGING/RETREAT、6/7 重新定位距离、9/11 冷却、
+100 刻逃跑、骑乘补偿 2、`LOOK_TARGET` 与导航、stop 清理各记忆）。
+**显式降维**：`checkExtraStartConditions` 用 1.21.1 的 2 参签名；
+`Mob.chargeSpeedModifier()` 不存在，用原生默认 1.0F；
+`LandRandomPos.getPosAway` 26.4 的 5 参（double 距离 + 搜索深度）降到
+1.21.1 的 4 参（int 半径），距离表达式逐值保留并取整；
+`KineticWeapon` record 降为 `DataComponentType<Integer>`（使用时长）。
+**边界**：骑手生成条目与把三个 Behavior 挂进具体实体 Brain 的入口依赖
+26.4 `MobSpawnSettingsModifier`，未强行改 1.21.1 原版刷怪表。
+
+### 5. sulphur_caves：群系数据真落地（更正此前阴性断言）
+实搜发现 1.21.1 `RegistryDataLoader` 原生读
+`data/<ns>/worldgen/biome/*.json`——项目此前已用
+`pale_garden_convert.convert_biome` 注入 `worldgen/biome/pale_garden.json`
+并由 `OverworldBiomeBuilderMixin` 挂气候表。上批把
+`worldgen/biome/sulfur_caves.json` 判为"26.4-only 通道、不注入"是错的。
+现用同一个 `convert_biome` 把 26.4 的 attributes 层群系降成 1.21.1 形状
+（去 `attributes`、颜色转 int、`carvers` list→`{"air":...}`、
+`natural_mob_spawns` → `spawners`/`spawn_costs`），注入
+`data/minecraft/worldgen/biome/sulfur_caves.json`，可被 1.21.1 数据包加载、
+`/fillbiome minecraft:sulfur_caves` 与结构引用使用。
+**显式降维**：`features` 里 6 个 26.4-only placed feature（
+`rooted_sulfur_spring`、`sulfur_pool`、`sulfur_spike_cluster`、
+`sulfur_spike` 等）按"1.21.1 已落地 id 白名单"过滤并逐条记为 data gap，
+否则未解析的 Holder 会让整个数据包加载失败；`material_rule` 仍是 26.4-only
+通道，不注入；群系不加入 `OverworldBiomeBuilder` 气候表（卡要求不改动
+1.21.1 已有群系的生成结果）。verify 5p 轴已从"不得注入"改为"必须注入且
+形状降维、feature 全在白名单内"。
+
+### 6. cold_sulfur_cube 与 data_format_26_4：自研注册表 + 真位置效果
+`SulfurCubeArchetypes` 用 1.21.1 `MappedRegistry` 注册 13 个精确原型 id 与
+各自物品标签值（cold = `minecraft:blue_ice`），cold 的完整 26.4 值由
+`ColdSulfurCube` 钉住；`SulfurCube.tick()` 覆写实现 cold.json 的
+`replace_disk` 位置效果：在地且无载具时，半径 3.0、偏移 (0,-1,0) 的圆盘
+把水源方块换成 `frosted_ice`（age=0），要求上方空气、无遮挡，发
+`GameEvent.BLOCK_PLACE`。这就是 `data_format_26_4` 里
+`sulfur_cube_archetype` 动态注册项的真实承载，不再是死证据。
+**边界**：其余 12 个原型的字段值、推动音效阈值/冷却、原型匹配驱动实体
+属性的链路仍未接线；`pack_format`/`DataVersion` 按卡要求继续剔除。
+
+**验收**：新增 verify 5q 轴钉住四条实现（`/compute` 的 NumberProviders/
+LootParams 链、`/environmentattribute` 的 52 条注册表与原生 effects、
+posteffect 栈与 duck mixin、5 记忆模块 + 3 Behavior 的逐值常量与双端接线），
+并保留 5p 轴的阴性断言（archetype json、material_rule、pack_format）。
+`sulphur_caves` 的 5p 断言改为正向校验。本地注入与 verify 全过。
+
+**仍欠（如实列出，不以"已推进"掩盖）**：compute 的 26.4 同款参数类型、
+environment_attributes 的层插值/loot 接线、posteffect 客户端渲染与同步、
+骑手生成条目与 Brain 挂接、硫黄 6 个 placed feature、其余 12 个原型字段、
+potent_sulfur 客户端粒子与弹射、speleothem 大型地物放置、abandoned_camp
+18 变种自然生成、273 条 `待判定` bugfix、行为验收三轴与 Via 一起装实测。

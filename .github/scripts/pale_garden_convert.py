@@ -394,6 +394,10 @@ def channels(exists, read):
     put("trim_material/resin.json", convert_trim_material)
     put("advancement/adventure/heart_transplanter.json", convert_advancement)
     put("worldgen/biome/pale_garden.json", convert_biome)
+    # Card sulphur_caves: 1.21.1's RegistryDataLoader reads
+    # data/<ns>/worldgen/biome/*.json natively (pale_garden already uses it),
+    # so the 26.4 attributes-layer biome is lowered with the same converter.
+    put("worldgen/biome/sulfur_caves.json", convert_biome)
     for n in FEATURE_NAMES:
         put("worldgen/configured_feature/" + n + ".json", convert_feature,
             "worldgen/feature/" + n + ".json")

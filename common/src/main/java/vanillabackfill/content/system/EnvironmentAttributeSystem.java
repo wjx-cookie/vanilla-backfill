@@ -101,9 +101,9 @@ public final class EnvironmentAttributeSystem {
             case "visual/water_fog_color": return Integer.toHexString(fx.getWaterFogColor());
             case "visual/sky_color": return Integer.toHexString(fx.getSkyColor());
             case "audio/background_music":
-                return fx.getBackgroundMusic().map(m -> m.getEvent().getLocation().toString()).orElse("none");
+                return fx.getBackgroundMusic().map(m -> m.getEvent().value().getLocation().toString()).orElse("none");
             case "audio/ambient_sounds":
-                return fx.getAmbientSound().map(s -> s.getEvent().getLocation().toString()).orElse("none");
+                return fx.getAmbientLoopSoundEvent().map(h -> h.value().getLocation().toString()).orElse("none");
             case "visual/ambient_particles":
                 return fx.getAmbientParticleSettings().map(p -> p.toString()).orElse("[]");
             default: return attr.defaultValue();

@@ -48,7 +48,7 @@ public final class SpearAttackBehavior extends Behavior<PathfinderMob> {
         return Optional.ofNullable(mob.getMainHandItem().get(SpearRiderMemories.KINETIC_WEAPON)).orElse(0);
     }
 
-    @Override protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob body, long timestamp) {
+    @Override protected boolean checkExtraStartConditions(ServerLevel level, PathfinderMob body) {
         return body.getBrain().getMemory(SpearRiderMemories.SPEAR_STATUS).orElse(SpearStatus.APPROACH)
                 == SpearStatus.CHARGING && this.ableToAttack(body) && !body.isUsingItem();
     }

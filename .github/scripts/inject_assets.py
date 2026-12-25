@@ -820,6 +820,31 @@ for tag in BIOME_TAGS:
 # The converter reports every shape 1.21.1 cannot express; those are printed
 # as explicit gaps and recorded in docs/known_diffs.md, never silently dropped.
 converted_data = pale_garden_convert.channels(data_exists, read_data)
+# sulphur_caves references 26.4-only placed features (rooted_sulfur_spring,
+# sulfur_pool, sulfur_spike_cluster, sulfur_spike). 1.21.1's biome codec
+# resolves every feature id as a Holder<PlacedFeature>; unresolved ids abort
+# the whole data-pack load. Keep only the ids already landed in 1.21.1 (the
+# pale_garden biome's feature set is the verified native baseline) and log
+# each dropped id as an explicit gap instead of silently discarding it.
+_sulfur = "worldgen/biome/sulfur_caves.json"
+if _sulfur in converted_data:
+    _native = set()
+    _pg = json.loads(converted_data["worldgen/biome/pale_garden.json"])
+    for _step in _pg.get("features", []):
+        _native.update(_step)
+    _sb = json.loads(converted_data[_sulfur])
+    _kept = []
+    for _step in _sb.get("features", []):
+        _out = []
+        for _id in _step:
+            if _id in _native:
+                _out.append(_id)
+            else:
+                pale_garden_convert.GAPS.append(
+                    "sulfur_caves biome drops unlanded placed feature " + _id)
+        _kept.append(_out)
+    _sb["features"] = _kept
+    converted_data[_sulfur] = json.dumps(_sb, indent=2, ensure_ascii=False)
 for rel, cv in converted_data.items():
     write("data/minecraft/" + rel, cv)
     stats["converted_data"] += 1

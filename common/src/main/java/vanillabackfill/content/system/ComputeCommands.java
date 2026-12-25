@@ -2,7 +2,7 @@ package vanillabackfill.content.system;
 
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.FloatArgument;
+import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -61,8 +61,8 @@ public final class ComputeCommands {
             .then(Commands.literal("float")
                 .then(Commands.argument("provider", StringArgumentType.string())
                     .executes(ctx -> computeFloat(ctx, DEFAULT_SCALE))
-                    .then(Commands.argument("scale", FloatArgument.floatArg())
-                        .executes(ctx -> computeFloat(ctx, FloatArgument.getFloat(ctx, "scale")))))));
+                    .then(Commands.argument("scale", FloatArgumentType.floatArg())
+                        .executes(ctx -> computeFloat(ctx, FloatArgumentType.getFloat(ctx, "scale")))))));
     }
 
     /** 1.21.1 NumberProviders.CODEC is the native carrier of 26.4's
