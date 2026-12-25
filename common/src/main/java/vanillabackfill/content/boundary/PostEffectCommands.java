@@ -76,7 +76,7 @@ public final class PostEffectCommands {
         for (ServerPlayer p : players) if (PostEffectStack.add(p, id)) changed++;
         if (changed == 0) throw ERROR_ADD_FAILED.create();
         feedback(ctx, "commands.posteffect.add.success.single",
-            "commands.posteffect.add.success.multiple", players, id, true);
+            "commands.posteffect.add.success.multiple", players, id, changed, true);
         return changed;
     }
 
@@ -87,7 +87,7 @@ public final class PostEffectCommands {
         for (ServerPlayer p : players) if (PostEffectStack.remove(p, id)) changed++;
         if (changed == 0) throw ERROR_REMOVE_FAILED.create();
         feedback(ctx, "commands.posteffect.remove.success.single",
-            "commands.posteffect.remove.success.multiple", players, id, true);
+            "commands.posteffect.remove.success.multiple", players, id, changed, true);
         return changed;
     }
 
@@ -102,8 +102,9 @@ public final class PostEffectCommands {
             src.sendSuccess(() -> Component.translatable(
                 "commands.posteffect.clear.success.single", p.getDisplayName()), true);
         } else {
+            int finalChanged = changed;
             src.sendSuccess(() -> Component.translatable(
-                "commands.posteffect.clear.success.multiple", changed), true);
+                "commands.posteffect.clear.success.multiple", finalChanged), true);
         }
         return changed;
     }
@@ -127,9 +128,8 @@ public final class PostEffectCommands {
 
     private static void feedback(CommandContext<CommandSourceStack> ctx,
             String single, String multiple, Collection<ServerPlayer> players,
-            ResourceLocation id, boolean broadcast) {
+            ResourceLocation id, int changed, boolean broadcast) {
         CommandSourceStack src = ctx.getSource();
-        int changed = players.size();
         if (changed == 1) {
             ServerPlayer p = players.iterator().next();
             src.sendSuccess(() -> Component.translatable(single, id, p.getDisplayName()), broadcast);
