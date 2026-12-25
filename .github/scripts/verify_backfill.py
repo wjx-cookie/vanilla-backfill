@@ -1957,6 +1957,10 @@ if _zc is not None:
         if _pg.is_file():
             for _step in json.loads(_pg.read_text(encoding="utf-8")).get("features", []):
                 _native.update(_step)
+        # The self-researched Feature carriers let the six 26.4-only placed
+        # features be injected for real, so they are landed ids now.
+        for _pf in (_res / "data/minecraft/worldgen/placed_feature").glob("*.json"):
+            _native.add("minecraft:" + _pf.stem)
         for _step in _d.get("features", []):
             for _id in _step:
                 if _id not in _native:
@@ -2222,6 +2226,97 @@ if _zc is not None:
     print("no-cutting batch: 5 lowered post effects, %d exact archetype rows, "
           "via layer (767->778), runtime pack rule, %d expected snapshots, "
           "302 bugfix triage entries checked" % (len(_rows), len(_got_set)))
+
+
+# ---- 5s. middle layer, sulfur worldgen, potent_sulfur --------------------
+if _zc is not None:
+    import sys
+    sys.path.insert(0, str(ROOT / ".github/scripts"))
+    _res = ROOT / "common/src/main/resources"
+    def sj(rel):
+        return code_only((ROOT / "common/src/main/java" / rel).read_text(encoding="utf-8"))
+
+    # 1) Middle layer: real PackResources + two native insertion points.
+    _ml = sj("vanillabackfill/middle/MiddleLayerPackResources.java")
+    for _lit in ("implements PackResources", "getResource(PackType",
+                 "listResources(PackType", "getNamespaces(PackType",
+                 "getMetadataSection(MetadataSectionSerializer",
+                 '"pack.mcmeta"', '"models/item/"', '"items/"',
+                 "MiddleLayerPackMetadata.toPackFormat", "lowerItemModel"):
+        if _lit not in _ml:
+            errors.append("middle layer PackResources missing " + _lit)
+    _pr = sj("vanillabackfill/mixin/PackRepositoryMixin.java")
+    for _lit in ("openAllSelected", "CallbackInfoReturnable",
+                 "MiddleLayerPackResources", "ci.setReturnValue"):
+        if _lit not in _pr:
+            errors.append("middle layer repository insertion missing " + _lit)
+    _pm = sj("vanillabackfill/mixin/PackReadMetadataMixin.java")
+    for _lit in ("readPackMetadata", "PackCompatibility.COMPATIBLE",
+                 "FeatureFlags.DEFAULT_FLAGS", "MiddleLayerPackMetadata.toPackFormat",
+                 '"min_format"', '"max_format"'):
+        if _lit not in _pm:
+            errors.append("middle layer metadata gate missing " + _lit)
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        _d = json.loads((ROOT / _f).read_text(encoding="utf-8"))
+        for _m in ("PackRepositoryMixin", "PackReadMetadataMixin"):
+            if _m not in _d.get("mixins", []):
+                errors.append("middle layer mixin not wired: " + _m)
+
+    # 2) sulfur worldgen: 4 self-researched Features + all 9 data files.
+    _sf = sj("vanillabackfill/content/worldgen/SulfurFeatures.java")
+    for _lit in ("extends Feature<NoneFeatureConfiguration>", "speleothem_cluster",
+                 "rooted_sulfur_spring", "sulfur_pool",
+                 "SpeleothemBlock.TIP_DIRECTION", "SpeleothemThickness.TIP",
+                 "Registry.register(BuiltInRegistries.FEATURE"):
+        if _lit not in _sf:
+            errors.append("sulfur Feature carrier missing " + _lit)
+    _sd = sj("vanillabackfill/content/worldgen/SulfurFeatureData.java")
+    for _lit in ("CHANCE_OF_TALLER_GENERATION = 0.2F", "CLUSTER_RADIUS",
+                 "ROOT_PLACEMENT_ATTEMPTS = 20", "REPLACEABLE"):
+        if _lit not in _sd:
+            errors.append("sulfur feature data missing " + _lit)
+    import pale_garden_convert
+    _sw = pale_garden_convert.sulfur_worldgen_channels(
+        lambda r: ("data/minecraft/" + r) in _zc.namelist(),
+        lambda r: _zc.read("data/minecraft/" + r).decode("utf-8"))
+    if len(_sw) != 9:
+        errors.append("sulfur worldgen: expected 9 lowered data files, got %d" % len(_sw))
+    for _rel, _text in _sw.items():
+        _got = _res / ("data/minecraft/" + _rel)
+        # the injector writes converted_data under data/minecraft/<rel>
+        if not _got.is_file():
+            errors.append("sulfur worldgen data missing " + _rel)
+        elif _got.read_text(encoding="utf-8").strip() != _text.strip():
+            errors.append("sulfur worldgen data drifted " + _rel)
+    _biome = _res / "data/minecraft/worldgen/biome/sulfur_caves.json"
+    if _biome.is_file():
+        _bd = json.loads(_biome.read_text(encoding="utf-8"))
+        _ids = [i for step in _bd.get("features", []) for i in step]
+        for _n in ("rooted_sulfur_spring", "sulfur_pool", "sulfur_spike",
+                   "sulfur_spike_cluster", "patch_tall_grass_2"):
+            if "minecraft:" + _n not in _ids:
+                errors.append("sulfur_caves biome still filters " + _n)
+    else:
+        errors.append("sulfur_caves lowered biome missing")
+    for _loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+                    "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+        if "SulfurFeatures.register()" not in (ROOT / _loader).read_text(encoding="utf-8"):
+            errors.append("SulfurFeatures not wired into " + _loader)
+
+    # 3) potent_sulfur: five 26.4 methods carried on 1.21.1 native hooks.
+    _ps = sj("vanillabackfill/content/sulfur/PotentSulfurBlock.java")
+    for _lit in ("validBlockState(BlockState", "getStateForPlacement(BlockPlaceContext",
+                 "protected BlockState updateShape", "protected void onPlace",
+                 "animateTick(BlockState", "triggerEvent(BlockState",
+                 "CAUSES_CONTINUOUS_GEYSER_ERUPTIONS", "CAUSES_PERIODIC_GEYSER_ERUPTIONS",
+                 "block.potent_sulfur.noxious_gas", "GameEvent.BLOCK_ACTIVATE",
+                 "level.blockEvent(pos, this, 0, 0)", "waitingCountdown = -1"):
+        if _lit not in _ps:
+            errors.append("potent_sulfur block behavior missing " + _lit)
+    print("middle-layer/worldgen/potent_sulfur batch: PackResources + 2 insertion "
+          "points, 4 Feature carriers, %d lowered data files, 5-state block checked"
+          % len(_sw))
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

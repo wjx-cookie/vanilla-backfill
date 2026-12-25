@@ -81,6 +81,9 @@ public final class BackfillNeoForge {
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.MEMORY_MODULE_TYPE) {
             vanillabackfill.content.spearrider.SpearRiderMemories.registerMemories();
         }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
+            vanillabackfill.content.worldgen.SulfurFeatures.register();
+        }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.SOUND_EVENT) {
             vanillabackfill.content.vegetation.VegetationSounds.register();
             vanillabackfill.content.ghasts.GhastsSounds.register();

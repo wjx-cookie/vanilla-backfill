@@ -412,3 +412,62 @@ def channels(exists, read):
         put("tags/banner_pattern/pattern_item/" + n + ".json", lambda raw: dumps(json.loads(raw)))
         put("advancement/recipes/misc/" + n + "_banner_pattern.json", convert_advancement)
     return out
+
+
+# ---- sulphur_caves worldgen channels (cards sulphur_caves / sulfur_spike /
+# speleothem): 1.21.1 RegistryDataLoader reads worldgen/configured_feature/
+# and worldgen/placed_feature/ natively. 26.4 keeps configured features in
+# worldgen/feature/ and uses 26.4-only Feature types (speleothem,
+# speleothem_cluster, sequence, root_system), which 1.21.1's
+# BuiltInRegistries.FEATURE cannot resolve. The four self-researched
+# Feature carriers are registered under the additive backfill: namespace by
+# SulfurFeatures, so the exact 26.4 files are lowered to those ids instead
+# of being filtered out as "unlanded".
+SULFUR_FEATURES = ("rooted_sulfur_spring", "sulfur_pool",
+                   "sulfur_spike", "sulfur_spike_cluster")
+SULFUR_PLACED = ("rooted_sulfur_spring", "sulfur_pool",
+                 "sulfur_spike", "sulfur_spike_cluster",
+                 "patch_tall_grass_2")
+SULFUR_FEATURE_TYPES = {
+    "minecraft:root_system": "backfill:rooted_sulfur_spring",
+    "minecraft:sequence": "backfill:sulfur_pool",
+    "minecraft:simple_random_selector": "backfill:speleothem",
+    "minecraft:speleothem": "backfill:speleothem",
+    "minecraft:speleothem_cluster": "backfill:speleothem_cluster",
+}
+
+
+def convert_sulfur_feature(raw):
+    """26.4 worldgen/feature/<id>.json -> 1.21.1 configured_feature shape."""
+    d = json.loads(raw)
+    t = d.get("type", "")
+    out = {"type": SULFUR_FEATURE_TYPES.get(t, "backfill:" + "speleothem"),
+           "config": {}}
+    gap("sulfur feature type " + str(t) + " lowered to " + out["type"]
+        + " (NoneFeatureConfiguration + SulfurFeatureData)")
+    return dumps(out)
+
+
+def convert_sulfur_placed(raw):
+    """26.4 placed_feature -> 1.21.1 placed_feature with backfill feature id."""
+    d = json.loads(raw)
+    # 1.21.1 Holder<ConfiguredFeature> points at data/<ns>/worldgen/
+    # configured_feature/<id>.json; the injector writes into data/minecraft/,
+    # so the configured-feature id stays minecraft:<id>. Only the FEATURE
+    # TYPE (inside configured_feature) moves to the backfill namespace.
+    out = {"feature": d.get("feature"),
+           "placement": [fix_predicate(p) for p in d.get("placement", [])]}
+    return dumps(out)
+
+
+def sulfur_worldgen_channels(exists, read):
+    out = {}
+    for n in SULFUR_FEATURES:
+        src = "worldgen/feature/" + n + ".json"
+        if exists(src):
+            out["worldgen/configured_feature/" + n + ".json"] = convert_sulfur_feature(read(src))
+    for n in SULFUR_PLACED:
+        src = "worldgen/placed_feature/" + n + ".json"
+        if exists(src):
+            out["worldgen/placed_feature/" + n + ".json"] = convert_sulfur_placed(read(src))
+    return out

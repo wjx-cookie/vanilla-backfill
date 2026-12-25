@@ -39,7 +39,9 @@
     "JukeboxPlaylistBlockMixin",
     "JukeboxPlaylistBlockEntityMixin",
     "PotionBrewingFreezingMixin",
-    "ServerPlayerPostEffectMixin"
+    "ServerPlayerPostEffectMixin",
+    "PackRepositoryMixin",
+    "PackReadMetadataMixin"
   ],
   "server": [],
   "client": [

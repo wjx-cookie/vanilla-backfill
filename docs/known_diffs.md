@@ -3306,3 +3306,88 @@ Feature 承载）、骑手生成条目与 Brain 挂接、posteffect 客户端网
 compute 的 26.4 同款参数类型、环境属性层插值/loot 接线、potent_sulfur
 客户端链、speleothem 大型地物、abandoned_camp 自然生成、273 条 bugfix
 逐条移植、行为验收三轴与 Via 一起装实测。
+
+## 不砍功能批次三：中间层真落地、硫黄世界生成、强硫状态机
+
+用户核心思路「在所有包加载之前插一脚，强制转换到中间层，然后在自研部分
+上面作用」本轮不再是规则/fixture，而是真正挂进 1.21.1 原生加载链。
+
+### 1. 中间层（用户一直挂着的"插一脚"）
+实搜确认 1.21.1 原生链：`PackRepository.openAllSelected()` 返回
+`List<PackResources>` → `MultiPackResourceManager` 栈；`Pack.readPackMetadata`
+是 `static`，在 `PackMetadataSection.CODEC` 解析之前；`PackResources` 接口
+有 `getResource(PackType, ResourceLocation)` / `listResources` /
+`getNamespaces` / `getMetadataSection` / `packId` / `close`；
+`Pack$ResourcesSupplier.openPrimary(PackLocationInfo)` 返回 `PackResources`。
+- `MiddleLayerPackResources implements PackResources`：包装一个已选包，全
+  部方法 delegate，仅在两处 lazy 转换——`pack.mcmeta` 的 26.4
+  `min_format`/`max_format` → `pack_format` int（复用
+  `MiddleLayerPackMetadata` 的 104.0→104 规则），以及
+  `assets/<ns>/items/<id>.json` → `models/item/<id>.json`（26.4 物品模型
+  定义 → 1.21.1 模型路径，含 `minecraft:model` 的 parent/textures 降维）。
+  `listResources` 用 `putIfAbsent` 式栈顺序，delegate 优先。
+- `PackRepositoryMixin` 在 `openAllSelected` RETURN 用
+  `CallbackInfoReturnable.setReturnValue` 把**每个已选包**（含玩家后放的
+  26.4 包）包进中间层，再由原生 `MultiPackResourceManager` 建栈；我们的
+  additive `backfill` 命名空间按正常栈序在它上面作用。不替换任何原版类。
+- `PackReadMetadataMixin` 解决唯一的硬关口：`PackMetadataSection.CODEC`
+  会在包连 incompatible 都列不上之前拒绝 26.4 元数据。它在
+  `readPackMetadata` HEAD 自己读 `pack.mcmeta`、只对 26.4 形状用共享规则算
+  `pack_format`，然后构造原生 `Pack.Metadata`（`PackCompatibility.COMPATIBLE`
+  + `FeatureFlags.DEFAULT_FLAGS`），legacy 包原样走原版 codec。
+**边界**：中间层未做 26.4 std140 uniform / `.vsh`/core shader 的文本级
+适配，也不做 post_effect 的运行时翻译（那部分由构建期
+`post_effect_convert` 落地）；`getMetadataSection` 仍 delegate，协商走
+`getResource("pack.mcmeta")` 的字节改写。
+
+### 2. 硫黄 6 个 placed feature 真落地（更正"不注入"判定）
+实搜 1.21.1 源码树：`Feature<FC extends FeatureConfiguration>` 是抽象类
+（`Codec<FC>` + `place(FeaturePlaceContext<FC>)`），`RegistryDataLoader`
+原生读 `worldgen/configured_feature/` 与 `worldgen/placed_feature/`，
+`FeaturePlaceContext` 有 `getLevel/getOrigin/getRandom/getConfig`。26.4 的
+`SpeleothemFeature` 等是 `MapCodec` record 实现 `Feature` **接口**，类型
+不可直接搬，故做 A→B 自研承载：
+- `SulfurFeatures` 注册 4 个 `backfill:` 命名空间的 1.21.1 原生
+  `Feature<NoneFeatureConfiguration>`：`speleothem`（tip 方向判定、base
+  patch、1–2 高生长）、`speleothem_cluster`（半径/密度/高度偏置）、
+  `sulfur_pool`、`rooted_sulfur_spring`。生长用项目已落地的
+  `SpeleothemBlock.TIP_DIRECTION` / `THICKNESS` 属性，配置由
+  `SulfurFeatureData`（0.2F / 0.7F / 半径11 / 高4 / 20 次根尝试 /
+  replaceable 集合）承载。
+- `sulfur_worldgen_channels` 把 26.4 `worldgen/feature/*.json` 降成
+  `worldgen/configured_feature/*.json`（type 映射到 `backfill:` Feature），
+  把 5 个 `worldgen/placed_feature/*.json` 的 placement 谓词降维注入；
+  于是 `sulfur_caves` 群系的 features **不再过滤任何 id**，6 个原先
+  "unlanded" 的 placed feature 全部真生效，`patch_tall_grass_2` 一并落地。
+- `SulfurFeatures.register()` 接进 Fabric `onInitialize` 与 NeoForge
+  `Registries.FEATURE` 注册窗口。
+**显式降维**：`NoneFeatureConfiguration` 无字段，配置走静态表；26.4
+`SpeleothemUtils` / `LargeSpeleothemFeature` / cluster 的湿度和插值细节
+未逐方法等价，属近似，逐条留痕。verify 5p 轴白名单改成「已注入的
+placed_feature 文件集合」，5s 轴对 9 个数据文件逐字节对拍。
+
+### 3. potent_sulfur 五状态机补齐（不再只有注册骨架）
+`PotentSulfurBlock` 在已有的 `EnumProperty` / `BaseEntityBlock` 骨架上补齐
+26.4 的 5 个方法：`validBlockState`（水上方源 → DRY / 两个 geyser 标签
+→ CONTINUOUS / DORMANT / 否则 WET，含 `isSourceIfFluid` 与
+`resetCountdown` 等价的 `waitingCountdown = -1`）、`getStateForPlacement`、
+6 参 `updateShape`、`onPlace`（`blockEvent(0,0)` + 精确启动音效 +
+`GameEvent.BLOCK_ACTIVATE`）、`animateTick`（两次气泡 + 1/10
+`block.potent_sulfur.noxious_gas`）、`triggerEvent`（`eruptionTick`）。
+两个 26.4 `BlockTags.CAUSES_*_GEYSER_ERUPTIONS` 用 1.21.1 原生
+`TagKey.create` 承载（注入器已落地同名 tag json）。
+**显式降维**：8 参→6 参 `updateShape`；`GeyserParticleOptions` /
+`BlockEntityTicker.andThen` 组合链由已有 `PotentSulfurBlockEntity` 的两个
+ticker 承载；客户端 `SULFUR_BUBBLES` 粒子用原生 `BUBBLE` 承载。
+
+**验收**：新增 verify 5s 轴，钉住 PackResources 接口方法、两处插入点、
+4 个 Feature 类字面量、9 个降维数据文件逐字节、群系 features 不再过滤、
+双端接线，以及 `potent_sulfur` 的 5 个方法与精确音效 path。本地
+注入/verify 全过。
+
+**仍欠**：中间层 core shader 文本适配、`post_effect` 运行时翻译；
+骑手生成条目与 Brain 挂接；posteffect 客户端网络同步；compute 的 26.4
+同款参数类型；环境属性层插值/loot 接线；26.4 `SpeleothemUtils` 逐方法
+等价；potent_sulfur 的 `LAUNCH_ENTITY_TICKER` / 客户端 geyser plume；
+abandoned_camp 自然生成；273 条 bugfix 逐条移植；行为验收三轴与 Via
+一起装实测。
