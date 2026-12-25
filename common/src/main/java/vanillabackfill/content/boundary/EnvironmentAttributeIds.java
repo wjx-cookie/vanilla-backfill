@@ -76,6 +76,10 @@ public final class EnvironmentAttributeIds {
         attr("gameplay/baby_villager_activity", "Activity.IDLE");
     }
 
+    private static void attr(String id, String defaultExpression) {
+        ATTRIBUTES.put(id, defaultExpression);
+    }
+
     /** 1.21.1 native carrier for the biome-effects half of this system. */
     public static final String CARRIER = "net.minecraft.world.level.biome.BiomeSpecialEffects";
 
