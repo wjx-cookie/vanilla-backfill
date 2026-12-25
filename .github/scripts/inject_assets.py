@@ -580,6 +580,18 @@ extra_lang_keys = [
     # card advancement_uh_oh
     "advancements.husbandry.uh_oh.title",
     "advancements.husbandry.uh_oh.description",
+    # final seven-card batch: posteffect command feedback (11 exact 26.4 keys)
+    "commands.posteffect.add.failed",
+    "commands.posteffect.add.success.single",
+    "commands.posteffect.add.success.multiple",
+    "commands.posteffect.clear.failed",
+    "commands.posteffect.clear.success.single",
+    "commands.posteffect.clear.success.multiple",
+    "commands.posteffect.list.empty",
+    "commands.posteffect.list.success",
+    "commands.posteffect.remove.failed",
+    "commands.posteffect.remove.success.single",
+    "commands.posteffect.remove.success.multiple",
 ]
 incremental = pale_garden_convert.lang_entries(
         lang, (IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS

@@ -12,6 +12,8 @@ import net.minecraft.world.item.ItemStack;
 import vanillabackfill.BackfillBootstrap;
 import vanillabackfill.CreativeTabPlacements;
 import vanillabackfill.content.PaleGarden;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 
 /**
@@ -27,6 +29,7 @@ public final class BackfillNeoForge {
         modBus.addListener(RegisterEvent.class, this::onRegister);
         modBus.addListener(EntityAttributeCreationEvent.class, this::onAttributes);
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::onCreativeTab);
+        NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, this::onCommands);
     }
 
     /** NeoForge's BuildCreativeModeTabContentsEvent is the supported window
@@ -48,6 +51,12 @@ public final class BackfillNeoForge {
 
     private static Item item(String id) {
         return BuiltInRegistries.ITEM.get(ResourceLocation.withDefaultNamespace(id));
+    }
+
+    /** 1.21.1's RegisterCommandsEvent is the native command-dispatcher
+     *  window; the /posteffect tree is registered in it. */
+    private void onCommands(RegisterCommandsEvent event) {
+        vanillabackfill.content.boundary.PostEffectCommands.register(event.getDispatcher());
     }
 
     private void onAttributes(EntityAttributeCreationEvent event) {

@@ -3002,3 +3002,123 @@ guard seed / 创造栏 / exact-audio 门禁。本地注入与 verify 全过；�
 7 个，剩 **7 个**：`zombie_horseman`、`sulphur_caves`、`posteffect`、
 `compute_command`、`environment_attributes`、`cold_sulfur_cube`、
 `data_format_26_4`。
+
+## 承载核查先行：最后七卡（7 → 0）
+
+这一批和前三批不同：五张卡（`compute_command`、`environment_attributes`、
+`sulphur_caves`、`data_format_26_4`、`zombie_horseman` 的行为链）是 26.4 新增的
+**整套系统**，不是"1.21.1 里有同构类可以降维挂上去"的情形。仍按"先实搜再落码"
+逐卡核查：`_src1211_files.json`（1.21.1 源码 jar 全量 20611 路径）、
+`mappings.mcio.dev/1.21.1` 方法清单、26.4 `_audit/java/` 反编译源码、
+钉住 `client.jar` 的字节码/常量池/`lang/en_us.json`/数据清单。结论是：
+**能落地的承载照常落地，26.4-only 通道按精确证据钉住并做阴性断言，不自研等价、不注入死文件。**
+
+### 1. posteffect（命令与翻译键层，真实落地）
+26.4 `PostEffectCommand.java` 注册 `/posteffect add|clear|list|remove`，权限
+`CommandPermissionLevels.LEVEL_GAMEMASTERS`，参数 `EntityArgument.players()/
+player()` 与 `IdentifierArgument.id()`，反馈走 `CommandResponseTracker` 与 11 个
+`commands.posteffect.*` 翻译键。1.21.1 承载**精确存在**：`CommandDispatcher`、
+`Commands.literal/argument`、`CommandSourceStack.hasPermission(int)`、
+`EntityArgument.players()/player()`、`ResourceLocationArgument.id()`、
+`Component.translatable`、`sendSuccess(Supplier<Component>, boolean)`，以及
+additive `assets/backfill/lang/en_us.json` 不会覆盖原版语言表。
+`PostEffectCommands` 落地四分支命令树、权限级 2、single/multiple 成功文本
+（add/clear/remove 广播真，list 广播假）与返回效果数；11 个 26.4 翻译键
+逐字注入加性命名空间（verify 5p 轴逐键比对 26.4 `lang/en_us.json`）。
+**差异**：1.21.1 无 `post_effect` 注册表、`ServerPlayer.addPostEffect/
+clearPostEffects/removePostEffect`、`CommandResponseTracker` 与客户端后处理
+效果栈；效果状态增删与后处理渲染不落地（list 恒空表），命令骨架与反馈层
+不改动玩家状态，已在文档中如实标注，不是"假装生效"。
+
+### 2. compute_command（26.4-only 参数体系，精确证据钉住）
+26.4 `ComputeCommand.java` 依赖 `ContextFloatProviderArgument` /
+`ContextIntProviderArgument` / `LootContextSources.addContextSources` /
+`ContextKeySet` / `ValidationWrapper` / `CommandPermissionLevels`，用
+`translatableEscape` 发 6 个 `commands.compute.result.*` 键（26.4 `en_us.json`
+里确实没有这些键，故不注入）。1.21.1 源码树中这些类**全部为 0 命中**；
+1.21.1 虽有 `Commands`/`CommandDispatcher`/`LootContext`，但没有 provider 参数
+类型就无法注册一条能解析 `/compute` 的命令。`ComputeCommandIds` 钉住两条分支、
+6 个反馈键、8 个缺席参数类名、`DEFAULT_SCALE=1.0F` 与卡里强调的求值顺序
+（integer 先造战利品上下文再取提供者；float 先取提供者再造上下文）。
+**边界**：命令本体、上下文提供者与战利品上下文求值不落地；不伪造同款参数。
+
+### 3. environment_attributes（52 条属性 + 承载审计）
+26.4 `EnvironmentAttributes.java` 注册 52 条属性（visual 25 / audio 4 /
+gameplay 23）到 `BuiltInRegistries.ENVIRONMENT_ATTRIBUTE`，默认值含雾终点
+1024.0、天空雾终点 512.0、云高 192.33、水雾起点 -8.0、音乐音量 1.0。
+1.21.1 无 `ENVIRONMENT_ATTRIBUTE` 注册表、
+`EnvironmentAttributeLayer/Map/System`、`/environmentattribute`、
+`EnvironmentAttributeCheck` 与两个 `EnvironmentAttributeValue` 提供器；
+"群系效果"这半边的原生承载是 `BiomeSpecialEffects`（雾/天/水雾/环境音/
+粒子/背景音乐），但 26.4 的 52 条分层属性是另一套系统，改写成自研注册表
+会破坏"1.21.1 原有雾/天色/环境音结果不变"的期望。
+`EnvironmentAttributeIds` 逐条钉住 52 个 id 与 `defaultValue(...)` 表达式、
+5 个卡内点名默认值与承载类名；5p 轴核对 25/4/23 分组与字节常量池。
+**边界**：分层查询、插值、命令与 loot 条件/提供器不落地。
+
+### 4. cold_sulfur_cube（精确原型常量，接上批落地的标签）
+26.4 `sulfur_cube_archetype/cold.json` 含 5 条属性修饰、
+`knockback_modifiers {0.6625, 0.09}`、音效设置
+（`entity.sulfur_cube.fast_sliding.hit/push`、冷却 1.0、阈值 0.05）、
+`replace_disk` 位置效果（霜冰 age=0、半径 3.0、高 1.0、偏移 (0,-1,0)、
+触发 `minecraft:block_place`、要求在地且无载具）。上批已落地 `cold` 原型 id
+与 `tags/item/sulfur_cube_archetype/cold.json`。`ColdSulfurCube` 逐值钉住上述
+全部常量；5p 轴把 5 条修饰序列与 26.4 json 逐字段比对，并断言 26.4-only 的
+`sulfur_cube_archetype/cold.json` **未被注入**。
+**边界**：原型注册表、位置相关效果集、原型匹配与推动音效链不落地。
+
+### 5. sulphur_caves（26.4 群系数据通道，阴性断言）
+26.4 恰好两个数据文件：`worldgen/biome/sulfur_caves.json`（含 `attributes`
+字段、effects、features、生成条目、洞穴音乐 `min_delay=12000/max_delay=24000`）
+与 `worldgen/material_rule/overworld/biome_surface/sulfur_caves.json`
+（`minecraft:sequence` → `overworld/sulfur_cave_bands` + `stone`）。
+1.21.1 承载是 `Biome`/`BiomeSpecialEffects`/`SurfaceRules` 与代码构建的群系
+注册表，**没有** `data/minecraft/worldgen/biome|material_rule` 数据包通道、
+没有群系 `attributes` 字段、不能动态注册群系；注入只会得到死文件或数据包
+加载错误。`SulphurCavesIds` 钉住两个文件、7 个顶层字段、音乐/表面规则精确值；
+5p 轴断言两个文件在 26.4 jar 中存在且**未注入**。
+**边界**：群系自然生成不落地，1.21.1 已有群系生成结果不变。
+
+### 6. zombie_horseman（26.4 长矛 AI 三行为，常量与承载审计）
+26.4 `SpearApproach`/`SpearAttack`/`SpearRetreat` 三个 `Behavior<PathfinderMob>`
+子类构成接近→蓄势冲锋→重新定位→撤退循环：`MIN/MAX_REPOSITION_DISTANCE=6/7`、
+`MIN/MAX_COOLDOWN_DISTANCE=9/11`、`MAX_FLEEING_TIME=100`、
+`LandRandomPos.getPosAway(...,7,...)`、骑乘距离补偿 2、默认速度系数 1.0。
+1.21.1 **有** `Behavior<PathfinderMob>`、`Brain`、`MemoryModuleType`、
+`MemoryStatus`、`EntityTracker`、`PathfinderMob.getNavigation()`、
+`BehaviorUtils`、`LandRandomPos`；**没有** `SPEAR_STATUS` /
+`SPEAR_ENGAGE_TIME` / `SPEAR_FLEEING_TIME` / `SPEAR_FLEEING_POSITION` /
+`SPEAR_CHARGE_POSITION` 五个 26.4 记忆模块、`DataComponents.KINETIC_WEAPON`、
+`Mob.chargeSpeedModifier()` 与长矛状态枚举。把 5 个记忆模块硬造出来、再挂到
+僵尸马骑手脑上就是自研等价，违反口径。`SpearRiderBehaviors` 钉住三类名、
+全部常量、1.21.1 原生承载类名与缺席模块清单；5p 轴核对 26.4 三个 class
+与字节码常量。
+**边界**：骑手生成条目、持矛装备表与三条 AI 行为链不落地（长矛物品本身已由
+此前 1.21.11 批次落地）。
+
+### 7. data_format_26_4（五条格式 breaking 的精确边界）
+卡的五条格式 breaking 对应 `Registries` / `RecipeSerializers` /
+`LootItemConditionTypes` / `CriteriaTriggers` / `DialogTypes`，以及对白与
+动态注册项（villager_trade、block_sound_set、发射行为、sulfur_cube_archetype、
+chicken/cow/pig/frog_variant 等）。1.21.1 承载：前四个同名/同族注册表与
+`recipe`/`loot_table`/`advancement`/`tags`/`structure`/`sounds.json` 数据包
+通道都在，且已被此前各卡真实使用；`DialogTypes` 与 26.4 动态注册表在
+1.21.1 不存在。卡本身明确规定 `pack_format` 与 `DataVersion` 按 1.21.1 口径
+剔除、不写入。`DataFormatBoundary` 钉住五条通道、四个原生承载类名、9 个
+动态注册项、6 个已落地通道与两条排除项；5p 轴核对 26.4 class 存在，并断言
+`pack.mcmeta` 里没有写出 `pack_format`。
+**边界**：26.4 格式版本、对白系统与动态注册项不落地；1.21.1 原有数据文件
+格式与注册表顺序不变。
+
+**验收**：verify 第 5p 轴逐卡钉住 26.4 字节码/常量池/源码/json/lang 证据、
+1.21.1 原生承载字面量、11 个精确翻译键、52 条属性 id 与 25/4/23 分组、
+cold.json 五条修饰序列、两个 26.4-only 数据文件与 archetype/pack_format 的
+阴性断言、双端命令注册接线。本地注入与 verify 全过。
+
+**清点口径归零**：上一口径剩 7 个完全未动（`zombie_horseman`、
+`sulphur_caves`、`posteffect`、`compute_command`、`environment_attributes`、
+`cold_sulfur_cube`、`data_format_26_4`）；本轮逐卡承载核查并落码后，
+剩 **0 个**。其中 `posteffect` 是真实命令/翻译键落地，`cold_sulfur_cube`
+与 `environment_attributes` 是精确常量/证据落地，另外四卡的 26.4-only
+整套系统按"边界登记 + 阴性断言"闭环——**登记不等于功能等价**，每卡的
+不落地清单已逐条写在上面，不以"已推进"掩盖缺口。

@@ -4,6 +4,7 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,6 +23,8 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
     @Override
     public void onInitialize() {
         BackfillBootstrap.init();
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+                vanillabackfill.content.boundary.PostEffectCommands.register(dispatcher));
         registerCreativeTabs();
     }
 

@@ -1821,6 +1821,186 @@ if _zc is not None:
             errors.append("seven3: sulfur registries not wired into " + _loader)
 
 
+# ---- 5p. final seven-card batch: exact evidence + boundary audit -----------
+# Cards zombie_horseman, sulphur_caves, posteffect, compute_command,
+# environment_attributes, cold_sulfur_cube, data_format_26_4. Unlike the
+# earlier batches, four of these are 26.4-only whole systems; the landing
+# rule here is: pin the EXACT 26.4 evidence, audit the 1.21.1 native
+# carriers that do exist, land what can be landed on them (the /posteffect
+# command tree and its 11 exact translation keys), and assert the 26.4-only
+# channels are NOT injected instead of inventing lookalikes.
+if _zc is not None:
+    _B = ROOT / "common/src/main/java/vanillabackfill/content/boundary"
+    def b(rel):
+        return code_only((_B / rel).read_text(encoding="utf-8"))
+    _res = ROOT / "common/src/main/resources"
+
+    # (1) posteffect: 26.4 exact command translation keys + native command tree.
+    _lang26 = json.loads(_zc.read("assets/minecraft/lang/en_us.json"))
+    _pec = b("PostEffectCommands.java")
+    _keys = re.findall(r'"(commands\.posteffect\.[a-z.]+)"', _pec)
+    _want_keys = sorted(k for k in _lang26 if k.startswith("commands.posteffect."))
+    if sorted(set(_keys)) != _want_keys:
+        errors.append("posteffect: 11 exact 26.4 feedback keys drifted")
+    for _lit in ('Commands.literal(ROOT)', 'hasPermission(LEVEL_GAMEMASTERS)',
+                 'EntityArgument.players()', 'EntityArgument.player()',
+                 'ResourceLocationArgument.id()', 'sendSuccess(',
+                 'LEVEL_GAMEMASTERS = 2', '"add", "clear", "list", "remove"'):
+        if _lit not in _pec:
+            errors.append("posteffect: native command carrier missing " + _lit)
+    _add = _res / "assets/backfill/lang/en_us.json"
+    if _add.is_file():
+        _got_lang = json.loads(_add.read_text(encoding="utf-8"))
+        for _k in _want_keys:
+            if _got_lang.get(_k) != _lang26[_k]:
+                errors.append("posteffect: additive lang drifted " + _k)
+    else:
+        errors.append("posteffect: additive lang file missing")
+    if (_res / "assets/minecraft/lang/en_us.json").is_file():
+        errors.append("posteffect: vanilla lang table was overwritten")
+    for _loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+                    "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+        if "PostEffectCommands.register" not in (ROOT / _loader).read_text(encoding="utf-8"):
+            errors.append("posteffect: command tree not wired into " + _loader)
+
+    # (2) compute_command: 26.4-only argument system, pinned evidence only.
+    _cc = b("ComputeCommandIds.java")
+    for _lit in ('"compute"', '"float", "integer"',
+                 'commands.compute.result.named.invalid',
+                 'commands.compute.result.unnamed.invalid',
+                 'commands.compute.result.named.exact',
+                 'commands.compute.result.unnamed.exact',
+                 'commands.compute.result.named.rounded',
+                 'commands.compute.result.unnamed.rounded',
+                 'ContextFloatProviderArgument', 'ContextIntProviderArgument',
+                 'LootContextSources', 'ContextKeySet', "ORDER_NOTE",
+                 'DEFAULT_SCALE = 1.0F'):
+        if _lit not in _cc:
+            errors.append("compute_command: pinned 26.4 evidence missing " + _lit)
+    _cc26 = cp("net/minecraft/server/commands/ComputeCommand")
+    for _lit in ("commands.compute.result.named.exact", "ContextIntProviderArgument",
+                 "LootContextSources", "LEVEL_GAMEMASTERS"):
+        if _lit not in _cc26:
+            errors.append("compute_command: 26.4 bytecode evidence missing " + _lit)
+    if "net/minecraft/server/commands/ComputeCommand.class" not in _zc.namelist():
+        errors.append("compute_command: 26.4 ComputeCommand class missing")
+    # The 26.4 lang has no commands.compute.* entries (translatableEscape
+    # only); nothing is injected for them.
+    if any(k.startswith("commands.compute.") for k in _lang26):
+        errors.append("compute_command: unexpected 26.4 lang key")
+
+    # (3) environment_attributes: 52 exact ids/default expressions.
+    _ea = b("EnvironmentAttributeIds.java")
+    _attrs = re.findall(r'attr\("([a-z]+/[a-z_]+)", "([^"]*)"\)', _ea)
+    if len(_attrs) != 52:
+        errors.append("environment_attributes: expected 52 ids, got %d" % len(_attrs))
+    # Compare the pinned ids against the 26.4 bytecode constant pool.
+    _ea_cp = cp("net/minecraft/world/attribute/EnvironmentAttributes")
+    for _id, _default in _attrs:
+        if _id not in _ea_cp:
+            errors.append("environment_attributes: 26.4 bytecode id missing " + _id)
+    for _lit in ("FOG_END_DISTANCE = 1024.0F", "SKY_FOG_END_DISTANCE = 512.0F",
+                 "CLOUD_HEIGHT = 192.33F", "WATER_FOG_START_DISTANCE = -8.0F",
+                 "MUSIC_VOLUME = 1.0F", "BiomeSpecialEffects", '"environmentattribute"'):
+        if _lit not in _ea:
+            errors.append("environment_attributes: pinned value missing " + _lit)
+    counts = {g: sum(1 for i, _ in _attrs if i.startswith(g + "/"))
+              for g in ("visual", "audio", "gameplay")}
+    if counts != {"visual": 25, "audio": 4, "gameplay": 23}:
+        errors.append("environment_attributes: 25/4/23 split drifted " + str(counts))
+
+    # (4) cold_sulfur_cube: exact cold.json values + negative channel check.
+    _csc = b("ColdSulfurCube.java")
+    _cold = json.loads(_zc.read("data/minecraft/sulfur_cube_archetype/cold.json"))
+    _mods = _cold["attribute_modifiers"]
+    _pinned = re.findall(r'"(minecraft:[a-z_]+\|[^"]+)"', _csc)
+    _want_mods = ["%s|%s|%s|%s" % (m["attribute"], m["amount"], m["id"], m["operation"])
+                  for m in _mods]
+    if _pinned != _want_mods:
+        errors.append("cold_sulfur_cube: attribute modifier sequence drifted")
+    _kb = _cold["knockback_modifiers"]
+    for _lit in ("HORIZONTAL_POWER = 0.6625D", "VERTICAL_POWER = 0.09D",
+                 'HIT_SOUND = "minecraft:entity.sulfur_cube.fast_sliding.hit"',
+                 'PUSH_SOUND = "minecraft:entity.sulfur_cube.fast_sliding.push"',
+                 "PUSH_SOUND_COOLDOWN = 1.0D", "PUSH_SOUND_IMPULSE_THRESHOLD = 0.05D",
+                 'EFFECT_TYPE = "minecraft:replace_disk"', 'BLOCK_STATE = "minecraft:frosted_ice"',
+                 "RADIUS = 3.0D", "HEIGHT = 1.0D", "TRIGGER_GAME_EVENT",
+                 '"minecraft:block_place"', '"is_on_ground"'):
+        if _lit not in _csc:
+            errors.append("cold_sulfur_cube: pinned 26.4 value missing " + _lit)
+    if (_kb["horizontal_power"] != 0.6625 or _kb["vertical_power"] != 0.09):
+        errors.append("cold_sulfur_cube: 26.4 knockback drifted")
+    if not (_res / "data/minecraft/tags/item/sulfur_cube_archetype/cold.json").is_file():
+        errors.append("cold_sulfur_cube: landed item tag missing")
+    if (_res / "data/minecraft/sulfur_cube_archetype/cold.json").is_file():
+        errors.append("cold_sulfur_cube: 26.4-only archetype json was injected")
+
+    # (5) sulphur_caves: two exact 26.4 data files, pinned but NOT injected.
+    _sc = b("SulphurCavesIds.java")
+    for _df in ("data/minecraft/worldgen/biome/sulfur_caves.json",
+                "data/minecraft/worldgen/material_rule/overworld/biome_surface/sulfur_caves.json"):
+        if _df not in _zc.namelist():
+            errors.append("sulphur_caves: 26.4 evidence missing " + _df)
+        if (_res / _df).is_file():
+            errors.append("sulphur_caves: 26.4-only data was injected " + _df)
+    _biome = json.loads(_zc.read("data/minecraft/worldgen/biome/sulfur_caves.json"))
+    _rule = json.loads(_zc.read("data/minecraft/worldgen/material_rule/overworld/biome_surface/sulfur_caves.json"))
+    for _f in ("attributes", "carvers", "downfall", "effects", "features",
+               "has_precipitation", "temperature"):
+        if _f not in _biome:
+            errors.append("sulphur_caves: biome field drifted " + _f)
+    if (_rule.get("type") != "minecraft:sequence"
+            or _rule["sequence"][0] != "minecraft:overworld/sulfur_cave_bands"):
+        errors.append("sulphur_caves: material rule drifted")
+    for _lit in ('BIOME_ID = "sulfur_caves"', 'MUSIC_SOUND = "minecraft:music.overworld.sulfur_caves"',
+                 "MUSIC_MIN_DELAY = 12000", "MUSIC_MAX_DELAY = 24000",
+                 '"net.minecraft.world.level.biome.Biome"', "SurfaceRules"):
+        if _lit not in _sc:
+            errors.append("sulphur_caves: pinned 26.4 value missing " + _lit)
+
+    # (6) zombie_horseman: three 26.4 Behavior classes + exact constants.
+    _sr = b("SpearRiderBehaviors.java")
+    for _cl in ("SpearApproach", "SpearAttack", "SpearRetreat"):
+        if "net/minecraft/world/entity/ai/behavior/" + _cl + ".class" not in _zc.namelist():
+            errors.append("zombie_horseman: 26.4 behavior class missing " + _cl)
+    for _lit in ("MIN_REPOSITION_DISTANCE = 6", "MAX_REPOSITION_DISTANCE = 7",
+                 "MIN_COOLDOWN_DISTANCE = 9", "MAX_COOLDOWN_DISTANCE = 11",
+                 "MAX_FLEEING_TIME = 100", "RETREAT_BEHAVIOR_DURATION = 100",
+                 "FLEE_TARGET_SEARCH_DEPTH = 7", "MOUNT_DISTANCE_BONUS = 2",
+                 '"Behavior<PathfinderMob>"', '"net.minecraft.world.entity.ai.Brain"',
+                 '"net.minecraft.world.entity.ai.memory.MemoryModuleType"'):
+        if _lit not in _sr:
+            errors.append("zombie_horseman: pinned 26.4 value missing " + _lit)
+    for _cl in ("net/minecraft/world/entity/ai/behavior/SpearAttack",
+                "net/minecraft/world/entity/ai/behavior/SpearRetreat"):
+        _p = cp(_cl)
+        if "SPEAR_STATUS" not in _p and "MemoryModuleType" not in _p:
+            errors.append("zombie_horseman: 26.4 behavior evidence drifted " + _cl)
+
+    # (7) data_format_26_4: five breaking channels + explicit exclusions.
+    _df = b("DataFormatBoundary.java")
+    for _lit in ('"core/registries/Registries"', '"world/item/crafting/RecipeSerializers"',
+                 '"world/level/storage/loot/predicates/LootItemConditionTypes"',
+                 '"advancements/triggers/CriteriaTriggers"', '"server/dialog/DialogTypes"',
+                 '"net.minecraft.core.registries.BuiltInRegistries"',
+                 '"net.minecraft.advancements.CriteriaTriggers"',
+                 '"pack_format", "DataVersion"', '"villager_trade"',
+                 '"block_sound_set"', '"sulfur_cube_archetype"'):
+        if _lit not in _df:
+            errors.append("data_format_26_4: pinned channel missing " + _lit)
+    for _cl in ("net/minecraft/server/dialog/DialogTypes",
+                "net/minecraft/core/registries/Registries",
+                "net/minecraft/advancements/triggers/CriteriaTriggers"):
+        if _cl + ".class" not in _zc.namelist():
+            errors.append("data_format_26_4: 26.4 class missing " + _cl)
+    # pack_format / DataVersion must not be written under the 1.21.1 format.
+    for _p in (_res / "pack.mcmeta", ROOT / "pack.mcmeta"):
+        if _p.is_file() and "pack_format" in _p.read_text(encoding="utf-8"):
+            errors.append("data_format_26_4: pack_format was written")
+    print("final seven-card batch: 26.4 evidence + 1.21.1 carriers + exact lang/"
+          "attribute/format values pinned, 26.4-only channels asserted absent")
+
+
 # ---- 6. middle-layer pack-meta translation ---------------------------------
 # The load-time middle layer is not installed yet; this axis accepts the one
 # deterministic rule that its mixin will call, so a wrong pack_format cannot
