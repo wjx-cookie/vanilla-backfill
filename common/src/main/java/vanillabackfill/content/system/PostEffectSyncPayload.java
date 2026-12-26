@@ -30,13 +30,10 @@ public record PostEffectSyncPayload(List<ResourceLocation> effects)
                 return new PostEffectSyncPayload(ids);
             });
 
+    /** 1.21.1's CustomPacketPayload.Type is a record carrying only the id;
+     *  the StreamCodec is supplied alongside it at loader registration. */
     public static final CustomPacketPayload.Type<PostEffectSyncPayload> TYPE =
-        new CustomPacketPayload.Type<PostEffectSyncPayload>() {
-            @Override public ResourceLocation id() { return ID; }
-            @Override public StreamCodec<RegistryFriendlyByteBuf, PostEffectSyncPayload> codec() {
-                return CODEC;
-            }
-        };
+        new CustomPacketPayload.Type<>(ID);
 
     @Override public CustomPacketPayload.Type<PostEffectSyncPayload> type() { return TYPE; }
 }

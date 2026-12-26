@@ -149,7 +149,7 @@ public final class PotentSulfurBlock extends BaseEntityBlock {
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        PotentSulfurState st = s.getValue(STATE);
+        PotentSulfurState st = state.getValue(STATE);
         if (level.isClientSide) {
             return createTickerHelper(type, SulfurRegistries.POTENT_SULFUR_BLOCK_ENTITY,
                 (l, p, s2, be) -> {
