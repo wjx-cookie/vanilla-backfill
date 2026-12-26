@@ -154,6 +154,27 @@ public final class EnvironmentAttributeLayers {
             return cachedDimensionValue;
         }
 
+        /** Attach the 26.4 Gaussian spatial interpolation as a Positional
+         *  layer on the native BiomeSpecialEffects chain. */
+        public Sampler addSpatialInterpolation(ServerLevel level) {
+            return add(Kind.POSITIONAL, (kind, base, v, tick, lvl, bp) -> {
+                EnvironmentAttributeInterpolation.SpatialInterpolator interp =
+                    new EnvironmentAttributeInterpolation.SpatialInterpolator(lvl);
+                interp.sampleBiomes(v);
+                return interp.applyAttributeLayer(
+                    base instanceof Number n ? n.doubleValue() : 0.0);
+            });
+        }
+
+        /** Attach the 26.4 Timeline (AttributeTrackSampler) TimeBased layer. */
+        public Sampler addTimeline(ServerLevel level,
+                EnvironmentAttributeInterpolation.BackfillKeyframeTrack track) {
+            EnvironmentAttributeInterpolation.TimeBasedSampler ts =
+                new EnvironmentAttributeInterpolation.TimeBasedSampler(track, level);
+            return add(Kind.TIME_BASED, (kind, base, v, tick, lvl, bp) ->
+                ts.applyTimeBased(base instanceof Number n ? n.floatValue() : 0.0F, tick));
+        }
+
         /** 26.4 getValuePerLayer: "Base value" at -1, then each layer. */
         public List<LayerValue> getValuePerLayer(ServerLevel level, BlockPos pos) {
             List<LayerValue> out = new ArrayList<>();

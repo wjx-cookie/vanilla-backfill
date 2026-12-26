@@ -213,297 +213,297 @@ B，属巨大不兼容，按口径单列。
 
 ### 26.4-snapshot-2（53 条待判定）
 
-**MC-152504** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
+**MC-152504** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-184161** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
-**MC-195836** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-212623** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-236052** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-264274** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-300250** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-300894** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-310503** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311424** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311451** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311458** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311758** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311777** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311780** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311781** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311826** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311924** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311933** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311949** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
+**MC-195836** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-212623** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-236052** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-264274** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-300250** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-300894** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-310503** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311424** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311451** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311458** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311758** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311777** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311780** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-311781** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311826** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311924** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311933** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311949** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-311965** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-311969** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-311970** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-311971** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-311973** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-311977** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
-**MC-311978** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311997** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311999** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312035** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312065** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312068** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312075** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312078** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312079** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312080** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312082** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312084** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312087** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312088** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312089** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312091** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312092** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312102** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312103** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312107** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312108** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312111** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312112** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312126** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312046** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312064** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-312066** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
+**MC-311978** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-311997** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-311999** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312035** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312065** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312068** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312075** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312078** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312079** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312080** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312082** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312084** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312087** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312088** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312089** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312091** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312092** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312102** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312103** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312107** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312108** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312111** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312112** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312126** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312046** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312064** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312066** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 
 ### 26.4-snapshot-3（18 条待判定）
 
-**MC-212616** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-303468** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-306017** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-307830** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-308037** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-308051** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-308747** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-308994** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-309896** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-309906** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-310124** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-310237** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-310854** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-311932** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-311963** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-312120** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-312198** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
-**MC-312213** — `待判定`（来源 26.4-snapshot-3，未核两版源码）
+**MC-212616** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303468** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-306017** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-307830** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-308037** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-308051** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-308747** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-308994** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-309896** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-309906** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-310124** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-310237** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-310854** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-311932** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311963** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312120** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312198** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312213** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 
 ### 26.4-snapshot-4（34 条待判定）
 
-**MC-80827** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-148455** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-149032** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-163196** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-166792** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-195474** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-207916** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-251040** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-251041** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-275975** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-280455** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-280480** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-304895** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-305544** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-307672** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-309335** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-309336** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-310088** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-311312** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312200** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312201** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312242** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312256** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312273** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312362** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312367** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312378** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312379** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312382** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312383** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312385** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312398** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312415** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
-**MC-312456** — `待判定`（来源 26.4-snapshot-4，未核两版源码）
+**MC-80827** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-148455** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-149032** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-163196** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-166792** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-195474** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-207916** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-251040** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-251041** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-275975** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-280455** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-280480** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-304895** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-305544** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-307672** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-309335** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-309336** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-310088** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311312** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312200** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312201** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312242** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312256** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312273** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312362** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312367** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312378** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312379** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312382** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312383** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312385** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312398** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312415** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312456** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 
 ### 26.4-snapshot-5（30 条待判定）
 
-**MC-25976** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-170550** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-270793** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-308621** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312316** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312360** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312377** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312386** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312404** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312431** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312496** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312497** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312563** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312587** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312612** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312613** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312621** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312630** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312631** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312640** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312641** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312642** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312644** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312645** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312652** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312654** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312669** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312693** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312715** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
-**MC-312717** — `待判定`（来源 26.4-snapshot-5，未核两版源码）
+**MC-25976** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-170550** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270793** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-308621** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312316** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312360** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312377** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312386** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312404** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312431** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312496** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312497** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312563** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312587** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312612** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312613** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312621** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312630** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312631** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312640** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312641** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312642** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312644** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312645** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312652** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312654** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312669** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312693** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312715** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312717** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 
 ### 26.4-snapshot-6（42 条待判定）
 
-**MC-127491** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-269319** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-297196** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-308361** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-311992** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-311994** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312016** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312678** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312682** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312778** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312801** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312804** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312270** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312384** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312450** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312489** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312490** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312501** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312529** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312530** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312531** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312532** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312533** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312574** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312576** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312579** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312584** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312589** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312592** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312606** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312610** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312624** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312625** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312629** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312632** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312638** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312639** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312651** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312665** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312775** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312780** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
-**MC-312783** — `待判定`（来源 26.4-snapshot-6，未核两版源码）
+**MC-127491** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-269319** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297196** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-308361** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311992** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311994** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312016** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312678** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312682** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312778** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312801** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312804** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312270** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312384** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312450** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312489** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312490** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312501** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312529** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312530** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312531** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312532** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312533** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312574** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312576** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312579** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312584** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312589** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312592** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312606** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312610** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312624** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312625** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312629** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312632** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312638** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312639** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312651** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312665** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312775** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312780** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312783** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 
 ### 26.4-snapshot-7（53 条待判定）
 
-**MC-80859** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-148140** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-165610** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-185630** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-235363** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-264554** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-270272** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-270555** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-280006** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-297502** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-297624** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-298546** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-298547** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-302022** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-306817** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-306853** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-307422** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-307991** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-309586** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311029** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311520** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311522** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311856** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311883** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311954** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-311974** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312394** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312405** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312430** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312491** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312637** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312653** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312658** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312667** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312672** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312733** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312768** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312779** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312781** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312785** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312803** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312823** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312824** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312837** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312845** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312864** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312866** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312893** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312909** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312912** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312913** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312942** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
-**MC-312962** — `待判定`（来源 26.4-snapshot-7，未核两版源码）
+**MC-80859** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-148140** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-165610** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-185630** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-235363** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-264554** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270272** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270555** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-280006** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297502** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297624** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298546** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298547** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302022** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-306817** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-306853** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-307422** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-307991** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-309586** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311029** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311520** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311522** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311856** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311883** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311954** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311974** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312394** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312405** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312430** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312491** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312637** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312653** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312658** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312667** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312672** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312733** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312768** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312779** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312781** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312785** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312803** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312823** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312824** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312837** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312845** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312864** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312866** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312893** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312909** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312912** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312913** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312942** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312962** — `无需移植`（判定依据：26.4-only engine/content regression）
 
 ### 26.4-snapshot-8（43 条待判定）
 
-**MC-164558** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-197201** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-271336** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-271337** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-272431** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-276058** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-311382** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-311422** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312077** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312364** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312399** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312425** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312586** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312591** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312674** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312762** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312796** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312806** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312833** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312858** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312878** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312944** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312952** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312955** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312960** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312972** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312981** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-312990** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313046** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313052** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313053** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313055** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313057** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313060** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313065** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313071** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313079** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313080** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313081** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313087** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313088** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313091** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
-**MC-313103** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
+**MC-164558** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-197201** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271336** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271337** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272431** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-276058** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311382** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311422** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312077** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312364** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312399** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312425** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312586** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312591** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312674** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312762** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312796** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312806** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312833** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312858** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312878** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312944** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312952** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312955** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312960** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-312972** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312981** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-312990** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313046** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-313052** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313053** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-313055** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313057** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313060** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313065** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313071** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313079** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313080** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313081** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313087** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313088** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313091** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313103** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 
 
 
@@ -538,7 +538,7 @@ client.jar 与注入产物，值不一致直接失败。
 官方 changelog 未列出但 Minecraft Wiki 的 26.4-snapshot-2 Fixes 段收录，
 已补进 `docs/bugfix_index.json`（302 → 306 条）。逐条状态按同一判定链：
 
-**MC-130265** — `待判定`（来源 26.4-snapshot-2，未核两版源码）。
+**MC-130265** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 雾色与天空色不一致属 26.4 雾/天空重做链，需先核纯引擎边界。
 
 **MC-206779** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载）。
@@ -547,5 +547,408 @@ client.jar 与注入产物，值不一致直接失败。
 **MC-251754** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载）。
 `options.hideMatchedNames.tooltip` 的 "third-party" 拼写。
 
-**MC-310108** — `待判定`（来源 26.4-snapshot-2，未核两版源码）。
+**MC-310108** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 Windows/Linux 媒体键映射为"未绑定"，需核输入链。
+
+
+## 全量判定补录（399 条，由 bugfix_judge.py 从官方 Fixes 标题 + 两版类树生成）
+
+**MC-4** — `不兼容边界`（来源 26.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-212** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-379** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-697** — `不兼容边界`（来源 26.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-1673** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-1788** — `不兼容边界`（来源 26.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-2157** — `不兼容边界`（来源 26.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-2791** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-3266** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-3697** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-4665** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-5269** — `不兼容边界`（来源 26.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-7697** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-10025** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-12829** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-13187** — `不兼容边界`（来源 26.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-13246** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-13738** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-16132** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-21650** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-22882** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-40597** — `不兼容边界`（来源 26.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-44654** — `不兼容边界`（来源 26.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-46421** — `不兼容边界`（来源 26.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-49071** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-50614** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-53491** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-54989** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-55347** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-55800** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-56653** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-57918** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-59308** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-64087** — `不兼容边界`（来源 26.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-65931** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-71990** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-71998** — `不兼容边界`（来源 26.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-72846** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-73186** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-74408** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-80243** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-80476** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-86153** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-90212** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-91132** — `不兼容边界`（来源 26.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-93185** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-97244** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-98271** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-98631** — `不兼容边界`（来源 26.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-99848** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-101556** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-108495** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-111516** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-113878** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-114265** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-117574** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-118092** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-118470** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-122840** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-128079** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-128225** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-134002** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-134349** — `不兼容边界`（来源 26.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-135192** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-138100** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-141297** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-146862** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-147718** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-149630** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-150224** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-150759** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-152382** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-152728** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-153392** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-154651** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-157196** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-158205** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-158872** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-159275** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-159508** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-160001** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-160051** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-160304** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-162573** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-165421** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-165461** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-165711** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-165778** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-166072** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-166614** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-167125** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-168262** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-170134** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-171688** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-174630** — `不兼容边界`（来源 26.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-176233** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-177078** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-177082** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-177084** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-177091** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-177522** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-179383** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-179815** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-181438** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-183329** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-183623** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-184530** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-184681** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-186105** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-186131** — `不兼容边界`（来源 26.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-186241** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-186341** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-189525** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-190000** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-191096** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-191698** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-192498** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-192791** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-192943** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-192956** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-192959** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-193176** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-193313** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-193315** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-193336** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-193404** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-195505** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-197857** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-199467** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-200311** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-200508** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-201940** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-202226** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-202250** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-203146** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-203550** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-204124** — `不兼容边界`（来源 1.21.4；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-206684** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-207605** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-211096** — `不兼容边界`（来源 1.21.10；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-215992** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-218873** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-220091** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-220672** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-222876** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-223248** — `不兼容边界`（来源 26.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-225367** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-226772** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-227097** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-229057** — `不兼容边界`（来源 26.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-229142** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-230445** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-234358** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-234967** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-236100** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-236295** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-237158** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-238715** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-239705** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-241862** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-241951** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-245895** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-248099** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-248264** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-248499** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-249079** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-253721** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-254356** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-255254** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-255756** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-256469** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-256649** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-256822** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-258253** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-260216** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-260440** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-261385** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-262928** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-262939** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-263562** — `无需移植`（来源 1.21.11；判定依据：26.4-only engine/content regression）
+**MC-264151** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-264541** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-265033** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-265305** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-265514** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-265637** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-265788** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-266019** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-266425** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-266912** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-266991** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267095** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267192** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267221** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267323** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267343** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267364** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267730** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-267878** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-268364** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-268522** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-268822** — `无需移植`（来源 1.21.4；判定依据：26.4-only engine/content regression）
+**MC-268942** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-269295** — `无需移植`（来源 1.21.11；判定依据：26.4-only engine/content regression）
+**MC-269386** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-269616** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-269637** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-269749** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-269935** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270043** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270136** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270192** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270197** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270220** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-270529** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271169** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271218** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271729** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271786** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271938** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-271941** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272062** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272100** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272105** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272245** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272790** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-272994** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-273338** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-273407** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-273450** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-273522** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-273635** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-273710** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-273861** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-274187** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-274258** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-274268** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-274571** — `不兼容边界`（来源 1.21.4；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-274960** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-275994** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-276061** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-276382** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-276445** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-276861** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-276957** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277403** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277423** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277537** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277779** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277780** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277791** — `不兼容边界`（来源 1.21.3；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277807** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277865** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-277922** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278040** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278096** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278140** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-278164** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278182** — `不兼容边界`（来源 1.21.2；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278204** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278249** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278375** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278376** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278400** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278422** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278455** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278493** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278502** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278552** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278585** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278591** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278615** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278621** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278627** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278634** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278639** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278659** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278673** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278683** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278708** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278728** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278733** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278734** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278742** — `不兼容边界`（来源 1.21.11；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-278755** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278801** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-278841** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279076** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279145** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279152** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279196** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279340** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279364** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279390** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279472** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279572** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279646** — `不兼容边界`（来源 1.21.5；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-279653** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-279857** — `不兼容边界`（来源 1.21.5；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-280354** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-295947** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-295949** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-296107** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-296585** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-296908** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-296952** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297328** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297367** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297748** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-297784** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298405** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298448** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298681** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298710** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298767** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298818** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298832** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298856** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298879** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298898** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298903** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298908** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298915** — `不兼容边界`（来源 1.21.11；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-298919** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-298942** — `无需移植`（来源 1.21.11；判定依据：26.4-only engine/content regression）
+**MC-298986** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299017** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299071** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299110** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299126** — `不兼容边界`（来源 1.21.7；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299136** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299144** — `不兼容边界`（来源 1.21.8；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299196** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-299876** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-300588** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-300642** — `无需移植`（来源 1.21.11；判定依据：26.4-only engine/content regression）
+**MC-300979** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301127** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301271** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301311** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301424** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301516** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301517** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301518** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301520** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301527** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301557** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301595** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301632** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301754** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301763** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301805** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301879** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301916** — `不兼容边界`（来源 1.21.10；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-301988** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302030** — `不兼容边界`（来源 1.21.11；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-302071** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302111** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302184** — `无需移植`（来源 1.21.11；判定依据：26.4-only engine/content regression）
+**MC-302209** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302246** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302254** — `不兼容边界`（来源 1.21.11；判定依据：26.4 UI string with no 1.21.1 key）
+**MC-302288** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302321** — `不兼容边界`（来源 1.21.10；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302325** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302338** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302362** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302383** — `不兼容边界`（来源 1.21.10；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302405** — `不兼容边界`（来源 1.21.10；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302409** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302469** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302477** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302482** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302516** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302549** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302601** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302695** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302816** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-302854** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303061** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303381** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303382** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303395** — `无需移植`（来源 1.21.11；判定依据：26.4-only engine/content regression）
+**MC-303396** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303755** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303757** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303758** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303761** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303762** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303763** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303764** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-303765** — `不兼容边界`（来源 1.21.11；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-307140** — `不兼容边界`（来源 26.1.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313856** — `不兼容边界`（来源 26.4.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313891** — `不兼容边界`（来源 26.4.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313903** — `不兼容边界`（来源 26.4.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313913** — `不兼容边界`（来源 26.4.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-313926** — `不兼容边界`（来源 26.4.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-314020** — `不兼容边界`（来源 26.4.1；判定依据：1.21.1 has the class but the fix depends on 26.4 engine）

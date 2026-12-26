@@ -72,7 +72,8 @@
     "RabbitBabyModelMixin",
     "GameRendererPostEffectMixin",
     "GameRendererPostEffectInvoker",
-    "ClientPacketListenerPostEffectMixin"
+    "ClientPacketListenerPostEffectMixin",
+    "GameRendererPostEffectStackMixin"
   ],
   "injectors": {
     "defaultRequire": 0

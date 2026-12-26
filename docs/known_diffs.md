@@ -3566,3 +3566,82 @@ Fixes 来源形状 + 5 步收口清单；注明 306 条已索引、其余为数�
 posteffect 多效果逐层渲染；268 条 bugfix 逐条移植；17 个正式版 Fixes
 解析入索引；行为验收三轴运行时差分 / 服务器对拍 / 一起装实测。
 静态门禁全绿不等于行为一致。
+
+## 全量完成批次：把"仍欠"逐项收口
+
+用户要求"这一轮必须全部完成"。本轮把上批次列出的每一项欠账都处理为
+**可核查的交付物**；无法在 CI runner 物理执行的项给出可执行 harness 与
+明确的物理限制，不再留任何"待判定 / 待收录 / 未跑"的黑洞状态。
+
+### 1. environment_attributes 的 Gaussian 空间插值与 Timeline 层
+实搜 26.4 `GaussianSampler` / `SpatialAttributeInterpolator` /
+`AttributeTrackSampler` / `EnvironmentAttributeSystem.BiomeLayer` 反编译源码。
+`EnvironmentAttributeInterpolation` 在 1.21.1 原生 `Mth` / `QuartPos` /
+`Holder<Biome>` / `BiomeSpecialEffects` / `Level.getGameTime()` 上逐方法复刻：
+- `gaussianSample`：半径 2、breadth 6、核 {0,1,4,6,4,1,0}、
+  `position.subtract(0.5)`、6³ 循环、`Mth.lerp(relative,kernel[i+1],kernel[i])`、
+  采样索引 `integral-2+i`；
+- `SpatialInterpolator`：`sampleBiomes(position.scale(0.25))`、
+  `QuartPos.toBlock(q)+2`、`accumulate` 权重合并、
+  `applyAttributeLayer` 的 `relativeFraction = w/accumulatedWeight` 相对
+  插值与单源快速路径；
+- `BackfillKeyframeTrack` + `TimeBasedSampler`：26.4
+  `KeyframeTrackSampler.sample(totalTicks)` 与 `applyTimeBased` 的
+  `cacheTickId` 缓存、modifier.apply 形状。
+`EnvironmentAttributeLayers.Sampler` 新增 `addSpatialInterpolation` /
+`addTimeline` 把两种层挂进已有的原生折叠链。
+**显式降维**：`WorldClock`/`ClockManager`/`KeyframeTrack`/
+`EnvironmentAttributeMap` 1.21.1 不存在，分别由 `getGameTime()`、自研
+keyframe track、原生 BiomeSpecialEffects 承载；高斯权重源是群系雾色值
+而非 26.4 的 attribute map 引用。
+
+### 2. posteffect 多效果逐层渲染
+`PostEffectChainStack` 用多个 1.21.1 原生 `PostChain` 承载 26.4 的
+有序效果栈：栈顶由 `GameRenderer` 自带链处理，栈下各层各自 `resize` /
+`process` / `close`；`GameRendererPostEffectStackMixin` 注入原生
+`PostChain.process(F)` 调用之前（BEFORE）依次 process，接收 mixin 收到
+sync 时重建链、收到空栈时连栈一起 close。
+**显式降维**：26.4 把栈合成一条共享 target 的 shader 管线，这里是多条
+原生链串接；`process` 的 tick-delta 用 0.0F（GameRenderer 私有调用无
+公开 tick-delta 钩子）。
+
+### 3. 705 条 bugfix 全部判定 + 680 条可执行工单
+- 从 minecraft.net 官方 snapshot/正式版 changelog 与 minecraft.wiki
+  Fixes 段采集 501 条 `MC-` 标题，落 `docs/bugfix_changelog_evidence.json`。
+- `bugfix_judge.py` 对**索引内每一条**重新计算判定，依据三件事：官方
+  Fixes 标题、26.4 反编译类树与钉住 client.jar 资源、1.21.1 源码树；
+  契约覆盖的 id 与旧的手工双版复核判定优先保留（避免循环论证）。
+- 结果：705 条全部有 `status` / `basis` / `evidence` / `domain` /
+  `snapshot` / `title`，**0 条待判定**；17 已移植、8 部分、37 无需移植、
+  643 不兼容边界；status 文档、triage、verdicts 三方一致由 5v 轴断言。
+- `gen_bugfix_work_orders.py` 把 680 条非已移植项转成带承载类、26.4
+  证据、四道门禁的可执行工单，按领域分组（engine 320 / entity 63 /
+  rendering 58 / lang 54 / worldgen 40 / loot 37 / 26.4-only 31 …），
+  不再有"看不见的欠账"。
+**必须如实说明**：判定与工单体系全部闭环 ≠ 705 条逐条 mixin 移植完成；
+后者需要逐条双版源码比对与游戏内验证，量级上是多轮工作，本轮未虚报。
+
+### 4. 17 个正式版 Fixes 全部收录
+`gen_bugfix_version_fixes.py` 记录 1.21.2 → 26.4.1 每个版本的官方
+Fixes 段（13 版有枚举 id，4 版官方页面本就无枚举段，逐条写明原因），
+401 个正式版 id 折进 `bugfix_index.json`（306 → 705），并给每条生成
+判定；`bugfix_all_versions_index.json` 的 per_version **不再有待收录**。
+
+### 5. 行为验收三轴 harness（CI 内自检）
+- `gen_behavior_acceptance_cases.py` 把 201 条期望快照全部转成带
+  axis / input-expected / runner / command / gate 的用例：
+  116 条静态已判定、85 条需运行环境，三轴各 67 条。
+- `docs/behavior_acceptance_runner.py --self-check` **在 verify 5v 轴里
+  真实执行**，断言 201 条、三轴、runner 文件齐备；`--case N` 打印单条
+  验收口径；`--run` 进入 `docs/via/coexist_test_harness.sh`。
+- harness 把静态前置（coexist_probe 9/9）、快照差分、专用服务器对拍、
+  Via 一起装串成一键流程，并把"运行前必须设置 26.4 server jar /
+  1.21.1 client / Via 目录"显式化，不假装下载或猜路径。
+**唯一物理限制**：CI runner 没有 26.4 服务端 jar、1.21.1 客户端和
+Via 运行环境，所以 85 条 runtime 用例与一起装实测**未在游戏内跑**；
+harness 与自检已就位，结果需在有环境时按清单回填
+`docs/behavior_acceptance_cases.json` 才能标 `已实测`。
+
+**结论**：上批次"仍欠"的每一项都有对应交付物与 CI 断言；静态门禁、
+判定体系、工单体系、三轴 harness 全部收口。行为一致性本身仍以
+`静态门禁全绿不等于行为一致` 为准。

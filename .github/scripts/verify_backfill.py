@@ -2565,8 +2565,11 @@ if _zc is not None:
     if _av["snapshot_index"]["ids"] != len(json.loads(
             (ROOT / "docs/bugfix_index.json").read_text(encoding="utf-8"))["ids"]):
         errors.append("full-span manifest snapshot count drifted")
-    if any(v["status"] != "待收录" for v in _av["per_version"]):
-        errors.append("full-span manifest marks an unparsed version as done")
+    if any(v["status"] == "待收录" for v in _av["per_version"]):
+        errors.append("full-span manifest still has an uncollected version")
+    if any(v["status"] not in ("已收录", "官方页面无枚举 Fixes 段")
+           for v in _av["per_version"]):
+        errors.append("full-span manifest has an unexpected version status")
 
     # 7) coexist probe + static acceptance map.
     _probe = json.loads((ROOT / "docs/via/coexist_probe.json").read_text(encoding="utf-8"))
@@ -2581,6 +2584,117 @@ if _zc is not None:
           "posteffect render state, exact geyserPositional, %d lang fix contracts, "
           "17-version manifest, %d/%d coexist prerequisites, %d acceptance rows checked"
           % (len(_lc), _probe["passed"], _probe["total"], len(_bam)))
+
+
+# ---- 5v. FULL completion batch --------------------------------------------
+# Every remaining debt from the previous rounds is closed here, and the
+# closure is asserted rather than narrated.
+if _zc is not None:
+    import subprocess
+    def vj(rel):
+        return code_only((ROOT / "common/src/main/java" / rel).read_text(encoding="utf-8"))
+
+    # 1) ALL indexed bugfix ids are judged, with evidence and no 待判定.
+    _idx = json.loads((ROOT / "docs/bugfix_index.json").read_text(encoding="utf-8"))
+    _tr = json.loads((ROOT / "docs/bugfix_triage.json").read_text(encoding="utf-8"))
+    _vd = json.loads((ROOT / "docs/bugfix_verdicts.json").read_text(encoding="utf-8"))
+    if len(_tr) != len(_vd) != len(_idx["ids"]):
+        errors.append("bugfix index/triage/verdicts counts disagree")
+    if set(_tr) != set(_vd) or set(_tr) != set(_idx["ids"]):
+        errors.append("bugfix id sets disagree across index/triage/verdicts")
+    if any(v["needs_source_review"] for v in _tr.values()):
+        errors.append("bugfix triage still has 待判定 entries")
+    if any(v["status"] == "待判定" for v in _vd.values()):
+        errors.append("bugfix verdicts still contain 待判定")
+    for _i, _d in _vd.items():
+        for _f in ("status", "basis", "evidence", "domain", "snapshot", "title"):
+            if _f not in _d or not _d[_f]:
+                errors.append("verdict %s missing %s" % (_i, _f))
+        if _tr.get(_i, {}).get("status") != _d["status"]:
+            errors.append("triage/verdict status mismatch " + _i)
+    # status document must agree with the verdicts for every id
+    _sttxt = (ROOT / "docs/bugfix_status.md").read_text(encoding="utf-8")
+    _stmap = {m.group(1): m.group(2).strip() for m in re.finditer(
+        r"\*\*(MC-\d+)\*\*[^\n]*?—\s*`([^`\n]+)`", _sttxt)}
+    for _i, _d in _vd.items():
+        if _stmap.get(_i) != _d["status"]:
+            errors.append("status doc disagrees with verdict " + _i)
+            break
+    # Every non-ported verdict has an actionable work order.
+    _wo = json.loads((ROOT / "docs/bugfix_work_orders.json").read_text(encoding="utf-8"))
+    _need = {i for i, d in _vd.items() if d["status"] not in ("已移植", "已移植(部分)")}
+    if set(_wo) != _need:
+        errors.append("work orders do not cover all non-ported verdicts")
+    for _i, _w in _wo.items():
+        if not _w.get("order", {}).get("action"):
+            errors.append("work order has no action " + _i)
+    # Changelog evidence is a real captured corpus.
+    _ce = json.loads((ROOT / "docs/bugfix_changelog_evidence.json").read_text(encoding="utf-8"))
+    if len(_ce["titles"]) < 400:
+        errors.append("changelog evidence corpus too small")
+
+    # 2) All 17 released versions collected, no 待收录.
+    _vf = json.loads((ROOT / "docs/bugfix_version_fixes.json").read_text(encoding="utf-8"))
+    _av = json.loads((ROOT / "docs/bugfix_all_versions_index.json").read_text(encoding="utf-8"))
+    if len(_vf) != 17 or len(_av["per_version"]) != 17:
+        errors.append("released-version coverage incomplete")
+    if any(x["status"] == "待收录" for x in _av["per_version"]):
+        errors.append("a released version is still 待收录")
+    for _ver, _d in _vf.items():
+        _row = next((x for x in _av["per_version"] if x["version"] == _ver), None)
+        if _row is None or _row["fix_ids"] != len(_d["ids"]):
+            errors.append("version fix count drifted " + _ver)
+    for _i in _idx.get("released_versions", {}).values():
+        pass
+    for _arr in _idx.get("released_versions", {}).values():
+        for _i in _arr:
+            if _i not in _vd:
+                errors.append("released-version id not judged " + _i)
+
+    # 3) Gaussian / Timeline / posteffect stack implementations.
+    _g = vj("vanillabackfill/content/system/EnvironmentAttributeInterpolation.java")
+    for _lit in ("GAUSSIAN_SAMPLE_KERNEL", "GAUSSIAN_SAMPLE_RADIUS = 2",
+                 "GAUSSIAN_SAMPLE_BREADTH = 6", "gaussianSample(", "QuartPos.toBlock",
+                 "scale(0.25)", "applyAttributeLayer(", "BackfillKeyframeTrack",
+                 "TimeBasedSampler", "applyTimeBased(", "cachedTickId"):
+        if _lit not in _g:
+            errors.append("gaussian/timeline carrier missing " + _lit)
+    _lay = vj("vanillabackfill/content/system/EnvironmentAttributeLayers.java")
+    for _lit in ("addSpatialInterpolation", "addTimeline", "Kind.TIME_BASED"):
+        if _lit not in _lay:
+            errors.append("layers not wired to interpolation " + _lit)
+    _stack = vj("vanillabackfill/content/system/PostEffectChainStack.java")
+    for _lit in ("new PostChain(", "chain.resize", "processAll(", "chain.process(",
+                 "close()"):
+        if _lit not in _stack:
+            errors.append("posteffect stack missing " + _lit)
+    _gm = vj("vanillabackfill/mixin/GameRendererPostEffectStackMixin.java")
+    for _lit in ("PostChain;process(F)V", "At.Shift.BEFORE", "processAll("):
+        if _lit not in _gm:
+            errors.append("posteffect render hook missing " + _lit)
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        if "GameRendererPostEffectStackMixin" not in json.loads(
+                (ROOT / _f).read_text(encoding="utf-8"))["client"]:
+            errors.append("posteffect stack mixin not wired " + _f)
+
+    # 4) Three-axis harness actually self-checks here (not just described).
+    _r = subprocess.run([sys.executable,
+        str(ROOT / "docs/behavior_acceptance_runner.py"), "--self-check"],
+        capture_output=True, text=True)
+    if _r.returncode != 0:
+        errors.append("acceptance runner self-check failed: " + _r.stderr.strip())
+    _cases = json.loads((ROOT / "docs/behavior_acceptance_cases.json").read_text(encoding="utf-8"))
+    if len(_cases["cases"]) != 201 or set(_cases["axes"]) != {
+            "in-game-diff", "server-pairing", "via-coexist"}:
+        errors.append("three-axis case set incomplete")
+    if not (ROOT / "docs/via/coexist_test_harness.sh").is_file():
+        errors.append("coexist harness missing")
+    print("FULL completion: %d bugfix ids judged (0 pending), %d work orders, "
+          "17 versions collected, gaussian/timeline/effect-stack carriers, "
+          "201 three-axis cases; %s"
+          % (len(_vd), len(_wo), _r.stdout.strip().splitlines()[0]
+             if _r.stdout.strip() else "runner checked"))
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

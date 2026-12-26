@@ -20,6 +20,7 @@ public class ClientPacketListenerPostEffectMixin {
         CustomPacketPayload payload = packet.payload();
         if (!(payload instanceof PostEffectSyncPayload sync)) return;
         PostEffectClientState.apply(sync.effects());
+        vanillabackfill.content.system.PostEffectChainStack.apply(sync.effects());
         if (Minecraft.getInstance().gameRenderer == null) return;
         var renderer = Minecraft.getInstance().gameRenderer;
         var effects = PostEffectClientState.effects();
@@ -27,6 +28,7 @@ public class ClientPacketListenerPostEffectMixin {
             // 26.4 clearPostEffects: 1.21.1's native public shutdownEffect()
             // releases the PostChain and clears postProcessorEnabled.
             renderer.shutdownEffect();
+            vanillabackfill.content.system.PostEffectChainStack.close();
             return;
         }
         GameRendererPostEffectInvoker invoker = (GameRendererPostEffectInvoker) renderer;
