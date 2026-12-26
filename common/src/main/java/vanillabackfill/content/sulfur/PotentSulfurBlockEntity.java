@@ -1,11 +1,11 @@
 package vanillabackfill.content.sulfur;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -20,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
 import net.minecraft.world.phys.shapes.CollisionContext;
 
 /** Card potent_sulfur: 26.4 PotentSulfurBlockEntity.java (decompiled) exact
@@ -29,8 +30,9 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  *  EFFECT_RANGE 3.0, PARTICLE_FREQUENCY_TICKS 20, SOUND_FREQUENCY_TICKS 40,
  *  GEYSER_BASE_LAUNCH_SPEED 0.3, GEYSER_LAUNCH_FORCE 0.2, GEYSER_SALT
  *  -904011478L; save key "countdown".
- *  1.21.1 has no XoroshiroRandomSource-based geyserPositional, no
- *  ValueInput/ValueOutput, no GeyserParticleOptions and no
+ *  1.21.1 HAS XoroshiroRandomSource.forkPositional().at(BlockPos), so
+ *  geyserPositional() is now exact. Still absent: ValueInput/ValueOutput,
+ *  GeyserParticleOptions and
  *  BlockStateProperties.POTENT_SULFUR_STATE: those are explicit gaps in
  *  known_diffs.md, not silent substitutions. */
 public final class PotentSulfurBlockEntity extends BlockEntity {
@@ -93,9 +95,19 @@ public final class PotentSulfurBlockEntity extends BlockEntity {
             int waterBlocks = ALLOWED_WATER_BLOCKS_ABOVE - 1;
             boolean dormant = state.getValue(PotentSulfurBlock.STATE) == PotentSulfurState.DORMANT;
             if (be.waitingCountdown <= 0) {
-                be.waitingCountdown = dormant
-                    ? 10 * (waterBlocks - 1) + level.getRandom().nextIntBetweenInclusive(15, 30)
-                    : waterBlocks - 1 + level.getRandom().nextIntBetweenInclusive(1, 2);
+                // 26.4 geyserPositional(ServerLevel, BlockPos) exactly:
+                // new XoroshiroRandomSource(level.getSeed() ^ GEYSER_SALT)
+                //     .forkPositional().at(pos)
+                RandomSource geyserPositional =
+                    geyserPositional((net.minecraft.server.level.ServerLevel) level, pos);
+                if (dormant) {
+                    be.waitingCountdown = 10 * (waterBlocks - 1)
+                        + geyserPositional.nextIntBetweenInclusive(15, 30);
+                } else {
+                    geyserPositional.nextInt();
+                    be.waitingCountdown = waterBlocks - 1
+                        + geyserPositional.nextIntBetweenInclusive(1, 2);
+                }
             }
             if (be.waitingCountdown > 0) be.waitingCountdown--;
             if (be.waitingCountdown == 0) {
@@ -107,6 +119,14 @@ public final class PotentSulfurBlockEntity extends BlockEntity {
                 }
             }
         };
+
+    /** 26.4 PotentSulfurBlockEntity.geyserPositional, on 1.21.1's exact
+     *  native XoroshiroRandomSource.forkPositional().at(BlockPos). */
+    public static RandomSource geyserPositional(net.minecraft.server.level.ServerLevel level,
+            BlockPos pos) {
+        return new XoroshiroRandomSource(level.getSeed() ^ GEYSER_SALT)
+                .forkPositional().at(pos);
+    }
 
     /** 26.4 LAUNCH_ENTITY_TICKER, method for method on 1.21.1's native
      *  BlockEntityTicker / Entity / AABB / getDeltaMovement chain.

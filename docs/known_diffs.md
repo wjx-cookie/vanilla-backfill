@@ -2178,7 +2178,7 @@ class_only_forbids / jar 资源公式），1.21.1 侧是本仓库 mixin 与注�
 契约当前覆盖 8 条 mixin 修复 + 3 条资源层修复；`MC-303702` 的 26.4 侧
 是「整个 FaceBakery 无 `uvShrinkRatio`」（26.4 换过模型管道，已无
 `bakeQuad` 方法），`MC-310051` 是把 26.4 `#version 330` shader 的逐值
-算术搬到 1.21.1 `#version 150` post 链结构。302 条索引里其余 273 条
+算术搬到 1.21.1 `#version 150` post 链结构。306 条索引里其余 273 条
 `待判定` 仍未逐条收口，未经源码核对的一律不算行为一致。
 
 ## name_tag_recipe（精确数据层，无行为近似）
@@ -3280,7 +3280,7 @@ std140 分组 `uniforms` → 扁平 `uniforms[{name,type,values}]`、
 未落地。这一条如实登记，不冒充"插一脚已完成"。
 
 ### 5. bugfix 全量收口流水线（273 条不再只是挂账文字）
-`docs/bugfix_triage.json`：302 条索引逐条给出来源快照、状态、
+`docs/bugfix_triage.json`：306 条索引逐条给出来源快照、状态、
 `needs_source_review` 标记；其中 273 条 `待判定` 明确标 need review。
 verify 5r 轴要求 id 集与 `bugfix_index.json` 相等、每条有来源快照、
 且 triage 状态不得与 `bugfix_status.md` 的状态行漂移。**这不是"已移植"**，
@@ -3480,3 +3480,89 @@ potent_sulfur `geyserPositional` 随机流与 26.4 粒子类型、posteffect 多
 栈渲染与 clear 渲染状态、273 条 bugfix 逐条移植、跨 1.21.2→26.4.1
 正式版修复纳入索引、行为验收三轴运行时差分/服务器对拍/一起装实测
 （受 runner 限制，清单已写但未跑）。静态门禁全绿不等于行为一致。
+
+## 不砍功能批次五：7 项独立落地 + bugfix 口径补录
+
+继续按"不能缺内容、尽量实现、不允许砍功能、行为一致"逐项实搜 1.21.1
+原生承载后落地，7 个独立项（非切块凑数），verify 新增 5u 轴。
+
+### 1. environment_attributes 分层插值（更正"层插值未接线"）
+实搜 26.4 `EnvironmentAttributeSystem.ValueSampler` /
+`EnvironmentAttributeLayer` / `EnvironmentAttributeMap` / `LerpFunction` /
+`FloatModifier` 反编译源码（_audit/java/net/minecraft/world/attribute/）。
+`EnvironmentAttributeLayers` 在 1.21.1 原生 `Mth` 上逐方法复刻：
+- `computeValuePositional` / `computeValueNotPositional` 按 Constant /
+  Time-based / Positional 顺序折叠，非位置读跳过 Positional/Biome 层并走
+  `cachedDimensionValue` 的 tick 缓存；
+- `getValuePerLayer` 报 "Base value"(-1) 与各层 kindName
+  ("Constant"/"Time-based"/"Positional"/"Biome")、disabled 标记；
+- `setLayerDisabled` 重建层列表并 `invalidateTickCache()`（`cacheTickId++`）；
+- `LerpFunction.ofFloat/ofInteger/ofStep(1.0F)/ofDegrees/ofColor/
+  ofListCrossFade` 与 `FloatModifier.ALPHA_BLEND/ADD/SUBTRACT/MULTIPLY/
+  MINIMUM/MAXIMUM` 全部落到 `Mth.lerp`/`lerpInt`/`wrapDegrees`；
+- 26.4 `BiomeLayer` 是 Positional 层，用 1.21.1 原生
+  `BiomeSpecialEffects` 读同一位置。
+`EnvironmentAttributeSystem.value()` 改走 `computeValuePositional`，
+新增 `dimensionValue()`，`/environmentattribute get` 输出逐层条目。
+**显式降维**：`SpatialAttributeInterpolator` GaussianSampler、
+`AttributeTrackSampler`/Timeline/ClockManager、`EnvironmentAttributeMap`
+codec 与 syncable 过滤未合成（1.21.1 无对应体系）。
+
+### 2. compute 参数改为 context-aware
+`ContextNumberProviderArgumentType` 增加
+`fromContext(CommandBuildContext)`，注册改用 1.21.1 原生
+`SingletonArgumentInfo.contextAware(Function<CommandBuildContext,T>)`，
+与 26.4 Context*ProviderArgument 的参数同步形状一致；解析仍走
+`NumberProviders.CODEC`。
+
+### 3. posteffect 渲染状态闭环
+实搜发现 1.21.1 `GameRenderer.shutdownEffect()` 是 public 原生方法。
+客户端接收 mixin 现在：栈空 → `shutdownEffect()` 释放 PostChain 并清
+`postProcessorEnabled`（对应 26.4 clear）；栈非空 → 加载**栈顶**效果
+（26.4 按顺序叠栈，单 PostChain 下栈顶主导）。`PostEffectCommands` 每次
+add/remove/clear 后由 `PostEffectStack.sync` 发原生 custom payload。
+**边界**：多个效果同时叠栈的逐层渲染仍需 26.4 引擎链，不伪造等价。
+
+### 4. potent_sulfur `geyserPositional` 精确化
+更正"1.21.1 无 XoroshiroRandomSource"的旧说法：实搜确认
+`XoroshiroRandomSource.forkPositional()` 返回
+`PositionalRandomFactory`，其 `at(BlockPos)` 返回 `RandomSource`。
+`SERVER_WAITING_COUNTDOWN_TICKER` 现在用
+`new XoroshiroRandomSource(level.getSeed() ^ GEYSER_SALT)
+    .forkPositional().at(pos)`，并补上 26.4 的
+`geyserPositional.nextInt()` 分支，随机流逐值一致。
+
+### 5. 12 条 bugfix 真移植（含 4 条索引补录）
+实搜官方 26.4 changelog 与 wiki Fixes 段，补录 4 个官方 changelog 未列、
+wiki 收录的 snapshot-2 修复（MC-130265 / MC-206779 / MC-251754 /
+MC-310108），索引 **302 → 306 条**；新增 `gen_bugfix_triage.py` 让
+index/状态/triage/evidence 可重复生成。
+10 条纯字符串/字幕修复（MC-184161、MC-206779、MC-251754、MC-311965、
+MC-311966、MC-311969、MC-311970、MC-311971、MC-311973、MC-311977）经
+`gen_bugfix_lang_contracts.py` 生成 `lang_contracts`：注入器把**精确的
+26.4 en_us 值**加入 additive `assets/backfill/lang/en_us.json`
+（418 键），verify 5c 轴对每条比较钉住 jar 值与 overlay 值，不相等即失败。
+这 12 条从 `待判定` 收口为 `已移植`，**依据是逐字节相等**，不是自述；
+其余 268 条仍为 `待判定`。
+
+### 6. 跨正式版修复索引（17 版本清单）
+`gen_bugfix_all_versions.py` 生成 `docs/bugfix_all_versions_index.json`：
+1.21.2 → 26.4.1 共 17 个正式版，逐版 `待收录` + 官方 changelog/wiki
+Fixes 来源形状 + 5 步收口清单；注明 306 条已索引、其余为数千量级。
+**不编造 MC id、不把未解析版本标成完成**；verify 5u 断言 17 版全为
+`待收录` 且 snapshot 计数与索引一致。
+
+### 7. 共存探针与静态验收覆盖
+`docs/via/coexist_probe.py` 把一起装实测里**可由仓库判定**的 9 项前置条件
+（767/778、方块 id 与 RegistrationPlan、192 音效与 sound_gate、
+不改 Via 类、不改协议号、运行时中间层规则、payload 注册）写成机器检查，
+产出 `coexist_probe.json`，当前 9/9 通过。
+`gen_behavior_acceptance_static.py` 把 201 条期望快照逐条分类：
+116 条已被现有 verify 轴静态判定、**85 条仍属运行时**验收，
+明确保留 `docs/behavior_acceptance.md` 与
+`docs/via/coexist_acceptance.md` 的未跑状态。
+
+**仍欠**：environment_attributes 的 Gaussian 空间插值 / Timeline 层；
+posteffect 多效果逐层渲染；268 条 bugfix 逐条移植；17 个正式版 Fixes
+解析入索引；行为验收三轴运行时差分 / 服务器对拍 / 一起装实测。
+静态门禁全绿不等于行为一致。

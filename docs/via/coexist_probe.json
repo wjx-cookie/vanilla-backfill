@@ -1,0 +1,16 @@
+{
+  "note": "Static prerequisites only. Runtime coexist acceptance still requires docs/via/coexist_acceptance.md's manual test.",
+  "checks": {
+    "target_protocol_767": true,
+    "server_protocol_778": true,
+    "blocks_match_registration_plan": true,
+    "sound_events_match_gate": true,
+    "items_nonempty": true,
+    "no_via_class_override": true,
+    "no_protocol_rewrite": true,
+    "middle_layer_runtime_rule": true,
+    "payload_sync_registered": true
+  },
+  "passed": 9,
+  "total": 9
+}

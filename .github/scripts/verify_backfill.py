@@ -531,20 +531,38 @@ for _rc in _contract["resource_contracts"]:
                 if _ip.is_file() and _ip.read_bytes() != _zc.read(_jp):
                     errors.append("%s injected resource is not byte-identical to 26.4"
                                   % _rc["id"])
+# Lang-layer bugfix contracts: exact 26.4 en_us value carried by the
+# additive backfill overlay. Both sides are read and compared, so a string
+# fix is a real, machine-checked port rather than a claim.
+_lang_contracts = _contract.get("lang_contracts", [])
+if _zc is not None and _lang_contracts:
+    _jarlang = json.loads(_zc.read("assets/minecraft/lang/en_us.json").decode("utf-8", "replace"))
+    _overlay = json.loads((ROOT / "common/src/main/resources/assets/backfill/lang/en_us.json").read_text(encoding="utf-8"))
+    for _lc in _lang_contracts:
+        _key = _lc["key"]
+        if _key not in _jarlang:
+            errors.append("%s 26.4 lang key missing: %s" % (_lc["id"], _key))
+            continue
+        if _jarlang[_key] != _lc["value"]:
+            errors.append("%s 26.4 lang value drifted for %s" % (_lc["id"], _key))
+        if _overlay.get(_key) != _jarlang[_key]:
+            errors.append("%s additive lang != exact 26.4 value for %s" % (_lc["id"], _key))
+
 # An "已移植" status is a claim about behaviour, so it MUST have a
 # contract (or be covered by a group contract's also_covers list). Status,
 # index and contract are now three-way coherent.
 _contract_ids = {x["id"] for x in _contract["contracts"]}
 _contract_ids |= {x["id"] for x in _contract["resource_contracts"]}
+_contract_ids |= {x["id"] for x in _lang_contracts}
 _contract_ids |= {i for x in _contract["contracts"] for i in x.get("also_covers", [])}
 _claimed = {m.group(1) for m in re.finditer(
     r"^\*\*(MC-\d+)\*\*[^\n]*?— `已移植`", bugfix_doc.read_text(encoding="utf-8"), re.M)}
 _unbacked = sorted(_claimed - _contract_ids)
 if _unbacked:
     errors.append("已移植 claimed with no behaviour contract: " + ", ".join(_unbacked))
-print("Bugfix behaviour contract: %d fix contracts, %d resource contracts, "
+print("Bugfix behaviour contract: %d fix contracts, %d resource contracts, %d lang contracts, "
       "%d ids evidenced (incl. group covers), %d unbacked 已移植 claims, "
-      "26.4 bytecode evidence %s" % (_contract_ok, len(_contract["resource_contracts"]),
+      "26.4 bytecode evidence %s" % (_contract_ok, len(_contract["resource_contracts"]), len(_lang_contracts),
                                       len(_contract_ids), len(_unbacked),
                                       "checked" if _zc is not None else "skipped (no jar)"))
 
@@ -2048,7 +2066,7 @@ if _zc is not None:
     # ArgumentType + ArgumentTypeInfo (implementation batch 4).
     _arg = si("system/ContextNumberProviderArgumentType.java")
     for _lit in ("NumberProviders.CODEC", "JsonOps.INSTANCE",
-                 "SingletonArgumentInfo.contextFree", "implements ArgumentType<NumberProvider>"):
+                 "SingletonArgumentInfo.contextAware", "implements ArgumentType<NumberProvider>"):
         if _lit not in _arg:
             errors.append("compute argument type implementation missing " + _lit)
     for _lit in ("Commands.literal(COMMAND)", 'Commands.literal("integer")',
@@ -2064,8 +2082,8 @@ if _zc is not None:
     # 2) environment_attributes: 52-entry read-only registry + command.
     _env = si("system/EnvironmentAttributeSystem.java")
     for _lit in ("MappedRegistry<Attribute>", "REGISTRY.register(key,",
-                 "registerAttributes()", "BiomeSpecialEffects",
-                 "getSpecialEffects()", "Commands.literal(COMMAND)",
+                 "registerAttributes()", "EnvironmentAttributeLayers.sampler",
+                 "getValuePerLayer", "Commands.literal(COMMAND)",
                  '"environmentattribute"', '"visual/fog_end_distance"',
                  '"visual/cloud_height"', "defaultValueOf"):
         if _lit not in _env:
@@ -2235,7 +2253,7 @@ if _zc is not None:
                 errors.append("bugfix triage: status drifted for " + _i)
     print("no-cutting batch: 5 lowered post effects, %d exact archetype rows, "
           "via layer (767->778), runtime pack rule, %d expected snapshots, "
-          "302 bugfix triage entries checked" % (len(_rows), len(_got_set)))
+          "%d bugfix triage entries checked" % (len(_rows), len(_got_set), len(_triage)))
 
 
 # ---- 5s. middle layer, sulfur worldgen, potent_sulfur --------------------
@@ -2365,7 +2383,7 @@ if _zc is not None:
 
     # 2) compute: real Brigadier ArgumentType<NumberProvider> + sync info.
     _at = tj("vanillabackfill/content/system/ContextNumberProviderArgumentType.java")
-    for _lit in ("implements ArgumentType<NumberProvider>", "SingletonArgumentInfo.contextFree",
+    for _lit in ("implements ArgumentType<NumberProvider>", "SingletonArgumentInfo.contextAware",
                  "BuiltInRegistries.COMMAND_ARGUMENT_TYPE", "NumberProviders.CODEC",
                  "JsonOps.INSTANCE", "readQuotedString()", "getExamples()"):
         if _lit not in _at:
@@ -2473,6 +2491,96 @@ if _zc is not None:
     print("implementation batch 4: %d structures/%d exact nbt, compute argument type, "
           "loot wiring, spear Brain, 3 tickers, payload sync, %d bugfix evidence entries "
           "checked" % (len(_sj), len(_sn), len(_ev)))
+
+
+# ---- 5u. implementation batch 5 -------------------------------------------
+# 7 independent items: layered environment attributes, context-aware compute
+# argument, posteffect clear/stack render state, exact geyserPositional,
+# 10 lang bugfix ports, full-span version manifest, coexist/static acceptance.
+if _zc is not None:
+    def uj(rel):
+        return code_only((ROOT / "common/src/main/java" / rel).read_text(encoding="utf-8"))
+
+    # 1) layered attribute system (26.4 ValueSampler/LerpFunction/BiomeLayer).
+    _lay = uj("vanillabackfill/content/system/EnvironmentAttributeLayers.java")
+    for _lit in ("computeValuePositional", "computeValueNotPositional",
+                 "getValuePerLayer", "setLayerDisabled", "invalidateTickCache",
+                 "cacheTickId++", '"Base value"', '"Time-based"', '"Positional"',
+                 '"Biome"', "Mth.lerp", "Mth.lerpInt", "Mth.wrapDegrees",
+                 "alphaBlend", "ofListCrossFade", "sanitize("):
+        if _lit not in _lay:
+            errors.append("environment layers missing " + _lit)
+    _eas = uj("vanillabackfill/content/system/EnvironmentAttributeSystem.java")
+    for _lit in ("computeValuePositional", "computeValueNotPositional",
+                 "getValuePerLayer", "dimensionValue"):
+        if _lit not in _eas:
+            errors.append("environment system not wired to layers: " + _lit)
+
+    # 2) context-aware compute argument.
+    _arg = uj("vanillabackfill/content/system/ContextNumberProviderArgumentType.java")
+    for _lit in ("SingletonArgumentInfo.contextAware", "fromContext",
+                 "CommandBuildContext", "NumberProviders.CODEC"):
+        if _lit not in _arg:
+            errors.append("compute context-aware argument missing " + _lit)
+
+    # 3) posteffect clear / stack-top render state.
+    _pc = uj("vanillabackfill/mixin/ClientPacketListenerPostEffectMixin.java")
+    for _lit in ("shutdownEffect()", "PostEffectClientState.apply",
+                 "backfill$loadEffect", "effects.isEmpty()"):
+        if _lit not in _pc:
+            errors.append("posteffect render state missing " + _lit)
+
+    # 4) exact geyserPositional.
+    _sbe = uj("vanillabackfill/content/sulfur/PotentSulfurBlockEntity.java")
+    for _lit in ("XoroshiroRandomSource", "GEYSER_SALT",
+                 "forkPositional().at(pos)", "geyserPositional.nextInt()",
+                 "nextIntBetweenInclusive(15, 30)", "nextIntBetweenInclusive(1, 2)"):
+        if _lit not in _sbe:
+            errors.append("potent sulfur geyserPositional missing " + _lit)
+
+    # 5) lang bugfix contracts: exact 26.4 values + status coherence.
+    _lc = _contract.get("lang_contracts", [])
+    if len(_lc) < 10:
+        errors.append("lang bugfix contracts: expected >=10, got %d" % len(_lc))
+    _tr5 = json.loads((ROOT / "docs/bugfix_triage.json").read_text(encoding="utf-8"))
+    _ev5 = json.loads((ROOT / "docs/bugfix_evidence.json").read_text(encoding="utf-8"))
+    for _l in _lc:
+        _i = _l["id"]
+        if _tr5.get(_i, {}).get("status") != "已移植":
+            errors.append("lang contract id not marked 已移植: " + _i)
+        if _i in _ev5:
+            errors.append("lang contract id still in pending evidence: " + _i)
+    _pending5 = {k for k, v in _tr5.items() if v["needs_source_review"]}
+    if set(_ev5) != _pending5:
+        errors.append("bugfix evidence set no longer matches pending triage")
+    _st5 = (ROOT / "docs/bugfix_status.md").read_text(encoding="utf-8")
+    if "字符串/字幕修复组" not in _st5:
+        errors.append("lang bugfix evidence section missing from status doc")
+
+    # 6) full-span manifest.
+    _av = json.loads((ROOT / "docs/bugfix_all_versions_index.json").read_text(encoding="utf-8"))
+    if len(_av["released_versions"]) != 17 or _av["from_version"] != "1.21.1" \
+            or _av["to_version"] != "26.4.1":
+        errors.append("full-span manifest incomplete")
+    if _av["snapshot_index"]["ids"] != len(json.loads(
+            (ROOT / "docs/bugfix_index.json").read_text(encoding="utf-8"))["ids"]):
+        errors.append("full-span manifest snapshot count drifted")
+    if any(v["status"] != "待收录" for v in _av["per_version"]):
+        errors.append("full-span manifest marks an unparsed version as done")
+
+    # 7) coexist probe + static acceptance map.
+    _probe = json.loads((ROOT / "docs/via/coexist_probe.json").read_text(encoding="utf-8"))
+    if _probe["passed"] != _probe["total"] or not all(_probe["checks"].values()):
+        errors.append("coexist static probe has failing prerequisites")
+    _bam = json.loads((ROOT / "docs/behavior_acceptance_static.json").read_text(encoding="utf-8"))
+    if len(_bam) != len(json.loads((ROOT / "docs/expected_snapshots.json").read_text(encoding="utf-8"))):
+        errors.append("static acceptance map does not cover all snapshots")
+    if not any(x["class"] == "runtime" for x in _bam):
+        errors.append("static acceptance map hides the runtime remainder")
+    print("implementation batch 5: layered attrs, context-aware compute, "
+          "posteffect render state, exact geyserPositional, %d lang fix contracts, "
+          "17-version manifest, %d/%d coexist prerequisites, %d acceptance rows checked"
+          % (len(_lc), _probe["passed"], _probe["total"], len(_bam)))
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

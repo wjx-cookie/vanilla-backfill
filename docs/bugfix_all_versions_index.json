@@ -1,0 +1,245 @@
+{
+  "note": "Full-span vanilla-bugfix manifest. 306 ids of the eight 26.4 snapshots are already indexed in bugfix_index.json; the 17 released versions between 1.21.1 and 26.4.1 (and their development builds) still need their Fixes sections parsed into MC ids. This manifest lists exactly that remaining scope. No id is fabricated and no version is marked done.",
+  "from_version": "1.21.1",
+  "to_version": "26.4.1",
+  "released_versions": [
+    "1.21.2",
+    "1.21.3",
+    "1.21.4",
+    "1.21.5",
+    "1.21.6",
+    "1.21.7",
+    "1.21.8",
+    "1.21.9",
+    "1.21.10",
+    "1.21.11",
+    "26.1",
+    "26.1.1",
+    "26.1.2",
+    "26.2",
+    "26.3",
+    "26.4",
+    "26.4.1"
+  ],
+  "snapshot_index": {
+    "file": "docs/bugfix_index.json",
+    "ids": 306,
+    "snapshots": [
+      "26.4-snapshot-1",
+      "26.4-snapshot-2",
+      "26.4-snapshot-3",
+      "26.4-snapshot-4",
+      "26.4-snapshot-5",
+      "26.4-snapshot-6",
+      "26.4-snapshot-7",
+      "26.4-snapshot-8"
+    ]
+  },
+  "per_version": [
+    {
+      "version": "1.21.2",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.2 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.3",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.3 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.4",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.4 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.5",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.5 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.6",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.6 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.7",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.7 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.8",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.8 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.9",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.9 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.10",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.10 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "1.21.11",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 1.21.11 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.1",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.1 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.1.1",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.1.1 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.1.2",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.1.2 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.2",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.2 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.3",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.3 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.4",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.4 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    },
+    {
+      "version": "26.4.1",
+      "status": "待收录",
+      "changelog_source": "official minecraft.net Java Edition 26.4.1 changelog + wiki Fixes section",
+      "next_steps": [
+        "parse the Fixes section into MC ids",
+        "add to docs/bugfix_index.json ids + snapshots",
+        "regenerate bugfix_triage.json / bugfix_evidence.json",
+        "judge each id against 26.4 + 1.21.1 sources",
+        "add a behaviour contract when marked 已移植"
+      ]
+    }
+  ],
+  "remaining_scope_note": "Thousands of MC ids at the full-span magnitude; 306 are indexed, 12 of the pending ones now have exact lang contracts."
+}

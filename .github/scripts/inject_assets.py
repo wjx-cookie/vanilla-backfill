@@ -592,6 +592,18 @@ extra_lang_keys = [
     "commands.posteffect.remove.failed",
     "commands.posteffect.remove.success.single",
     "commands.posteffect.remove.success.multiple",
+    # String / closed-caption bugfixes from the 26.4 development cycle:
+    # the exact 26.4 en_us value IS Mojang's fix. Adding these keys to the
+    # additive backfill namespace lang overrides the 1.21.1 vanilla string
+    # at runtime. Each id is pinned by docs/bugfix_behavior_contract.json's
+    # lang_contracts (jar value == overlay value, checked in CI).
+    "advancements.nether.distract_piglin.title",          # MC-184161
+    "subtitles.block.honey_block.slide",              # MC-206779
+    "options.hideMatchedNames.tooltip",               # MC-251754
+    "commands.item.source.no_such_slot.unnamed",     # MC-311969
+    "options.debugGuiScale.tooltip",                  # MC-311970
+    "options.worldOptions.guest.command_access.tooltip",  # MC-311971 / MC-311973
+    "subtitles.entity.zombie_nautilus.riding",       # MC-311977
 ]
 incremental = pale_garden_convert.lang_entries(
         lang, (IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS

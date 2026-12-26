@@ -1,7 +1,7 @@
 {
   "MC-8959": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-25976": {
@@ -11,12 +11,12 @@
   },
   "MC-44560": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-50749": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-80827": {
@@ -39,14 +39,19 @@
     "status": "待判定",
     "needs_source_review": true
   },
+  "MC-130265": {
+    "snapshot": "26.4-snapshot-2",
+    "status": "待判定",
+    "needs_source_review": true
+  },
   "MC-135211": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-135212": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-148140": {
@@ -96,8 +101,8 @@
   },
   "MC-184161": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-185630": {
     "snapshot": "26.4-snapshot-7",
@@ -118,6 +123,11 @@
     "snapshot": "26.4-snapshot-8",
     "status": "待判定",
     "needs_source_review": true
+  },
+  "MC-206779": {
+    "snapshot": "26.4-snapshot-2",
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-207916": {
     "snapshot": "26.4-snapshot-4",
@@ -153,6 +163,11 @@
     "snapshot": "26.4-snapshot-4",
     "status": "待判定",
     "needs_source_review": true
+  },
+  "MC-251754": {
+    "snapshot": "26.4-snapshot-2",
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-262252": {
     "snapshot": "26.4-snapshot-1",
@@ -241,7 +256,7 @@
   },
   "MC-296053": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-297196": {
@@ -271,7 +286,7 @@
   },
   "MC-299060": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-300250": {
@@ -414,6 +429,11 @@
     "status": "待判定",
     "needs_source_review": true
   },
+  "MC-310108": {
+    "snapshot": "26.4-snapshot-2",
+    "status": "待判定",
+    "needs_source_review": true
+  },
   "MC-310124": {
     "snapshot": "26.4-snapshot-3",
     "status": "待判定",
@@ -451,7 +471,7 @@
   },
   "MC-311195": {
     "snapshot": "26.4-snapshot-1",
-    "status": "已移植",
+    "status": "已移植(部分)",
     "needs_source_review": false
   },
   "MC-311265": {
@@ -616,8 +636,8 @@
   },
   "MC-311965": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-311966": {
     "snapshot": "26.4-snapshot-1",
@@ -626,23 +646,23 @@
   },
   "MC-311969": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-311970": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-311971": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-311973": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-311974": {
     "snapshot": "26.4-snapshot-7",
@@ -651,8 +671,8 @@
   },
   "MC-311977": {
     "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "needs_source_review": true
+    "status": "已移植",
+    "needs_source_review": false
   },
   "MC-311978": {
     "snapshot": "26.4-snapshot-2",

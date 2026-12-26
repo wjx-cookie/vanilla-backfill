@@ -3,6 +3,7 @@ package vanillabackfill.content.system;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParser;
 import com.mojang.brigadier.StringReader;
+import net.minecraft.commands.CommandBuildContext;
 import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
@@ -23,9 +24,10 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  *
  *  The command dispatcher now receives a real NumberProvider object instead
  *  of a String that the command body parses itself. 26.4's provider argument
- *  is context-aware (CommandBuildContext); this one is context-free but
- *  resolves the same Codec<NumberProvider> with the same six provider types,
- *  so the client-side argument synchronisation works natively. */
+ *  is context-aware (CommandBuildContext); this one is registered with the
+ *  native contextAware(Function<CommandBuildContext,T>) info and resolves
+ *  the same Codec<NumberProvider> with the same six provider types, so the
+ *  client-side argument synchronisation works natively. */
 public final class ContextNumberProviderArgumentType implements ArgumentType<NumberProvider> {
     public static final String ID = "backfill:compute_provider";
     private static final DynamicCommandExceptionType INVALID_PROVIDER =
@@ -39,6 +41,13 @@ public final class ContextNumberProviderArgumentType implements ArgumentType<Num
         return new ContextNumberProviderArgumentType();
     }
 
+    /** 26.4's Context*ProviderArgument is context-aware; 1.21.1's
+     *  SingletonArgumentInfo.contextAware(Function<CommandBuildContext,T>)
+     *  is the exact native carrier for that synchronisation shape. */
+    public static ContextNumberProviderArgumentType fromContext(CommandBuildContext ctx) {
+        return instance();
+    }
+
     /** 1.21.1's argument-type registry + synchronisation info. */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static synchronized void register() {
@@ -46,7 +55,7 @@ public final class ContextNumberProviderArgumentType implements ArgumentType<Num
         Registry.register(BuiltInRegistries.COMMAND_ARGUMENT_TYPE,
                 net.minecraft.resources.ResourceLocation.parse(ID),
                 (net.minecraft.commands.synchronization.ArgumentTypeInfo)
-                    SingletonArgumentInfo.contextFree(ContextNumberProviderArgumentType::instance));
+                    SingletonArgumentInfo.contextAware(ContextNumberProviderArgumentType::fromContext));
         registered = true;
     }
 

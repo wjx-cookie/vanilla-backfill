@@ -59,6 +59,20 @@
       "add a bugfix_behavior_contract.json entry if 已移植"
     ]
   },
+  "MC-130265": {
+    "snapshot": "26.4-snapshot-2",
+    "status": "待判定",
+    "carrier_candidates": [
+      "worldgen / biome / structure registries"
+    ],
+    "review_steps": [
+      "read the 26.4 changelog entry for MC-130265",
+      "locate the 26.4 decompiled class in _audit/java",
+      "find the 1.21.1 native carrier in _spec/src1211",
+      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
+      "add a bugfix_behavior_contract.json entry if 已移植"
+    ]
+  },
   "MC-148140": {
     "snapshot": "26.4-snapshot-7",
     "status": "待判定",
@@ -184,20 +198,6 @@
     ],
     "review_steps": [
       "read the 26.4 changelog entry for MC-170550",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
-  "MC-184161": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-184161",
       "locate the 26.4 decompiled class in _audit/java",
       "find the 1.21.1 native carrier in _spec/src1211",
       "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
@@ -1021,6 +1021,20 @@
       "add a bugfix_behavior_contract.json entry if 已移植"
     ]
   },
+  "MC-310108": {
+    "snapshot": "26.4-snapshot-2",
+    "status": "待判定",
+    "carrier_candidates": [
+      "worldgen / biome / structure registries"
+    ],
+    "review_steps": [
+      "read the 26.4 changelog entry for MC-310108",
+      "locate the 26.4 decompiled class in _audit/java",
+      "find the 1.21.1 native carrier in _spec/src1211",
+      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
+      "add a bugfix_behavior_contract.json entry if 已移植"
+    ]
+  },
   "MC-310124": {
     "snapshot": "26.4-snapshot-3",
     "status": "待判定",
@@ -1402,76 +1416,6 @@
       "add a bugfix_behavior_contract.json entry if 已移植"
     ]
   },
-  "MC-311965": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-311965",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
-  "MC-311969": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-311969",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
-  "MC-311970": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-311970",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
-  "MC-311971": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-311971",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
-  "MC-311973": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-311973",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
   "MC-311974": {
     "snapshot": "26.4-snapshot-7",
     "status": "待判定",
@@ -1482,20 +1426,6 @@
     ],
     "review_steps": [
       "read the 26.4 changelog entry for MC-311974",
-      "locate the 26.4 decompiled class in _audit/java",
-      "find the 1.21.1 native carrier in _spec/src1211",
-      "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",
-      "add a bugfix_behavior_contract.json entry if 已移植"
-    ]
-  },
-  "MC-311977": {
-    "snapshot": "26.4-snapshot-2",
-    "status": "待判定",
-    "carrier_candidates": [
-      "worldgen / biome / structure registries"
-    ],
-    "review_steps": [
-      "read the 26.4 changelog entry for MC-311977",
       "locate the 26.4 decompiled class in _audit/java",
       "find the 1.21.1 native carrier in _spec/src1211",
       "decide 已移植 / 已移植(部分) / 无需移植 / 不兼容边界",

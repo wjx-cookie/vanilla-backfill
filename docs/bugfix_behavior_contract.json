@@ -242,5 +242,97 @@
       ],
       "note": "26.4 'Command + Q' wording carried in additive lang"
     }
+  ],
+  "lang_contracts": [
+    {
+      "id": "MC-184161",
+      "title": "\"Oh Shiny\" advancement title missing a comma",
+      "key": "advancements.nether.distract_piglin.title",
+      "value": "Oooh, Shiny!",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-206779",
+      "title": "\"Sliding down a honey block\" caption capitalization",
+      "key": "subtitles.block.honey_block.slide",
+      "value": "Sliding down a Honey Block",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-251754",
+      "title": "inconsistent \"third-party\" spelling in game strings",
+      "key": "options.hideMatchedNames.tooltip",
+      "value": "Third-party servers may send chat messages in non-standard formats.\nWith this option on, muted players will be matched based on chat sender names.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311965",
+      "title": "commands.posteffect.list.success always pluralizes",
+      "key": "commands.posteffect.list.success",
+      "value": "Player %s has %s post effect(s): %s",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311966",
+      "title": "Quit Shortcuts tooltip says Cmd instead of Command",
+      "key": "options.quitShortcuts.tooltip",
+      "value": "Whether keyboard shortcuts can close the game. When off, Alt + F4 on Windows and Linux, and Command + Q on macOS, will no longer quit the game.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311969",
+      "title": "slot messages missing articles",
+      "key": "commands.item.source.no_such_slot.unnamed",
+      "value": "The source does not have the specified slots",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311970",
+      "title": "debug GUI scale tooltip missing period",
+      "key": "options.debugGuiScale.tooltip",
+      "value": "Overrides the debug overlay with a different GUI scale than the rest of the game.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311971",
+      "title": "LAN setting called multiplayer scope / Off instead of OFF",
+      "key": "options.worldOptions.guest.command_access.tooltip",
+      "value": "Controls whether players that join your world can use commands.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311973",
+      "title": "guest command_access tooltip redundantly says or not",
+      "key": "options.worldOptions.guest.command_access.tooltip",
+      "value": "Controls whether players that join your world can use commands.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311977",
+      "title": "riding zombie nautilus caption says Nautilus bubbles",
+      "key": "subtitles.entity.zombie_nautilus.riding",
+      "value": "Zombie Nautilus bubbles",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    }
   ]
 }

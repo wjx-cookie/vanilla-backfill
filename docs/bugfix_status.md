@@ -6,7 +6,7 @@
 剔除」条款不再作为挡箭牌。
 
 范围已更正：`docs/bugfix_index.json` 是门禁单一真相，收录 **26.4 开发周期
-8 个快照的 302 条** Fixes（官方 changelog 与 wiki Fixes 段逐条交叉核对）。
+8 个快照的 306 条** Fixes（含 wiki Fixes 段补录的 4 条）（官方 changelog 与 wiki Fixes 段逐条交叉核对）。
 旧文档只覆盖 Snapshot 1 的 29 条，把它当成「26.4 修掉的全部」是错的；
 且「渲染后端」只指纯引擎执行路径，资源/数据/文本形态的修复一律不在剔除
 之列。跨 1.21.2→26.4.1 的正式版修复尚未纳入索引，属下一步待办。
@@ -214,7 +214,7 @@ B，属巨大不兼容，按口径单列。
 ### 26.4-snapshot-2（53 条待判定）
 
 **MC-152504** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-184161** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
+**MC-184161** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-195836** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
 **MC-212623** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
 **MC-236052** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
@@ -233,12 +233,12 @@ B，属巨大不兼容，按口径单列。
 **MC-311924** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
 **MC-311933** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
 **MC-311949** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311965** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311969** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311970** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311971** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311973** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
-**MC-311977** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
+**MC-311965** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
+**MC-311969** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
+**MC-311970** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
+**MC-311971** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
+**MC-311973** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
+**MC-311977** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载，见下方字符串修复组）
 **MC-311978** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
 **MC-311997** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
 **MC-311999** — `待判定`（来源 26.4-snapshot-2，未核两版源码）
@@ -505,3 +505,47 @@ B，属巨大不兼容，按口径单列。
 **MC-313091** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
 **MC-313103** — `待判定`（来源 26.4-snapshot-8，未核两版源码）
 
+
+
+## 26.4 字符串/字幕修复组（10 条，精确资源层移植）
+
+官方 changelog / wiki Fixes 段逐条核对后，这 10 条是纯 `en_us.json` 文案
+修复，26.4 的字符串值本身就是修复。注入器把**精确的 26.4 值**加入
+additive `assets/backfill/lang/en_us.json`（backfill 命名空间在 1.21.1
+运行时覆盖同名 vanilla 键，不整体替换原版语言表）。
+`docs/bugfix_behavior_contract.json` 的 `lang_contracts` 对每条钉住
+(id, key, value, jar_path, impl_path)，verify 5c 轴在 CI 上比较钉住
+client.jar 与注入产物，值不一致直接失败。
+
+| id | 26.4 en_us 键 | 修复内容 |
+|---|---|---|
+| MC-184161 | `advancements.nether.distract_piglin.title` | "Oh Shiny" 进度标题缺逗号 |
+| MC-206779 | `subtitles.block.honey_block.slide` | 蜂蜜块滑行字幕大小写 |
+| MC-251754 | `options.hideMatchedNames.tooltip` | "third-party" 拼写不一致 |
+| MC-311965 | `commands.posteffect.list.success` | list 反馈总是复数 |
+| MC-311966 | `options.quitShortcuts.tooltip` | Cmd → Command |
+| MC-311969 | `commands.item.source.no_such_slot.unnamed` | 槽位文案缺冠词 |
+| MC-311970 | `options.debugGuiScale.tooltip` | 缺句号 |
+| MC-311971 / MC-311973 | `options.worldOptions.guest.command_access.tooltip` | LAN 措辞 / 冗余 "or not" |
+| MC-311977 | `subtitles.entity.zombie_nautilus.riding` | 字幕写成 "Nautilus bubbles" |
+
+这 10 条从 `待判定` 收口为 `已移植`，**依据是 jar 值与注入值逐字节相等**，
+不是自述。其余 `待判定` 条目仍需按 `docs/bugfix_evidence.json` 的 5 步
+复核逐个收口。
+
+## wiki Fixes 段补录的 4 条（26.4-snapshot-2）
+
+官方 changelog 未列出但 Minecraft Wiki 的 26.4-snapshot-2 Fixes 段收录，
+已补进 `docs/bugfix_index.json`（302 → 306 条）。逐条状态按同一判定链：
+
+**MC-130265** — `待判定`（来源 26.4-snapshot-2，未核两版源码）。
+雾色与天空色不一致属 26.4 雾/天空重做链，需先核纯引擎边界。
+
+**MC-206779** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载）。
+`subtitles.block.honey_block.slide` = "Sliding down a Honey Block"。
+
+**MC-251754** — `已移植`（lang 契约：exact 26.4 en_us 值经 additive overlay 承载）。
+`options.hideMatchedNames.tooltip` 的 "third-party" 拼写。
+
+**MC-310108** — `待判定`（来源 26.4-snapshot-2，未核两版源码）。
+Windows/Linux 媒体键映射为"未绑定"，需核输入链。

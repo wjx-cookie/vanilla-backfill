@@ -21,10 +21,19 @@ public class ClientPacketListenerPostEffectMixin {
         if (!(payload instanceof PostEffectSyncPayload sync)) return;
         PostEffectClientState.apply(sync.effects());
         if (Minecraft.getInstance().gameRenderer == null) return;
-        GameRendererPostEffectInvoker invoker =
-            (GameRendererPostEffectInvoker) Minecraft.getInstance().gameRenderer;
-        if (!PostEffectClientState.effects().isEmpty()) {
-            invoker.backfill$loadEffect(PostEffectClientState.effects().iterator().next());
+        var renderer = Minecraft.getInstance().gameRenderer;
+        var effects = PostEffectClientState.effects();
+        if (effects.isEmpty()) {
+            // 26.4 clearPostEffects: 1.21.1's native public shutdownEffect()
+            // releases the PostChain and clears postProcessorEnabled.
+            renderer.shutdownEffect();
+            return;
         }
+        GameRendererPostEffectInvoker invoker = (GameRendererPostEffectInvoker) renderer;
+        // 26.4 applies the stack in order; with one native PostChain the
+        // top of the stack (last effect) dominates, so load that one.
+        net.minecraft.resources.ResourceLocation top = null;
+        for (net.minecraft.resources.ResourceLocation id : effects) top = id;
+        if (top != null) invoker.backfill$loadEffect(top);
     }
 }

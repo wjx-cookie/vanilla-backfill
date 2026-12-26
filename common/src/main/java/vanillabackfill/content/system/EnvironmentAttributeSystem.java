@@ -16,8 +16,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.BiomeSpecialEffects;
 
 /** Card environment_attributes, IMPLEMENTED as a self-researched carrier.
  *  1.21.1 has no BuiltInRegistries.ENVIRONMENT_ATTRIBUTE, no
@@ -90,24 +88,23 @@ public final class EnvironmentAttributeSystem {
         }
     }
 
-    /** Native-carrier read: biome effects at a position, else pinned default. */
+    /** 26.4 EnvironmentAttributeSystem.getValue(attribute, pos,
+     *  biomeInterpolator) -> ValueSampler.computeValuePositional: fold the
+     *  constant/time-based/positional layers in order. */
     public static Object value(String id, ServerLevel level, net.minecraft.core.BlockPos pos) {
         registerAttributes();
-        Attribute attr = REGISTRY.get(ResourceLocation.parse(id));
-        if (attr == null) return null;
-        BiomeSpecialEffects fx = level.getBiome(pos).value().getSpecialEffects();
-        switch (id) {
-            case "visual/fog_color": return Integer.toHexString(fx.getFogColor());
-            case "visual/water_fog_color": return Integer.toHexString(fx.getWaterFogColor());
-            case "visual/sky_color": return Integer.toHexString(fx.getSkyColor());
-            case "audio/background_music":
-                return fx.getBackgroundMusic().map(m -> m.getEvent().value().getLocation().toString()).orElse("none");
-            case "audio/ambient_sounds":
-                return fx.getAmbientLoopSoundEvent().map(h -> h.value().getLocation().toString()).orElse("none");
-            case "visual/ambient_particles":
-                return fx.getAmbientParticleSettings().map(p -> p.toString()).orElse("[]");
-            default: return attr.defaultValue();
-        }
+        EnvironmentAttributeLayers.Sampler sampler =
+            EnvironmentAttributeLayers.sampler(id, level, pos);
+        return sampler == null ? null : sampler.computeValuePositional(level, pos);
+    }
+
+    /** Dimension-level (non-positional) read, 26.4 getDimensionValue. */
+    public static Object dimensionValue(String id, ServerLevel level,
+            net.minecraft.core.BlockPos pos) {
+        registerAttributes();
+        EnvironmentAttributeLayers.Sampler sampler =
+            EnvironmentAttributeLayers.sampler(id, level, pos);
+        return sampler == null ? null : sampler.computeValueNotPositional(level, pos);
     }
 
     public static void registerCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -140,11 +137,16 @@ public final class EnvironmentAttributeSystem {
             return 0;
         }
         ctx.getSource().sendSuccess(() -> Component.literal(id + "=" + value), false);
-        // 26.4 prints per-layer entries; 1.21.1 has the default and the
-        // native biome-effects layer only.
-        ctx.getSource().sendSuccess(() -> Component.literal(
-            "0 default -> " + REGISTRY.get(ResourceLocation.parse(id)).defaultExpression()), false);
-        ctx.getSource().sendSuccess(() -> Component.literal("1 biome_effects -> " + value), false);
-        return 1;
+        // 26.4 prints getValuePerLayer: "Base value" (-1), then each layer
+        // with its kindName and disabled flag.
+        EnvironmentAttributeLayers.Sampler sampler =
+            EnvironmentAttributeLayers.sampler(id, level, pos);
+        int n = 0;
+        for (EnvironmentAttributeLayers.LayerValue lv : sampler.getValuePerLayer(level, pos)) {
+            String line = lv.describe();
+            ctx.getSource().sendSuccess(() -> Component.literal(line), false);
+            n++;
+        }
+        return n;
     }
 }
