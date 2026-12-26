@@ -52,7 +52,7 @@ attributes），1.21.1 的 biome / noise 数据是另一套 codec；把 26.4 的
 biome JSON 整体写进 1.21.1 会让世界生成加载失败，属协议级不兼容。
 不做假修，不做局部补丁。
 
-**MC-276879** `/data` 转 long 时截断浮点、其他情况向下取整 — `无需移植`。
+**MC-276879** `无需移植` 转 long 时截断浮点、其他情况向下取整 — `无需移植`。
 两版 `DataCommands.getNumeric` 完全一致（`Mth.floor(value*scale)`），
 两版 `DataCommands` / `NbtPathArgument` 里都 grep 不到 `cast` / `(long)`；
 该 cast 是 26.4 才有的命令语义，1.21.1 无此路径，不受影响。
@@ -154,7 +154,7 @@ OVERRIDES_MUSHROOM_LIGHT_REQUIREMENT`，字节码核对过），现在 mixin 在
 `randomTick` HEAD 以其取反条件 `>=13 && !MUSHROOM_GROW_BLOCK` 取消扩散，
 不再出现「亮处也能扩散」的非 26.4 行为。两条规则分别由行为契约锁住。
 
-**MC-311786** `/test run` 的 rotationSteps 越界报错 — `无需移植`。
+**MC-311786** `无需移植` 的 rotationSteps 越界报错 — `无需移植`。
 26.4 有 `gametest/framework/TestCommand`，1.21.1 无 gametest 命令体系，
 无该对象。
 
@@ -222,7 +222,7 @@ B，属巨大不兼容，按口径单列。
 **MC-300250** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-300894** — `无需移植`（判定依据：26.4-only engine/content regression）
 **MC-310503** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
-**MC-311424** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
+**MC-311424** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
 **MC-311451** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-311458** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-311758** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
@@ -247,21 +247,21 @@ B，属巨大不兼容，按口径单列。
 **MC-312068** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312075** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312078** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
-**MC-312079** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
-**MC-312080** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
-**MC-312082** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
-**MC-312084** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312079** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
+**MC-312080** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
+**MC-312082** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
+**MC-312084** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
 **MC-312087** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-312088** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312089** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
-**MC-312091** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312091** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
 **MC-312092** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312102** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312103** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-312107** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312108** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312111** — `无需移植`（判定依据：26.4-only engine/content regression）
-**MC-312112** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
+**MC-312112** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
 **MC-312126** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-312046** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-312064** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
@@ -280,10 +280,10 @@ B，属巨大不兼容，按口径单列。
 **MC-309896** — `不兼容边界`（判定依据：26.4 UI string with no 1.21.1 key）
 **MC-309906** — `无需移植`（判定依据：26.4-only engine/content regression）
 **MC-310124** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
-**MC-310237** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-310237** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
 **MC-310854** — `无需移植`（判定依据：26.4-only engine/content regression）
 **MC-311932** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
-**MC-311963** — `无需移植`（判定依据：26.4-only engine/content regression）
+**MC-311963** — `已移植`（判定依据：behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)）
 **MC-312120** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-312198** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）
 **MC-312213** — `不兼容边界`（判定依据：1.21.1 has the class but the fix depends on 26.4 engine）

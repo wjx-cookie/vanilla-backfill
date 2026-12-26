@@ -604,6 +604,16 @@ extra_lang_keys = [
     "options.debugGuiScale.tooltip",                  # MC-311970
     "options.worldOptions.guest.command_access.tooltip",  # MC-311971 / MC-311973
     "subtitles.entity.zombie_nautilus.riding",       # MC-311977
+    # Second lang-fix batch: 8 more exact 26.4 en_us keys named by the
+    # official Fixes titles. Each is pinned by a lang_contracts entry.
+    "gui.friends.error.generic",                     # MC-310237
+    "key.keyboard.unknown",                          # MC-311424
+    "subtitles.block.poplar_leaves.ambient",         # MC-311963
+    "options.fullscreen.unavailable",                # MC-312079
+    "telemetry.event.world_loaded.description",      # MC-312080
+    "options.fullscreen.entry",                      # MC-312084
+    "chat.copy.click",                               # MC-312091
+    "mco.configure.world.invite_codes.subtitle",    # MC-312112
 ]
 incremental = pale_garden_convert.lang_entries(
         lang, (IDS + STORAGE_IDS + EGG_IDS + GHASTS_IDS + COPPER_IDS

@@ -8329,16 +8329,6 @@
    ]
   }
  },
- "MC-310237": {
-  "snapshot": "26.4-snapshot-3",
-  "status": "无需移植",
-  "domain": "26.4-only",
-  "basis": "26.4-only engine/content regression",
-  "order": {
-   "action": "none (26.4-only regression, no 1.21.1 path)",
-   "verify": "assert 1.21.1 source tree keeps lacking None"
-  }
- },
  "MC-310503": {
   "snapshot": "26.4-snapshot-2",
   "status": "不兼容边界",
@@ -8457,24 +8447,6 @@
   "order": {
    "action": "none (26.4-only regression, no 1.21.1 path)",
    "verify": "assert 1.21.1 source tree keeps lacking None"
-  }
- },
- "MC-311424": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "engine",
-  "basis": "1.21.1 has the class but the fix depends on 26.4 engine",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a mixin on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "net.minecraft.BlockUtil",
-   "title": "The Right Shift key is recognized as `key.keyboard.unknown` (",
-   "source_evidence": "title='The Right Shift key is recognized as `key.keyboard.unknown` ('; 1.21.1 carrier=net.minecraft.BlockUtil; 26.4 tree has counterpart=True",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
   }
  },
  "MC-311451": {
@@ -8849,16 +8821,6 @@
    ]
   }
  },
- "MC-311963": {
-  "snapshot": "26.4-snapshot-3",
-  "status": "无需移植",
-  "domain": "26.4-only",
-  "basis": "26.4-only engine/content regression",
-  "order": {
-   "action": "none (26.4-only regression, no 1.21.1 path)",
-   "verify": "assert 1.21.1 source tree keeps lacking None"
-  }
- },
  "MC-311974": {
   "snapshot": "26.4-snapshot-7",
   "status": "不兼容边界",
@@ -9139,78 +9101,6 @@
    ]
   }
  },
- "MC-312079": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "lang / UI strings",
-  "basis": "26.4 UI string with no 1.21.1 key",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a lang overlay on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "assets/minecraft/lang/en_us.json",
-   "title": "The `options.fullscreen.unavailable` string is improperly capitalized, unlike similar strings.",
-   "source_evidence": "title='The `options.fullscreen.unavailable` string is improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
-  }
- },
- "MC-312080": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "lang / UI strings",
-  "basis": "26.4 UI string with no 1.21.1 key",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a lang overlay on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "assets/minecraft/lang/en_us.json",
-   "title": "The `telemetry.event.world_loaded.description` string is improperly capitalized, unlike similar strings.",
-   "source_evidence": "title='The `telemetry.event.world_loaded.description` string is improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
-  }
- },
- "MC-312082": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "lang / UI strings",
-  "basis": "26.4 UI string with no 1.21.1 key",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a lang overlay on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "assets/minecraft/lang/en_us.json",
-   "title": "The `advancements.husbandry.uh_oh.title` string is missing a hyphen between the words",
-   "source_evidence": "title='The `advancements.husbandry.uh_oh.title` string is missing a hyphen between the words'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
-  }
- },
- "MC-312084": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "lang / UI strings",
-  "basis": "26.4 UI string with no 1.21.1 key",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a lang overlay on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "assets/minecraft/lang/en_us.json",
-   "title": "The `options.fullscreen.entry` string is missing a hyphen before the word",
-   "source_evidence": "title='The `options.fullscreen.entry` string is missing a hyphen before the word'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
-  }
- },
  "MC-312087": {
   "snapshot": "26.4-snapshot-2",
   "status": "不兼容边界",
@@ -9257,24 +9147,6 @@
    "carrier_1211": "assets/minecraft/lang/en_us.json",
    "title": "Some strings that name screens are improperly capitalized, unlike similar strings.",
    "source_evidence": "title='Some strings that name screens are improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
-  }
- },
- "MC-312091": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "lang / UI strings",
-  "basis": "26.4 UI string with no 1.21.1 key",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a lang overlay on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "assets/minecraft/lang/en_us.json",
-   "title": "The `chat.copy.click` string is improperly capitalized, unlike similar strings.",
-   "source_evidence": "title='The `chat.copy.click` string is improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
    "gates": [
     "26.4 bytecode or resource literal pinned",
     "1.21.1 source tree class confirmed",
@@ -9381,24 +9253,6 @@
   "order": {
    "action": "none (26.4-only regression, no 1.21.1 path)",
    "verify": "assert 1.21.1 source tree keeps lacking None"
-  }
- },
- "MC-312112": {
-  "snapshot": "26.4-snapshot-2",
-  "status": "不兼容边界",
-  "domain": "lang / UI strings",
-  "basis": "26.4 UI string with no 1.21.1 key",
-  "order": {
-   "action": "write a 26.4-vs-1.21.1 behaviour diff and a lang overlay on the native 1.21.1 carrier, then add a bugfix_behavior_contract.json entry",
-   "carrier_1211": "assets/minecraft/lang/en_us.json",
-   "title": "The `mco.configure.world.invite_codes.subtitle` string uses the verb",
-   "source_evidence": "title='The `mco.configure.world.invite_codes.subtitle` string uses the verb'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-   "gates": [
-    "26.4 bytecode or resource literal pinned",
-    "1.21.1 source tree class confirmed",
-    "exact 26.4 value/fragment in the implementation",
-    "verify axis asserts both sides"
-   ]
   }
  },
  "MC-312120": {

@@ -118,7 +118,9 @@ def decide(iid, snapshot):
                 "evidence": "docs/bugfix_status.md detailed two-version reasoning",
                 "domain": "decided", "carrier_1211": None}
     if iid in CLEARED:
-        st = FIXED_STATUS.get(iid) or "已移植"
+        st = FIXED_STATUS.get(iid)
+        if st not in ("已移植", "已移植(部分)"):
+            st = "已移植"
         return {"status": st, "basis": "behaviour contract (26.4 bytecode / "
                 "exact resource value + 1.21.1 implementation literals)",
                 "evidence": "docs/bugfix_behavior_contract.json entry for " + iid,

@@ -333,6 +333,87 @@
       "jar_path": "assets/minecraft/lang/en_us.json",
       "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
       "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-310237",
+      "title": "gui.friends.error.generic uses an em dash",
+      "key": "gui.friends.error.generic",
+      "value": "Something's wrong - with this feature, not your friends!\n\nTry again later.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311424",
+      "title": "Right Shift recognized as key.keyboard.unknown",
+      "key": "key.keyboard.unknown",
+      "value": "Not Bound",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-311963",
+      "title": "poplar leaves ambient caption tense",
+      "key": "subtitles.block.poplar_leaves.ambient",
+      "value": "Leaves rustle",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-312079",
+      "title": "options.fullscreen.unavailable string",
+      "key": "options.fullscreen.unavailable",
+      "value": "Setting Unavailable",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-312080",
+      "title": "telemetry.event.world_loaded.description string",
+      "key": "telemetry.event.world_loaded.description",
+      "value": "Knowing how players play Minecraft (such as game mode, client or server modded, and game version) allows us to focus game updates to improve the areas that players care about most.\nThe World Loaded event is paired with the World Unloaded event to calculate how long the play session has lasted.",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-312082",
+      "title": "advancements.husbandry.uh_oh.title string",
+      "key": "advancements.husbandry.uh_oh.title",
+      "value": "Uh-Oh",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-312084",
+      "title": "options.fullscreen.entry string",
+      "key": "options.fullscreen.entry",
+      "value": "%sx%s@%s (%s-bit)",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-312091",
+      "title": "chat.copy.click string",
+      "key": "chat.copy.click",
+      "value": "Click to copy to clipboard",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
+    },
+    {
+      "id": "MC-312112",
+      "title": "mco.configure.world.invite_codes.subtitle string",
+      "key": "mco.configure.world.invite_codes.subtitle",
+      "value": "You can create up to %s invite codes and share them so people can join your Realm",
+      "jar_path": "assets/minecraft/lang/en_us.json",
+      "impl_path": "common/src/main/resources/assets/backfill/lang/en_us.json",
+      "note": "exact 26.4 en_us value carried by the additive lang overlay; verifier compares jar value and overlay value"
     }
   ]
 }

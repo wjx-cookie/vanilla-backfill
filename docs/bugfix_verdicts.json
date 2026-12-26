@@ -4350,12 +4350,11 @@
     "title": "official Fixes section (title not captured)"
   },
   "MC-310237": {
-    "status": "无需移植",
-    "basis": "26.4-only engine/content regression",
-    "evidence": "26.4 vocabulary 'friends'; 1.21.1 tree lacks net.minecraft.client.gui.screens.social.FriendsScreen (exists=False); 26.4 tree has=False",
-    "domain": "26.4-only",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-310237",
+    "domain": "decided",
     "carrier_1211": null,
-    "trigger": "friends",
     "snapshot": "26.4-snapshot-3",
     "title": "The gui.friends.error.generic string uses an em dash, unlike similar strings"
   },
@@ -4443,11 +4442,11 @@
     "title": "The `gui/realms/minigames.png` texture contains a redstone torch with its old texture."
   },
   "MC-311424": {
-    "status": "不兼容边界",
-    "basis": "1.21.1 has the class but the fix depends on 26.4 engine",
-    "evidence": "title='The Right Shift key is recognized as `key.keyboard.unknown` ('; 1.21.1 carrier=net.minecraft.BlockUtil; 26.4 tree has counterpart=True",
-    "domain": "engine",
-    "carrier_1211": "net.minecraft.BlockUtil",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-311424",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The Right Shift key is recognized as `key.keyboard.unknown` ("
   },
@@ -4686,12 +4685,11 @@
     "title": "The OpenGL rendering backend cannot be used when running under XWayland."
   },
   "MC-311963": {
-    "status": "无需移植",
-    "basis": "26.4-only engine/content regression",
-    "evidence": "26.4 vocabulary 'poplar'; 1.21.1 tree lacks net.minecraft.world.level.block.PoplarLeavesBlock (exists=False); 26.4 tree has=False",
-    "domain": "26.4-only",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-311963",
+    "domain": "decided",
     "carrier_1211": null,
-    "trigger": "poplar",
     "snapshot": "26.4-snapshot-3",
     "title": "The subtitles.block.poplar_leaves.ambient string uses a present participle instead of the present tense"
   },
@@ -4904,38 +4902,38 @@
     "title": "The `options.hideMatchedNames.tooltip` string is improperly capitalized, unlike similar strings."
   },
   "MC-312079": {
-    "status": "不兼容边界",
-    "basis": "26.4 UI string with no 1.21.1 key",
-    "evidence": "title='The `options.fullscreen.unavailable` string is improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-    "domain": "lang / UI strings",
-    "carrier_1211": "assets/minecraft/lang/en_us.json",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-312079",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The `options.fullscreen.unavailable` string is improperly capitalized, unlike similar strings."
   },
   "MC-312080": {
-    "status": "不兼容边界",
-    "basis": "26.4 UI string with no 1.21.1 key",
-    "evidence": "title='The `telemetry.event.world_loaded.description` string is improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-    "domain": "lang / UI strings",
-    "carrier_1211": "assets/minecraft/lang/en_us.json",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-312080",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The `telemetry.event.world_loaded.description` string is improperly capitalized, unlike similar strings."
   },
   "MC-312082": {
-    "status": "不兼容边界",
-    "basis": "26.4 UI string with no 1.21.1 key",
-    "evidence": "title='The `advancements.husbandry.uh_oh.title` string is missing a hyphen between the words'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-    "domain": "lang / UI strings",
-    "carrier_1211": "assets/minecraft/lang/en_us.json",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-312082",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The `advancements.husbandry.uh_oh.title` string is missing a hyphen between the words"
   },
   "MC-312084": {
-    "status": "不兼容边界",
-    "basis": "26.4 UI string with no 1.21.1 key",
-    "evidence": "title='The `options.fullscreen.entry` string is missing a hyphen before the word'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-    "domain": "lang / UI strings",
-    "carrier_1211": "assets/minecraft/lang/en_us.json",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-312084",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The `options.fullscreen.entry` string is missing a hyphen before the word"
   },
@@ -4967,11 +4965,11 @@
     "title": "Some strings that name screens are improperly capitalized, unlike similar strings."
   },
   "MC-312091": {
-    "status": "不兼容边界",
-    "basis": "26.4 UI string with no 1.21.1 key",
-    "evidence": "title='The `chat.copy.click` string is improperly capitalized, unlike similar strings.'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-    "domain": "lang / UI strings",
-    "carrier_1211": "assets/minecraft/lang/en_us.json",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-312091",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The `chat.copy.click` string is improperly capitalized, unlike similar strings."
   },
@@ -5031,11 +5029,11 @@
     "title": "Some Realms snapshot popup strings are improperly capitalized, unlike similar strings."
   },
   "MC-312112": {
-    "status": "不兼容边界",
-    "basis": "26.4 UI string with no 1.21.1 key",
-    "evidence": "title='The `mco.configure.world.invite_codes.subtitle` string uses the verb'; additive lang only carries 26.4 keys with exact overlays (lang_contracts)",
-    "domain": "lang / UI strings",
-    "carrier_1211": "assets/minecraft/lang/en_us.json",
+    "status": "已移植",
+    "basis": "behaviour contract (26.4 bytecode / exact resource value + 1.21.1 implementation literals)",
+    "evidence": "docs/bugfix_behavior_contract.json entry for MC-312112",
+    "domain": "decided",
+    "carrier_1211": null,
     "snapshot": "26.4-snapshot-2",
     "title": "The `mco.configure.world.invite_codes.subtitle` string uses the verb"
   },

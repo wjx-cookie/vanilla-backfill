@@ -27,6 +27,15 @@ KEY_OF = {
     "MC-311971": "options.worldOptions.guest.command_access.tooltip",
     "MC-311973": "options.worldOptions.guest.command_access.tooltip",
     "MC-311977": "subtitles.entity.zombie_nautilus.riding",
+    "MC-310237": "gui.friends.error.generic",
+    "MC-311424": "key.keyboard.unknown",
+    "MC-311963": "subtitles.block.poplar_leaves.ambient",
+    "MC-312079": "options.fullscreen.unavailable",
+    "MC-312080": "telemetry.event.world_loaded.description",
+    "MC-312082": "advancements.husbandry.uh_oh.title",
+    "MC-312084": "options.fullscreen.entry",
+    "MC-312091": "chat.copy.click",
+    "MC-312112": "mco.configure.world.invite_codes.subtitle",
 }
 
 TITLE_OF = {
@@ -40,6 +49,15 @@ TITLE_OF = {
     "MC-311971": "LAN setting called multiplayer scope / Off instead of OFF",
     "MC-311973": "guest command_access tooltip redundantly says or not",
     "MC-311977": "riding zombie nautilus caption says Nautilus bubbles",
+    "MC-310237": "gui.friends.error.generic uses an em dash",
+    "MC-311424": "Right Shift recognized as key.keyboard.unknown",
+    "MC-311963": "poplar leaves ambient caption tense",
+    "MC-312079": "options.fullscreen.unavailable string",
+    "MC-312080": "telemetry.event.world_loaded.description string",
+    "MC-312082": "advancements.husbandry.uh_oh.title string",
+    "MC-312084": "options.fullscreen.entry string",
+    "MC-312091": "chat.copy.click string",
+    "MC-312112": "mco.configure.world.invite_codes.subtitle string",
 }
 
 
