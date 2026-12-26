@@ -1,17 +1,26 @@
 package vanillabackfill.content.sulfur;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /** Card potent_sulfur: 26.4 PotentSulfurBlockEntity.java (decompiled) exact
  *  constants and the two server tickers, lowered onto 1.21.1's native
@@ -98,4 +107,114 @@ public final class PotentSulfurBlockEntity extends BlockEntity {
                 }
             }
         };
+
+    /** 26.4 LAUNCH_ENTITY_TICKER, method for method on 1.21.1's native
+     *  BlockEntityTicker / Entity / AABB / getDeltaMovement chain.
+     *  Exact 26.4 values: GEYSER_BASE_LAUNCH_SPEED 0.3F + waterBlocks*0.1,
+     *  GEYSER_LAUNCH_FORCE 0.2F, 6*waterBlocks unobstructed height,
+     *  EFFECT_PREDICATE = NO_SPECTATORS.and(ENTITY_STILL_ALIVE).
+     *  Explicit gaps (documented): 26.4 checkFallDistanceAccumulation,
+     *  canSimulateMovement and EntityTypeTags.NOT_AFFECTED_BY_GEYSERS have
+     *  no 1.21.1 counterpart; the flight check uses Player.getAbilities()
+     *  .flying and isPassenger() which are native. */
+    public static final BlockEntityTicker<PotentSulfurBlockEntity> LAUNCH_ENTITY_TICKER =
+        (level, pos, state, be) -> {
+            BlockPos source = findNoxiousGasSourceBlock(level, pos);
+            if (source == null) return;
+            int waterBlocks = source.getY() - pos.getY() - 1;
+            int height = getUnobstructedBlockCount(level, pos.above(), waterBlocks);
+            AABB area = new AABB(pos.above()).expandTowards(0.0, height - 1, 0.0);
+            for (Entity e : level.getEntitiesOfClass(Entity.class, area,
+                    EntitySelector.NO_SPECTATORS.and(EntitySelector.ENTITY_STILL_ALIVE))) {
+                Vec3 velocity = e.getDeltaMovement();
+                if (e instanceof Player player && player.getAbilities().flying) continue;
+                if (e.isPassenger()) continue;
+                if (velocity.y < GEYSER_BASE_LAUNCH_SPEED + waterBlocks * 0.1F) {
+                    e.addDeltaMovement(new Vec3(0.0, GEYSER_LAUNCH_FORCE, 0.0));
+                }
+            }
+        };
+
+    /** 26.4 CLIENT_NOXIOUS_GAS_TICKER: every 20 ticks spawn a gas-cloud
+     *  particle at the noxious-gas source. 26.4's
+     *  ParticleTypes.NOXIOUS_GAS_CLOUD has no 1.21.1 twin; the nearest
+     *  native particle is used and recorded as an explicit reduction. */
+    public static final BlockEntityTicker<PotentSulfurBlockEntity> CLIENT_NOXIOUS_GAS_TICKER =
+        (level, pos, state, be) -> {
+            if (level.getGameTime() % PARTICLE_FREQUENCY_TICKS != 0L) return;
+            BlockPos source = findNoxiousGasSourceBlock(level, pos);
+            if (source != null) {
+                Vec3 at = Vec3.atCenterOf(source);
+                level.addParticle(ParticleTypes.LARGE_SMOKE, at.x, at.y, at.z, 0.0, 0.0, 0.0);
+            }
+        };
+
+    /** 26.4 CLIENT_GEYSER_PLUME_TICKER.apply(SoundEvent) -> a ticker that
+     *  every 20 ticks spawns the plume and every 40 ticks plays the exact
+     *  active-eruption sound; eruptionTime = gameTime - eruptionTick. */
+    public static BlockEntityTicker<PotentSulfurBlockEntity> clientGeyserPlumeTicker(
+            net.minecraft.sounds.SoundEvent sound) {
+        return (level, pos, state, be) -> {
+            BlockPos source = findNoxiousGasSourceBlock(level, pos);
+            if (source == null) return;
+            long eruptionTime = level.getGameTime() - be.eruptionTick;
+            if (eruptionTime % PARTICLE_FREQUENCY_TICKS == 0L) {
+                // 26.4 GeyserParticleOptions(ParticleTypes.GEYSER,
+                // waterBlocks) has no 1.21.1 counterpart: native BUBBLE
+                // used, recorded in known_diffs.md.
+                level.addParticle(ParticleTypes.BUBBLE,
+                    source.getX() + 0.5, source.getY(), source.getZ() + 0.5,
+                    0.0, 0.0, 0.0);
+            }
+            if (eruptionTime % SOUND_FREQUENCY_TICKS == 0L) {
+                level.playLocalSound(source.getX() + 0.5, source.getY() + 0.5,
+                    source.getZ() + 0.5, sound,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 1.0F, false);
+            }
+        };
+    }
+
+    /** 26.4 getUnobstructedBlockCount: 6*waterBlocks scan with
+     *  isGeyserPassableBlock; the exact same rule on 1.21.1's native
+     *  getCollisionShape(..., CollisionContext). */
+    private static int getUnobstructedBlockCount(net.minecraft.world.level.Level level,
+            BlockPos pos, int waterBlocks) {
+        int height = 6 * waterBlocks;
+        CollisionContext ctx = CollisionContext.empty();
+        for (int i = 0; i < height; i++) {
+            BlockPos cur = pos.above(i);
+            BlockState st = level.getBlockState(cur);
+            if (!isGeyserPassableBlock(st, level, cur, ctx)) return i;
+        }
+        return height;
+    }
+
+    private static boolean isGeyserPassableBlock(BlockState state,
+            net.minecraft.world.level.Level level, BlockPos pos, CollisionContext ctx) {
+        return state.isAir() || state.is(Blocks.WATER)
+                || state.getCollisionShape(level, pos, ctx).isEmpty();
+    }
+
+    /** 26.4 findNoxiousGasSourceBlock: scan at most
+     *  ALLOWED_WATER_BLOCKS_ABOVE+1 water-source blocks above the sulfur. */
+    private static @org.jetbrains.annotations.Nullable BlockPos findNoxiousGasSourceBlock(
+            net.minecraft.world.level.Level level, BlockPos origin) {
+        int maxY = origin.getY() + ALLOWED_WATER_BLOCKS_ABOVE + 1;
+        CollisionContext ctx = CollisionContext.empty();
+        BlockPos.MutableBlockPos pos = origin.above().mutable();
+        while (pos.getY() <= maxY) {
+            BlockState st = level.getBlockState(pos);
+            boolean water = level.getFluidState(pos).isSourceOfType(
+                    net.minecraft.world.level.material.Fluids.WATER);
+            if (!water || !st.is(Blocks.WATER) && !isGeyserPassableBlock(st, level, pos, ctx)) {
+                if (st.isAir() || isGeyserPassableBlock(st, level, pos, ctx)) {
+                    return pos.immutable();
+                }
+                break;
+            }
+            pos.move(Direction.UP);
+        }
+        return null;
+    }
+
 }

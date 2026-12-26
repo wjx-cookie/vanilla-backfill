@@ -149,13 +149,29 @@ public final class PotentSulfurBlock extends BaseEntityBlock {
 
     @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(
             Level level, BlockState state, BlockEntityType<T> type) {
-        if (level.isClientSide) return null;
+        PotentSulfurState st = s.getValue(STATE);
+        if (level.isClientSide) {
+            return createTickerHelper(type, SulfurRegistries.POTENT_SULFUR_BLOCK_ENTITY,
+                (l, p, s2, be) -> {
+                    if (st == PotentSulfurState.DRY) return;
+                    PotentSulfurBlockEntity.CLIENT_NOXIOUS_GAS_TICKER.tick(l, p, s2, be);
+                    if (st == PotentSulfurState.ERUPTING || st == PotentSulfurState.CONTINUOUS) {
+                        PotentSulfurBlockEntity.clientGeyserPlumeTicker(
+                            SulfurRegistries.sound(st == PotentSulfurState.CONTINUOUS
+                                ? "block.potent_sulfur.geyser_continuous_eruption"
+                                : "block.potent_sulfur.geyser_eruption"))
+                            .tick(l, p, s2, be);
+                    }
+                });
+        }
         return createTickerHelper(type, SulfurRegistries.POTENT_SULFUR_BLOCK_ENTITY,
-            (l, p, s, be) -> {
-                PotentSulfurBlockEntity.SERVER_NAUSEA_EFFECT_TICKER.tick(l, p, s, be);
-                PotentSulfurState st = s.getValue(STATE);
+            (l, p, s2, be) -> {
+                PotentSulfurBlockEntity.SERVER_NAUSEA_EFFECT_TICKER.tick(l, p, s2, be);
                 if (st == PotentSulfurState.DORMANT || st == PotentSulfurState.ERUPTING) {
-                    PotentSulfurBlockEntity.SERVER_WAITING_COUNTDOWN_TICKER.tick(l, p, s, be);
+                    PotentSulfurBlockEntity.SERVER_WAITING_COUNTDOWN_TICKER.tick(l, p, s2, be);
+                }
+                if (st == PotentSulfurState.ERUPTING || st == PotentSulfurState.CONTINUOUS) {
+                    PotentSulfurBlockEntity.LAUNCH_ENTITY_TICKER.tick(l, p, s2, be);
                 }
             });
     }

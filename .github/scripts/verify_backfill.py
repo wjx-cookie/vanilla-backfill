@@ -67,6 +67,10 @@ CONVERTED_PREFIXES = (
     "data/minecraft/worldgen/",
     "data/minecraft/tags/banner_pattern/",
     "data/minecraft/tags/entity_type/",
+    # Card abandoned_camp: structure tags are injected verbatim, but the
+    # injector appends its standard trailing newline (write() spec), so they
+    # are byte-equal to the jar modulo that documented newline.
+    "data/minecraft/tags/worldgen/structure/",
     # injected with 1.21.1-absent biome values filtered out, then re-dumped
     "data/minecraft/tags/block/",
     "data/minecraft/tags/worldgen/biome/",
@@ -2040,9 +2044,15 @@ if _zc is not None:
 
     # 1) compute_command: real /compute on NumberProviders/LootParams.
     _compute = si("system/ComputeCommands.java")
+    # The 26.4 Context*Provider argument now lives in its own native
+    # ArgumentType + ArgumentTypeInfo (implementation batch 4).
+    _arg = si("system/ContextNumberProviderArgumentType.java")
+    for _lit in ("NumberProviders.CODEC", "JsonOps.INSTANCE",
+                 "SingletonArgumentInfo.contextFree", "implements ArgumentType<NumberProvider>"):
+        if _lit not in _arg:
+            errors.append("compute argument type implementation missing " + _lit)
     for _lit in ("Commands.literal(COMMAND)", 'Commands.literal("integer")',
-                 'Commands.literal("float")', "NumberProviders.CODEC",
-                 "JsonOps.INSTANCE", "LootParams.Builder", "LootContext.Builder",
+                 'Commands.literal("float")', "LootParams.Builder", "LootContext.Builder",
                  "LootContextParamSets.EMPTY", "Mth.floor(original * scale)",
                  "commands.compute.result.unnamed.exact",
                  "commands.compute.result.unnamed.rounded",
@@ -2317,6 +2327,152 @@ if _zc is not None:
     print("middle-layer/worldgen/potent_sulfur batch: PackResources + 2 insertion "
           "points, 4 Feature carriers, %d lowered data files, 5-state block checked"
           % len(_sw))
+
+
+# ---- 5t. implementation batch 4 -------------------------------------------
+# 7 independent landed items: abandoned_camp worldgen, compute argument type,
+# environment-attribute loot wiring, spear-rider Brain, potent_sulfur tickers,
+# posteffect network sync, bugfix/acceptance pipeline.
+if _zc is not None:
+    import sys
+    sys.path.insert(0, str(ROOT / ".github/scripts"))
+    _res = ROOT / "common/src/main/resources"
+    def tj(rel):
+        return code_only((ROOT / "common/src/main/java" / rel).read_text(encoding="utf-8"))
+
+    # 1) abandoned_camp: exact 26.4 structure worldgen channels landed.
+    import pale_garden_convert
+    _sj = sorted((_res / "data/minecraft/worldgen/structure").glob("abandoned_camp_*.json"))
+    _ss = _res / "data/minecraft/worldgen/structure_set/abandoned_camp.json"
+    _sp = sorted((_res / "data/minecraft/worldgen/template_pool/abandoned_camp").rglob("*.json"))
+    _sn = sorted((_res / "data/minecraft/structure/abandoned_camp").rglob("*.nbt"))
+    _st = sorted((_res / "data/minecraft/tags/worldgen/structure").glob("*camp*.json"))
+    _sb = sorted((_res / "data/minecraft/tags/worldgen/biome/has_structure").glob("*camp*.json"))
+    if len(_sj) != 18 or not _ss.is_file() or len(_sp) < 50 \
+            or len(_sn) < 290 or len(_st) < 8 or len(_sb) != 18:
+        errors.append("abandoned_camp worldgen incomplete: %d structures/%d pools/%d nbt/%d+%d tags"
+                      % (len(_sj), len(_sp), len(_sn), len(_st), len(_sb)))
+    # Every injected nbt must be byte-identical to the pinned 26.4 jar.
+    for _f in _sn:
+        _jar = "data/minecraft/" + str(_f.relative_to(_res / "data/minecraft"))
+        if _jar in _zc.namelist() and _f.read_bytes() != _zc.read(_jar):
+            errors.append("abandoned_camp nbt drifted " + _jar)
+            break
+    # No vanilla structure/structure_set may be overwritten.
+    for _f in (_res / "data/minecraft/worldgen/structure_set").glob("*.json"):
+        if "camp" not in _f.name:
+            errors.append("abandoned_camp overwrote vanilla structure_set " + _f.name)
+
+    # 2) compute: real Brigadier ArgumentType<NumberProvider> + sync info.
+    _at = tj("vanillabackfill/content/system/ContextNumberProviderArgumentType.java")
+    for _lit in ("implements ArgumentType<NumberProvider>", "SingletonArgumentInfo.contextFree",
+                 "BuiltInRegistries.COMMAND_ARGUMENT_TYPE", "NumberProviders.CODEC",
+                 "JsonOps.INSTANCE", "readQuotedString()", "getExamples()"):
+        if _lit not in _at:
+            errors.append("compute argument type missing " + _lit)
+    _cc = tj("vanillabackfill/content/system/ComputeCommands.java")
+    for _lit in ("ContextNumberProviderArgumentType.instance()",
+                 "ContextNumberProviderArgumentType.register()",
+                 "ctx.getArgument(\"provider\", NumberProvider.class)"):
+        if _lit not in _cc:
+            errors.append("compute command not wired to argument type: " + _lit)
+    if "StringArgumentType" in _cc:
+        errors.append("compute command still uses StringArgumentType")
+
+    # 3) environment attributes: loot condition + number provider.
+    _el = tj("vanillabackfill/content/system/EnvironmentAttributeLoot.java")
+    for _lit in ("BuiltInRegistries.LOOT_CONDITION_TYPE",
+                 "BuiltInRegistries.LOOT_NUMBER_PROVIDER_TYPE",
+                 "implements LootItemCondition", "implements NumberProvider",
+                 "EnvironmentAttributeSystem.value", "LootContextParams.ORIGIN",
+                 "MapCodec<Condition>", "MapCodec<Provider>"):
+        if _lit not in _el:
+            errors.append("environment loot wiring missing " + _lit)
+    for _loader in ("fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java",
+                    "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java"):
+        if "EnvironmentAttributeLoot.register()" not in (ROOT / _loader).read_text(encoding="utf-8"):
+            errors.append("environment loot not wired into " + _loader)
+
+    # 4) spear riders: native Brain wiring + spawn entry.
+    _br = tj("vanillabackfill/content/spearrider/SpearRiderBrain.java")
+    for _lit in ("Brain.provider", "addActivity(Activity.FIGHT", "SpearApproachBehavior",
+                 "SpearAttackBehavior", "SpearRetreatBehavior", "SPEAR_STATUS",
+                 "MemoryModuleType.ATTACK_TARGET"):
+        if _lit not in _br:
+            errors.append("spear rider Brain missing " + _lit)
+    _zm = tj("vanillabackfill/mixin/ZombieHorseBrainMixin.java")
+    _zs = tj("vanillabackfill/mixin/ZombieHorseSpawnMixin.java")
+    for _lit in ("brainProvider", "makeBrain", "SpearRiderBrain.provider()",
+                 "SpearRiderBrain.makeBrain"):
+        if _lit not in _zm:
+            errors.append("spear rider Brain mixin missing " + _lit)
+    for _lit in ("finalizeSpawn", "EntityType.ZOMBIE.create", "startRiding",
+                 "KINETIC_WEAPON", "wooden_spear", "netherite_spear"):
+        if _lit not in _zs:
+            errors.append("spear rider spawn mixin missing " + _lit)
+
+    # 5) potent_sulfur: launch + client plume tickers.
+    _pe = tj("vanillabackfill/content/sulfur/PotentSulfurBlockEntity.java")
+    for _lit in ("LAUNCH_ENTITY_TICKER", "CLIENT_NOXIOUS_GAS_TICKER",
+                 "clientGeyserPlumeTicker", "getUnobstructedBlockCount",
+                 "findNoxiousGasSourceBlock", "GEYSER_BASE_LAUNCH_SPEED",
+                 "GEYSER_LAUNCH_FORCE", "EntitySelector.NO_SPECTATORS"):
+        if _lit not in _pe:
+            errors.append("potent sulfur ticker missing " + _lit)
+    _pb = tj("vanillabackfill/content/sulfur/PotentSulfurBlock.java")
+    for _lit in ("CLIENT_NOXIOUS_GAS_TICKER", "clientGeyserPlumeTicker",
+                 "LAUNCH_ENTITY_TICKER", "SERVER_WAITING_COUNTDOWN_TICKER"):
+        if _lit not in _pb:
+            errors.append("potent sulfur getTicker missing " + _lit)
+
+    # 6) posteffect network sync.
+    _pl = tj("vanillabackfill/content/system/PostEffectSyncPayload.java")
+    for _lit in ("implements CustomPacketPayload", "CustomPacketPayload.Type",
+                 "StreamCodec<RegistryFriendlyByteBuf", "CustomPacketPayload.codec",
+                 "writeResourceLocation", "readResourceLocation"):
+        if _lit not in _pl:
+            errors.append("posteffect payload missing " + _lit)
+    _stk = tj("vanillabackfill/content/system/PostEffectStack.java")
+    for _lit in ("ClientboundCustomPayloadPacket", "PostEffectSyncPayload",
+                 "player.connection.send"):
+        if _lit not in _stk:
+            errors.append("posteffect sync missing " + _lit)
+    _pc = tj("vanillabackfill/mixin/ClientPacketListenerPostEffectMixin.java")
+    for _lit in ("handleCustomPayload", "PostEffectSyncPayload",
+                 "PostEffectClientState.apply", "GameRendererPostEffectInvoker"):
+        if _lit not in _pc:
+            errors.append("posteffect client receiver missing " + _lit)
+    for _f in ("fabric/src/main/resources/backfill.mixins.json",
+               "neoforge/src/main/resources/backfill.mixins.json"):
+        _d = json.loads((ROOT / _f).read_text(encoding="utf-8"))
+        for _m in ("GameRendererPostEffectInvoker", "ClientPacketListenerPostEffectMixin",
+                   "ZombieHorseBrainMixin", "ZombieHorseSpawnMixin"):
+            if _m not in _d.get("client", []) and _m not in _d.get("mixins", []):
+                errors.append("implementation batch mixin missing from " + _f + ": " + _m)
+    _fab = (ROOT / "fabric/src/main/java/vanillabackfill/fabric/BackfillFabric.java").read_text()
+    _neo = (ROOT / "neoforge/src/main/java/vanillabackfill/neoforge/BackfillNeoForge.java").read_text()
+    if "PayloadTypeRegistry.playS2C().register" not in _fab:
+        errors.append("fabric payload type not registered")
+    if "RegisterPayloadHandlersEvent" not in _neo or "playToClient" not in _neo:
+        errors.append("neoforge payload type not registered")
+
+    # 7) bugfix/acceptance pipeline.
+    _ev = json.loads((ROOT / "docs/bugfix_evidence.json").read_text(encoding="utf-8"))
+    _tr = json.loads((ROOT / "docs/bugfix_triage.json").read_text(encoding="utf-8"))
+    _pending = {k for k, v in _tr.items() if v["needs_source_review"]}
+    if set(_ev) != _pending:
+        errors.append("bugfix evidence does not cover the pending set")
+    for _i, _e in _ev.items():
+        if not _e.get("carrier_candidates") or len(_e.get("review_steps", [])) < 4:
+            errors.append("bugfix evidence incomplete for " + _i)
+    _ba = (ROOT / "docs/behavior_acceptance.md").read_text(encoding="utf-8")
+    if _ba.count("验收方式") < 100:
+        errors.append("behavior acceptance checklist incomplete")
+    if not (ROOT / "docs/via/coexist_acceptance.md").is_file():
+        errors.append("Via coexist acceptance checklist missing")
+    print("implementation batch 4: %d structures/%d exact nbt, compute argument type, "
+          "loot wiring, spear Brain, 3 tickers, payload sync, %d bugfix evidence entries "
+          "checked" % (len(_sj), len(_sn), len(_ev)))
 
 
 # ---- 6. middle-layer pack-meta translation ---------------------------------

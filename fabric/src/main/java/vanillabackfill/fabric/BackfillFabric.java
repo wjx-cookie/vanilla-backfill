@@ -2,6 +2,7 @@ package vanillabackfill.fabric;
 
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -84,6 +85,10 @@ public final class BackfillFabric implements ModInitializer, PlatformBridge {
         vanillabackfill.content.Sulfurs.register();
         vanillabackfill.content.SpearRiders.register();
         vanillabackfill.content.worldgen.SulfurFeatures.register();
+        vanillabackfill.content.system.EnvironmentAttributeLoot.register();
+        PayloadTypeRegistry.playS2C().register(
+                vanillabackfill.content.system.PostEffectSyncPayload.TYPE,
+                vanillabackfill.content.system.PostEffectSyncPayload.CODEC);
         FabricDefaultAttributeRegistry.register(
                 vanillabackfill.content.palegarden.PaleGardenEntityTypes.CREAKING,
                 vanillabackfill.content.palegarden.CreakingMob.createAttributes());

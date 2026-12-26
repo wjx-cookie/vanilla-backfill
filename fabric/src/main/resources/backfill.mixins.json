@@ -41,7 +41,9 @@
     "PotionBrewingFreezingMixin",
     "ServerPlayerPostEffectMixin",
     "PackRepositoryMixin",
-    "PackReadMetadataMixin"
+    "PackReadMetadataMixin",
+    "ZombieHorseBrainMixin",
+    "ZombieHorseSpawnMixin"
   ],
   "server": [],
   "client": [
@@ -68,7 +70,9 @@
     "StriderBabyModelMixin",
     "WolfBabyModelMixin",
     "RabbitBabyModelMixin",
-    "GameRendererPostEffectMixin"
+    "GameRendererPostEffectMixin",
+    "GameRendererPostEffectInvoker",
+    "ClientPacketListenerPostEffectMixin"
   ],
   "injectors": {
     "defaultRequire": 0

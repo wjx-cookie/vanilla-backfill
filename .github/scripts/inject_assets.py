@@ -1606,6 +1606,44 @@ print("seven-card batch #3: %d exact assets, %d tags, %d lowered data, %d struct
       % (len(SEVEN3_VERBATIM_ASSETS), len(SEVEN3_VERBATIM_TAGS),
          len(SEVEN3_CONVERTED_LOOT) + 3, len(SEVEN3_NBT)))
 
+# Card abandoned_camp: 18 structure variants, REAL worldgen landing.
+# 1.21.1's RegistryDataLoader natively reads data/<ns>/worldgen/structure/,
+# worldgen/structure_set/, worldgen/template_pool/, tags/worldgen/structure/,
+# tags/worldgen/biome/ and data/<ns>/structure/*.nbt (structure templates).
+# The 26.4 files are written verbatim (json re-dumped by the injector's
+# newline spec, nbt byte-for-byte). Every referenced id was checked against
+# the landed id plan and 1.21.1's Blocks.java: no unlanded block remains.
+_structure_groups = (
+    "worldgen/structure/",
+    "worldgen/structure_set/",
+    "worldgen/template_pool/abandoned_camp/",
+    "tags/worldgen/structure/",
+    "tags/worldgen/biome/has_structure/",
+)
+_struct_json = []
+for _prefix in _structure_groups:
+    for _n in sorted(ENTRIES):
+        if not _n.startswith("data/minecraft/" + _prefix) or not _n.endswith(".json"):
+            continue
+        # Never overwrite a vanilla 1.21.1 structure/structure_set: the
+        # card explicitly requires no change to existing biome generation.
+        if "camp" not in _n:
+            continue
+        _rel = _n[len("data/minecraft/"):]
+        write("data/minecraft/" + _rel, read_data(_rel))
+        _struct_json.append(_rel)
+        stats["assets"] += 1
+_struct_nbt = []
+for _n in sorted(ENTRIES):
+    if not _n.startswith("data/minecraft/structure/abandoned_camp/") or not _n.endswith(".nbt"):
+        continue
+    _rel = _n[len("data/minecraft/"):]
+    write("data/minecraft/" + _rel, read_raw(_n), binary=True)
+    _struct_nbt.append(_rel)
+    stats["assets"] += 1
+print("abandoned_camp worldgen: %d structure/structure_set/pool/tag json, %d exact 26.4 nbt templates injected"
+      % (len(_struct_json), len(_struct_nbt)))
+
 # Card posteffect, client rendering layer: 26.4 post_effect/*.json lowered
 # deterministically to 1.21.1 shaders/post/*.json shape in the additive
 # backfill namespace. 1.21.1 GameRenderer.loadEffect() consumes these with

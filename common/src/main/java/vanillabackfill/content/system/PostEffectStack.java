@@ -1,6 +1,8 @@
 package vanillabackfill.content.system;
 
 import java.util.Set;
+import java.util.List;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -31,5 +33,12 @@ public final class PostEffectStack {
 
     public static Set<ResourceLocation> list(ServerPlayer player) {
         return of(player);
+    }
+
+    /** Send the exact stack to the owning client through 1.21.1's native
+     *  custom-payload packet. */
+    public static void sync(ServerPlayer player) {
+        player.connection.send(new ClientboundCustomPayloadPacket(
+                new PostEffectSyncPayload(List.copyOf(of(player)))));
     }
 }

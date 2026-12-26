@@ -75,6 +75,7 @@ public final class PostEffectCommands {
         int changed = 0;
         for (ServerPlayer p : players) if (PostEffectStack.add(p, id)) changed++;
         if (changed == 0) throw ERROR_ADD_FAILED.create();
+        for (ServerPlayer p2 : players) vanillabackfill.content.system.PostEffectStack.sync(p2);
         feedback(ctx, "commands.posteffect.add.success.single",
             "commands.posteffect.add.success.multiple", players, id, changed, true);
         return changed;
@@ -86,6 +87,7 @@ public final class PostEffectCommands {
         int changed = 0;
         for (ServerPlayer p : players) if (PostEffectStack.remove(p, id)) changed++;
         if (changed == 0) throw ERROR_REMOVE_FAILED.create();
+        for (ServerPlayer p2 : players) vanillabackfill.content.system.PostEffectStack.sync(p2);
         feedback(ctx, "commands.posteffect.remove.success.single",
             "commands.posteffect.remove.success.multiple", players, id, changed, true);
         return changed;
@@ -96,6 +98,7 @@ public final class PostEffectCommands {
         int changed = 0;
         for (ServerPlayer p : players) if (PostEffectStack.clear(p)) changed++;
         if (changed == 0) throw ERROR_CLEAR_FAILED.create();
+        for (ServerPlayer p2 : players) vanillabackfill.content.system.PostEffectStack.sync(p2);
         CommandSourceStack src = ctx.getSource();
         if (changed == 1) {
             ServerPlayer p = players.iterator().next();

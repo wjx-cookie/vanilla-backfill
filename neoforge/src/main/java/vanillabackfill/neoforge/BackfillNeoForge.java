@@ -15,6 +15,7 @@ import vanillabackfill.content.PaleGarden;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
 /**
  * NeoForge adapter. Registration happens on RegisterEvent (one event per
@@ -29,7 +30,18 @@ public final class BackfillNeoForge {
         modBus.addListener(RegisterEvent.class, this::onRegister);
         modBus.addListener(EntityAttributeCreationEvent.class, this::onAttributes);
         modBus.addListener(BuildCreativeModeTabContentsEvent.class, this::onCreativeTab);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, this::onPayloads);
         NeoForge.EVENT_BUS.addListener(RegisterCommandsEvent.class, this::onCommands);
+    }
+
+    /** NeoForge's native custom-payload registration (which also installs
+     *  the StreamCodec into the clientbound packet decoder). */
+    private void onPayloads(RegisterPayloadHandlersEvent event) {
+        event.registrar("backfill").versioned("1").playToClient(
+                vanillabackfill.content.system.PostEffectSyncPayload.TYPE,
+                vanillabackfill.content.system.PostEffectSyncPayload.CODEC,
+                (payload, ctx) -> vanillabackfill.content.system.PostEffectClientState
+                        .apply(payload.effects()));
     }
 
     /** NeoForge's BuildCreativeModeTabContentsEvent is the supported window
@@ -80,6 +92,10 @@ public final class BackfillNeoForge {
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.MEMORY_MODULE_TYPE) {
             vanillabackfill.content.spearrider.SpearRiderMemories.registerMemories();
+        }
+        if (event.getRegistryKey() == net.minecraft.core.registries.Registries.LOOT_CONDITION_TYPE
+                || event.getRegistryKey() == net.minecraft.core.registries.Registries.LOOT_NUMBER_PROVIDER_TYPE) {
+            vanillabackfill.content.system.EnvironmentAttributeLoot.register();
         }
         if (event.getRegistryKey() == net.minecraft.core.registries.Registries.FEATURE) {
             vanillabackfill.content.worldgen.SulfurFeatures.register();

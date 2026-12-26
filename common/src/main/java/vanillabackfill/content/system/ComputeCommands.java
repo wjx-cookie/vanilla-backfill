@@ -1,14 +1,13 @@
 package vanillabackfill.content.system;
 
-import com.google.gson.JsonParser;
+
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.FloatArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.Dynamic2CommandExceptionType;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
-import com.mojang.serialization.JsonOps;
+
 import java.util.Optional;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -31,10 +30,10 @@ import net.minecraft.world.level.storage.loot.providers.number.NumberProviders;
  *  .create(Optional<ResourceLocation>), LootContextParamSets.EMPTY,
  *  Brigadier + FloatArgument + CommandSourceStack.sendSuccess.
  *
- *  The 26.4 provider argument is carried as a StringArgumentType holding
- *  a NumberProviders.CODEC-shaped JSON string (or an inline constant): an
- *  explicit A->B reduction, documented in known_diffs.md, that keeps the
- *  command usable instead of pinning it as dead evidence. Feedback keys,
+ *  The 26.4 provider argument is carried as a real Brigadier
+ *  ArgumentType<NumberProvider> + ArgumentTypeInfo (see
+ *  ContextNumberProviderArgumentType), resolving the same
+ *  NumberProviders.CODEC-shaped JSON (or an inline constant). Feedback keys,
  *  branch structure, ordering (integer builds the loot context first; float
  *  reads the provider first), floor(original*scale), exact/rounded and both
  *  invalid-value exceptions follow 26.4 ComputeCommand.java exactly. */
@@ -53,34 +52,24 @@ public final class ComputeCommands {
     private ComputeCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
+        ContextNumberProviderArgumentType.register();
         dispatcher.register(Commands.literal(COMMAND)
             .requires(src -> src.hasPermission(LEVEL_GAMEMASTERS))
             .then(Commands.literal("integer")
-                .then(Commands.argument("provider", StringArgumentType.greedyString())
+                .then(Commands.argument("provider", ContextNumberProviderArgumentType.instance())
                     .executes(ComputeCommands::computeInt)))
             .then(Commands.literal("float")
-                .then(Commands.argument("provider", StringArgumentType.string())
+                .then(Commands.argument("provider", ContextNumberProviderArgumentType.instance())
                     .executes(ctx -> computeFloat(ctx, DEFAULT_SCALE))
                     .then(Commands.argument("scale", FloatArgumentType.floatArg())
                         .executes(ctx -> computeFloat(ctx, FloatArgumentType.getFloat(ctx, "scale")))))));
     }
 
-    /** 1.21.1 NumberProviders.CODEC is the native carrier of 26.4's
-     *  Context*Provider argument: a full numeric provider with getInt /
-     *  getFloat(LootContext), including constant/uniform/binomial/score/
-     *  storage/enchantment_level types. */
-    private static NumberProvider provider(CommandContext<CommandSourceStack> ctx)
-            throws CommandSyntaxException {
-        String raw = StringArgumentType.getString(ctx, "provider");
-        var json = JsonParser.parseString(raw);
-        try {
-            return NumberProviders.CODEC.parse(JsonOps.INSTANCE, json)
-                    .getOrThrow(msg -> INVALID_UNNAMED_VALUE.create(raw));
-        } catch (CommandSyntaxException e) {
-            throw e;
-        } catch (RuntimeException e) {
-            throw INVALID_NAMED_VALUE.create(raw, e.getMessage());
-        }
+    /** 26.4's Context*Provider argument is now a real Brigadier
+     *  ArgumentType<NumberProvider> (see ContextNumberProviderArgumentType),
+     *  registered with 1.21.1's ArgumentTypeInfo synchronisation. */
+    private static NumberProvider provider(CommandContext<CommandSourceStack> ctx) {
+        return ctx.getArgument("provider", NumberProvider.class);
     }
 
     private static LootContext lootContext(CommandSourceStack source) {

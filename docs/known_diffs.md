@@ -3391,3 +3391,92 @@ ticker 承载；客户端 `SULFUR_BUBBLES` 粒子用原生 `BUBBLE` 承载。
 等价；potent_sulfur 的 `LAUNCH_ENTITY_TICKER` / 客户端 geyser plume；
 abandoned_camp 自然生成；273 条 bugfix 逐条移植；行为验收三轴与 Via
 一起装实测。
+
+## 不砍功能批次四：7 项独立落地
+
+继续按"不能缺内容、尽量实现、不允许砍功能、行为一致"逐项实搜 1.21.1
+原生承载后落地，7 个独立项（非切块凑数），每项带 26.4 侧证据与
+1.21.1 侧承载；verify 新增 5t 轴逐项钉住。
+
+### 1. abandoned_camp 18 变种自然生成（更正"未落地"判定）
+实搜确认 1.21.1 `RegistryDataLoader` 原生读
+`data/<ns>/worldgen/structure/`、`worldgen/structure_set/`、
+`worldgen/template_pool/`、`tags/worldgen/structure/`、
+`tags/worldgen/biome/` 与 `data/<ns>/structure/*.nbt`（gzip NBT 模板）。
+注入 18 个 26.4 `abandoned_camp_*` 结构（26.4 `minecraft:jigsaw` 格式与
+1.21.1 同字段）、1 个 structure_set（salt 91231127 / separation 8 /
+spacing 37）、57 个 template_pool、27 个结构/群系标签、**297 个精确
+26.4 nbt 模板（逐字节对拍）**，共约 840 KiB。
+用 gzip 解压扫描模板 palette：135 个 `minecraft:` id，未落地/26.4-only
+方块为 0（9 个候选全是结构名/池名/jigsaw 字段名）。**显式约束**：
+只注入含 `camp` 的文件，绝不覆盖 1.21.1 原版 structure/structure_set，
+满足卡「不改动 1.21.1 已有群系的生成结果」。
+
+### 2. compute_command 的 26.4 同款参数类型
+`ContextNumberProviderArgumentType implements ArgumentType<NumberProvider>`
++ `ArgumentTypeInfos`/`SingletonArgumentInfo.contextFree` 注册到
+`BuiltInRegistries.COMMAND_ARGUMENT_TYPE`。`/compute` 现在收到真正的
+`NumberProvider` 对象（由 `NumberProviders.CODEC` 解析 JSON/inline 常量），
+不再由命令体自己 parse 字符串；客户端参数同步走原版链路。
+**降维**：26.4 参数是 `CommandBuildContext`-aware，这里 context-free；
+两者都解析同一个 `Codec<NumberProvider>` 六类提供器。
+
+### 3. environment_attributes 的 loot 接线
+`EnvironmentAttributeLoot` 在 1.21.1 原生
+`BuiltInRegistries.LOOT_CONDITION_TYPE` / `LOOT_NUMBER_PROVIDER_TYPE`
+注册 `backfill:environment_attribute` 条件（attribute + min/max）与数字
+提供器（attribute），实现 `LootItemCondition` / `NumberProvider` /
+`MapCodec`，从 `LootContextParams.ORIGIN` 取位置，读
+`EnvironmentAttributeSystem` 的 52 条注册表 + 原生 `BiomeSpecialEffects`。
+**边界**：26.4 的分层修饰器/空间插值仍未接线，条件读取的是最终值。
+
+### 4. zombie_horseman 的 Brain 挂接与生成条目
+**更正上一批"1.21.1 无 Brain 承载"的误判**：实搜确认 1.21.1 `Mob` 有
+`brainProvider()` / `makeBrain(Dynamic)`，项目自己的 `CopperGolemAi` 就
+在用 `Brain.provider` + `addActivity`。`SpearRiderBrain` 用同一原生链把
+3 个 26.4 Behavior 挂进 `Activity.FIGHT`（approach → attack → retreat，
+记忆含 5 个自研模块 + ATTACK_TARGET/LOOK_TARGET/WALK_TARGET），
+`ZombieHorseBrainMixin` 只覆盖这两个钩子。
+`ZombieHorseSpawnMixin` 在原生 `finalizeSpawn` 上生成僵尸骑手、按
+7 个已落地长矛层随机装备、把 `KINETIC_WEAPON` 组件设为使用时长 20，
+`startRiding`。**降维**：26.4 `MobSpawnSettingsModifier.overlay` 的动态
+刷怪表未替换，生成走 1.21.1 原生 zombie_horse 刷怪链。
+
+### 5. potent_sulfur 的 LAUNCH_ENTITY / 客户端 plume
+`PotentSulfurBlockEntity` 补齐 26.4 的 `LAUNCH_ENTITY_TICKER`（
+`findNoxiousGasSourceBlock`、`getUnobstructedBlockCount` 的 6*waterBlocks、
+`isGeyserPassableBlock`、0.3F + waterBlocks*0.1 阈值、0.2F 推力、
+NO_SPECTATORS.and(ENTITY_STILL_ALIVE)）、`CLIENT_NOXIOUS_GAS_TICKER`
+与 `clientGeyserPlumeTicker(SoundEvent)`（20 刻粒子 / 40 刻精确 active 音效）。
+`getTicker` 的客户端分支不再是 `return null`，按 DRY/WET/DORMANT/
+ERUPTING/CONTINUOUS 挂对应 ticker。
+**显式降维**：`checkFallDistanceAccumulation` / `canSimulateMovement` /
+`EntityTypeTags.NOT_AFFECTED_BY_GEYSERS` 无 1.21.1 对应；
+`GeyserParticleOptions` / `NOXIOUS_GAS_CLOUD` 用原生 BUBBLE /
+LARGE_SMOKE 承载；`geyserPositional` 随机流未逐值复刻。
+
+### 6. posteffect 客户端网络同步
+`PostEffectSyncPayload implements CustomPacketPayload`（Type + StreamCodec
++ ResourceLocation 列表），`PostEffectStack.sync(ServerPlayer)` 用原生
+`ClientboundCustomPayloadPacket` 发送；`PostEffectCommands` 每次
+add/remove/clear 后同步。客户端 `ClientPacketListenerPostEffectMixin`
+接收并写 `PostEffectClientState`，经 `GameRendererPostEffectInvoker`
+（`@Invoker("loadEffect")`）驱动真实 PostChain。
+type 通过 Fabric `PayloadTypeRegistry.playS2C().register` 与 NeoForge
+`RegisterPayloadHandlersEvent.playToClient` 注册进原版 codec。
+**边界**：clear 后的"关闭后处理"渲染状态未完全同步；多个效果时
+客户端只加载首个（26.4 效果栈顺序渲染需更多 PostChain 链）。
+
+### 7. bugfix 收口流水线与行为验收清单
+`docs/bugfix_evidence.json` 给 273 条 `待判定` 逐条附来源快照、
+承载候选类树、5 步复核清单；**不冒充已移植**。
+`docs/behavior_acceptance.md` 把 201 条期望快照契约转成 115 卡的可执行
+验收清单；`docs/via/coexist_acceptance.md` 给出一起装实测的必测项
+（configuration 阶段 missing entry、后处理 id、不得相似物替代、
+玩家后放 26.4 包经中间层）。
+
+**仍欠**：environment_attributes 层插值/loot 条件的 keyframe 语义、
+potent_sulfur `geyserPositional` 随机流与 26.4 粒子类型、posteffect 多效果
+栈渲染与 clear 渲染状态、273 条 bugfix 逐条移植、跨 1.21.2→26.4.1
+正式版修复纳入索引、行为验收三轴运行时差分/服务器对拍/一起装实测
+（受 runner 限制，清单已写但未跑）。静态门禁全绿不等于行为一致。
